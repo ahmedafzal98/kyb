@@ -123,3 +123,38 @@
   details > summary { list-style: none; }
   section, li, dl > div { break-inside: avoid; }
 }
+
+/* Ownership tree. Phones and print: an indented list. Wide screens: a top-down chart
+   with connector lines. The same lists in both, so screen readers get one structure. */
+.org-tree, .org-tree ul { list-style: none; margin: 0; padding: 0; }
+.org-tree ul { margin-left: 1rem; padding-left: 1rem; border-left: 2px solid var(--border); }
+.org-tree li { margin-top: 0.75rem; }
+.org-tree .org-box { max-width: 28rem; }
+
+@media screen and (min-width: 768px) {
+  .org-tree { display: flex; justify-content: center; min-width: max-content; }
+  .org-tree ul {
+    display: flex; justify-content: center; position: relative;
+    margin: 0; padding: 1.5rem 0 0; border: 0;
+  }
+  .org-tree li {
+    display: flex; flex-direction: column; align-items: center; position: relative;
+    margin: 0; padding: 1.5rem 0.5rem 0;
+  }
+  .org-tree > li { padding-top: 0; }
+  .org-tree .org-box { width: 15rem; }
+  /* Connector lines: a vertical line down from each parent, a horizontal line across the
+     siblings (trimmed at both ends), and a vertical line into each child. */
+  .org-tree ul::before {
+    content: ""; position: absolute; top: 0; left: calc(50% - 1px); height: 1.5rem; border-left: 2px solid var(--input);
+  }
+  .org-tree ul > li::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 2px solid var(--input);
+  }
+  .org-tree ul > li:first-child::before { left: calc(50% - 1px); }
+  .org-tree ul > li:last-child::before { right: calc(50% - 1px); }
+  .org-tree ul > li:only-child::before { display: none; }
+  .org-tree ul > li::after {
+    content: ""; position: absolute; top: 0; left: calc(50% - 1px); height: 1.5rem; border-left: 2px solid var(--input);
+  }
+}

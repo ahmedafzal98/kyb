@@ -173,7 +173,9 @@ describe("5. one card per person", () => {
     render(<ReportView report={DISSOLVED} />);
     const people = screen.getByRole("heading", { name: "People" }).closest("section")!;
     expect(within(people).getAllByText("Jane Anne Smith")).toHaveLength(2);   // one officer card, one owner card
-    expect(within(people).getByText(/^Director and Secretary/)).toBeInTheDocument();
+    const card = within(people).getAllByText("Jane Anne Smith")[0].closest("li")!;
+    expect(within(card).getByText("Director")).toBeInTheDocument();
+    expect(within(card).getByText("Secretary")).toBeInTheDocument();
   });
 
   it.each([
@@ -247,8 +249,9 @@ describe("8. control in plain English", () => {
 
   it("shows the full list behind a details toggle", () => {
     render(<ReportView report={DISSOLVED} />);
-    const owner = screen.getByText("Owns 75-100% of shares and votes; can appoint the board (also as a trustee, through a firm)");
-    const details = owner.parentElement!.querySelector("details")!;
+    const people = document.getElementById("people")!;
+    const owner = within(people).getByText("Owns 75-100% of shares and votes; can appoint the board (also as a trustee, through a firm)");
+    const details = owner.closest("div")!.querySelector("details")!;
     expect(details).not.toHaveAttribute("open");
     expect(within(details).getAllByRole("listitem")).toHaveLength(5);
   });

@@ -124,9 +124,9 @@ describe("one card per person", () => {
       { ...base, name: "SMITH, Jane", role: "director", officer_id: "D", nationality: "Pakistani", country_of_residence: "Pakistan", date_of_birth: { month: 12, year: 2004 } },
     ];
     render(<ReportView report={{ ...LOW, active_officers: officers }} />);
-    const card = screen.getByText(/^Director and Secretary/).closest("li")!;
+    const card = screen.getAllByText("Jane Smith")[0].closest("li")!;
     expect(card).toHaveTextContent("Pakistani");
-    expect(card).toHaveTextContent("lives in Pakistan");
+    expect(card).toHaveTextContent(/lives in Pakistan/i);
   });
 });
 

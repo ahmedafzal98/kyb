@@ -63,6 +63,13 @@ export interface Psc {
   nationality: string | null;
   country_of_residence: string | null;
   natures_of_control: string[];
+  identification?: {
+    legal_form: string | null;
+    legal_authority: string | null;
+    country_registered: string | null;
+    place_registered: string | null;
+    registration_number: string | null;
+  } | null;
 }
 
 export interface TimelineEvent {

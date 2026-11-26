@@ -111,8 +111,8 @@ describe("report", () => {
     }
     expect(screen.getByText(/^No red flags. We checked/)).toHaveTextContent("14 names against the UK Sanctions List");
     expect(screen.getByText("47110 Retail sale in non-specialised stores")).toBeInTheDocument();
-    expect(screen.getByText(/Ends at a listed company/)).toBeInTheDocument();
-    expect(screen.getByText("Other companies: 2 (2 active), 2 in the same group")).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: /^Ownership chain/ })).getByText("Listed company")).toBeInTheDocument();
+    expect(screen.getByText("2 other companies (2 active), 2 in the same group")).toBeInTheDocument();
     expect(screen.getByText(/Director appointed: Example Person/)).toBeInTheDocument();
     expect(screen.getByText("No matches among 14 names checked against the UK Sanctions List published on 26 Nov 2026.")).toBeInTheDocument();
     expect(screen.getByText(DISCLAIMER)).toBeInTheDocument();
@@ -132,7 +132,7 @@ describe("report", () => {
     await openDetails(flags[0]);
     expect(within(flags[0]).getByRole("link", { name: /Companies House/ })).toHaveAttribute(
       "href", "https://find-and-update.company-information.service.gov.uk/company/06898471");
-    expect(screen.getByText(/Ends at a company in a high-risk or secrecy jurisdiction/)).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: /^Ownership chain/ })).getByText("Secrecy or high-risk jurisdiction")).toBeInTheDocument();
   });
 
   it("renders a High hard stop with its reason instead of the score", async () => {

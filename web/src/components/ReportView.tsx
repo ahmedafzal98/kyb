@@ -1,19 +1,22 @@
 import { StatusBadge } from "./Badges";
 import { FlagGroups } from "./report/FlagGroups";
 import { KeyFindings } from "./report/KeyFindings";
+import { OwnershipTree, type TreeItem } from "./report/OwnershipTree";
+import { PeopleCards } from "./report/PeopleCards";
 import { Reveal } from "./report/Reveal";
 import { StickyHeader } from "./report/StickyHeader";
 import { Term } from "./report/Term";
 import { VerdictCard } from "./report/VerdictCard";
+import { countryOf, endOf } from "@/lib/ownershipView";
 import { summaryText } from "@/lib/summary";
 import { Fact, Section } from "./Section";
 import { summariseControl } from "@/lib/control";
 import {
   ceasedLabel, checkedSummary, plainWording, companyUrl, controlText, formatAge, formatDate, formatDateTime,
-  formatTimeRange, isLimitedPartnership, officersHeading, ownersHeading, sentenceCase, sortFlags, words,
+  formatTimeRange, isLimitedPartnership, sentenceCase, sortFlags, words,
 } from "@/lib/format";
-import { displayPersonName, groupOfficers, isCompanyRole, nameMap, pscName, withDisplayNames } from "@/lib/people";
-import type { Appointments, OwnershipNode, Report } from "@/lib/types";
+import { displayPersonName, nameMap, withDisplayNames } from "@/lib/people";
+import type { OwnershipNode, Report } from "@/lib/types";
 
 export { DISCLAIMER } from "@/lib/summary";
 import { DISCLAIMER } from "@/lib/summary";
@@ -131,96 +134,23 @@ function TreeNode({ node }: { node: OwnershipNode }) {
   );
 }
 
+function treeItems(node: OwnershipNode, report: Report): TreeItem {
+  return { node, country: countryOf(node, report), end: endOf(node), children: node.children.map((c) => treeItems(c, report)) };
+}
+
 function Ownership({ report }: { report: Report }) {
   return (
     <Section id="ownership" title="Ownership">
-      <p className="mb-2 text-slate-800">{report.ownership_summary}</p>
-      <ul aria-label="Ownership chain"><TreeNode node={report.ownership} /></ul>
+      <p className="mb-2 text-foreground">{report.ownership_summary}</p>
+      <OwnershipTree root={treeItems(report.ownership, report)} />
     </Section>
   );
 }
 
-function appointmentsText(a: Appointments | null): string {
-  if (!a) return "Other companies: not checked";
-  const parts = (["active", "dissolved", "other"] as const).filter((k) => a[k]).map((k) => `${a[k]} ${k}`);
-  let text = `Other companies: ${a.total}${parts.length ? ` (${parts.join(", ")})` : ""}`;
-  if (a.same_group) text += `, ${a.same_group} in the same group`;
-  if (a.outside_group.new_last_12_months) text += `, ${a.outside_group.new_last_12_months} new outside the group in 12 months`;
-  if (a.short_appointments) text += `, ${a.short_appointments} short`;
-  return text;
-}
-
 function People({ report }: { report: Report }) {
-  const status = report.company.company_status;
-  const cards = groupOfficers(report.active_officers);
-  const partnership = isLimitedPartnership(report.company);
   return (
     <Section id="people" title="People">
-      <h3 className="mb-2 font-semibold text-slate-900">
-        {partnership && cards.length === 0 ? "Partners" : `${officersHeading(status)} (${cards.length})`}
-      </h3>
-      {cards.length === 0 && (
-        <p className="text-slate-800">
-          {partnership
-            ? "A limited partnership has general and limited partners, not directors, and Companies House lists no officers for it here. The people and companies with significant control are shown below."
-            : "No officers are listed."}
-        </p>
-      )}
-      <ul className="space-y-2">
-        {cards.map((card, i) => {
-          const first = card.officers[0];
-          const nationality = card.officers.find((o) => o.nationality)?.nationality;
-          const residence = card.officers.find((o) => o.country_of_residence)?.country_of_residence;
-          const appointments = card.officers.find((o) => o.appointments)?.appointments ?? null;
-          return (
-            <li key={i} className="rounded-lg border border-slate-200 bg-white p-3">
-              <p className="font-medium text-slate-900">{card.name}</p>
-              <p className="text-sm text-slate-700">
-                {card.label}
-                {isCompanyRole(first.role) && " (a company)"}
-                {nationality && ` · ${nationality}`}
-                {residence && ` · lives in ${residence}`}
-              </p>
-              <ul className="text-sm text-slate-700">
-                {card.officers.map((o, j) => (
-                  <li key={j}>{sentenceCase(words(o.role).replace(/^corporate /, ""))} since {formatDate(o.appointed_on)}</li>
-                ))}
-              </ul>
-              <p className="text-sm text-slate-800">{appointmentsText(appointments)}</p>
-              {card.officers.some((o) => o.identity_verification === "not_yet_due") && (
-                <p className="text-sm text-slate-700">
-                  Identity verification due by {formatDate(card.officers.find((o) => o.identity_verification_due_on)?.identity_verification_due_on)}
-                </p>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <h3 className="mb-2 mt-6 font-semibold text-slate-900">
-        {ownersHeading(status)} ({report.active_pscs.length}) <Term id="psc"><span className="sr-only">PSC</span></Term>
-      </h3>
-      {report.active_pscs.length === 0 && (
-        <p className="text-slate-800">
-          {report.exemptions.length
-            ? `None: the company is exempt (${report.exemptions.map((e) => words(e.type)).join(", ")}).`
-            : report.psc_statements.length
-              ? `None: the company filed a statement (${report.psc_statements.map((s) => words(s.statement)).join(", ")}).`
-              : "None filed."}
-        </p>
-      )}
-      <ul className="space-y-2">
-        {report.active_pscs.map((p, i) => (
-          <li key={i} className="rounded-lg border border-slate-200 bg-white p-3">
-            <p className="font-medium text-slate-900">{pscName(p)}</p>
-            <p className="text-sm text-slate-700">
-              {sentenceCase(words((p.kind ?? "").replace(/-person-with-significant-control$/, "")))}, since {formatDate(p.appointed_on)}
-              {p.nationality && ` · ${p.nationality}`}
-              {p.country_of_residence && ` · lives in ${p.country_of_residence}`}
-            </p>
-            {p.natures_of_control.length > 0 && <Control codes={p.natures_of_control} />}
-          </li>
-        ))}
-      </ul>
+      <PeopleCards report={report} />
     </Section>
   );
 }
