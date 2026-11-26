@@ -328,6 +328,30 @@ def no_psc_unexplained(node: dict) -> dict:
     )
 
 
+# ---------- Sanctions ----------
+# Wording rule: never say that anyone "is sanctioned". A person must confirm every match.
+
+def sanctions_flag(result: str, case: dict) -> dict:
+    who = f"{case['who']} ({case['subject_name']})"
+    entry = f"list entry '{case['list_name']}' ({case['list_entry_id']}, {case['regime']})"
+    if case["matched_on"] == "company_number":
+        basis = f"the company number of {who} is given in {entry}"
+    else:
+        basis = f"the name of {who} is {case['similarity']}% similar to {entry}"
+        if case["dob_comparison"] in ("match", "year_only"):
+            basis += ", and the date of birth " + (
+                "agrees" if case["dob_comparison"] == "match" else "year agrees")
+        elif case["dob_comparison"] == "not_available":
+            basis += "; no date of birth to compare"
+    if result == "match":
+        return make_flag("SANCTIONS_MATCH", "hard_stop", 0,
+                         f"Strong possible match on the UK Sanctions List: {basis}; "
+                         "a person must confirm", [("sanctions", case)])
+    return make_flag("SANCTIONS_POSSIBLE_MATCH", "medium", 15,
+                     f"Possible match on the UK Sanctions List: {basis}; a person must confirm",
+                     [("sanctions", case)])
+
+
 # ---------- Filing history ----------
 
 GROUP_TEXT = {"officers": "officer changes", "owners": "owner changes", "address": "address changes",

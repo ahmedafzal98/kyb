@@ -16,6 +16,13 @@
     "positive_age_months": 36
   },
   "many_sic_codes": 3,
+  "sanctions": {
+    "_comment": "Name similarity is rapidfuzz token_sort_ratio (0-100) after normalising names.",
+    "strong_score": 95,
+    "possible_score": 88,
+    "short_name_length": 6,
+    "max_list_age_days": 7
+  },
   "rapid_changes": {
     "lookback_months": 24,
     "window_days": 90,

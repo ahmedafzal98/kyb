@@ -154,6 +154,11 @@ CLAUSES = {
     "CIRCULAR_OWNERSHIP": lambda f: "its ownership chain contains a loop" + (
         ", although a real owner was still found" if f["severity"] == "low" else ""),
     "NOMINEE_DIRECTOR_PATTERN": _nominee,
+    "SANCTIONS_MATCH": lambda f: "there is a strong possible match on the UK Sanctions List, "
+                                 "which a person must confirm",
+    "SANCTIONS_POSSIBLE_MATCH": lambda f: _owners(
+        f, "there is a possible match", "there are {} possible matches")
+        + " on the UK Sanctions List, which a person must confirm",
     "RAPID_CHANGES": lambda f: f"it had {len(f['evidence'])} significant changes "
                                f"between {_values(f)[0]['date']} and {_values(f)[-1]['date']}",
     "MANY_DIRECTORSHIPS": _many_directorships,

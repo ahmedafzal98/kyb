@@ -8,6 +8,7 @@ Use:
     python3 main.py search tesco
     python3 main.py golden [--no-cache]
     python3 main.py cache clear
+    python3 main.py sanctions update
 """
 import argparse
 import json
@@ -17,6 +18,7 @@ import sys
 from kyb.client import CompaniesHouseError
 from kyb.golden import load_golden, run_golden
 from kyb.profile import format_age
+from kyb import sanctions
 from kyb.cache import ResponseCache
 from kyb.service import build_report, create_client, fetch_raw
 
@@ -135,6 +137,8 @@ def print_report(r: dict) -> None:
     print_tree(r["ownership"])
     print(f"\nOwnership summary: {r['ownership_summary']}")
 
+    print(f"\nSanctions: {r['sanctions']['summary']}")
+
     if r["red_flags"]:
         print(f"\n🚩 Red flags ({len(r['red_flags'])}):")
         for flag in r["red_flags"]:
@@ -194,6 +198,8 @@ def main() -> int:
     golden = sub.add_parser("golden", help="Check the golden set against the live API")
     golden.add_argument("--json", action="store_true", help="Print the results as JSON")
     golden.add_argument("--no-cache", action="store_true", help="Do not read or write the file cache")
+    sanc = sub.add_parser("sanctions", help="Manage the local copy of the UK Sanctions List")
+    sanc.add_argument("action", choices=["update"], help="update: download the latest official list")
     cache = sub.add_parser("cache", help="Manage the local response cache")
     cache.add_argument("action", choices=["clear"], help="clear: delete all cached responses")
     args = parser.parse_args()
@@ -224,10 +230,15 @@ def main() -> int:
             else:
                 print_golden(rows)
 
+        elif args.command == "sanctions":
+            meta = sanctions.update()
+            print(f"Downloaded the UK Sanctions List published on {meta['published_on']} "
+                  f"({meta['designations']} people and entities) to {sanctions.sanctions_dir()}")
+
         elif args.command == "cache":
             print(f"Deleted the cache ({ResponseCache().clear()} responses)")
 
-    except (CompaniesHouseError, RuntimeError) as e:
+    except (CompaniesHouseError, RuntimeError, OSError) as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
     return 0

@@ -1,19 +1,19 @@
 """KYB business logic: builds a report and red flags from API data."""
+import json
 from datetime import date, datetime, timezone
 
-from kyb import sic
+from kyb import rules, sanctions, sic
 from kyb.cache import ResponseCache
 from kyb.client import CompaniesHouseClient, api_settings
 from kyb.config import load_settings
-from kyb.jurisdictions import list_version
-from kyb.officers import OfficerChecks
 from kyb.filings import build_timeline
+from kyb.jurisdictions import classify, list_version
+from kyb.officers import OfficerChecks
 from kyb.ownership import (
     OwnershipTree, active_exemptions, company_numbers, is_active, ownership_summary, walk,
 )
-from kyb.profile import build_company_summary, section
+from kyb.profile import build_company_summary, parse_date, section
 from kyb.risk import assess
-from kyb.profile import parse_date
 from kyb.rules import find_red_flags, idv_status, rapid_changes
 from kyb.thresholds import load_thresholds
 
@@ -83,9 +83,75 @@ def fetch_raw(company_number: str, client=None) -> dict | None:
     }
 
 
-def limitations() -> list[str]:
+def _sanctions_limitations(screening: dict | None) -> list[str]:
+    if screening is None:
+        return []
+    if not screening["checked"]:
+        return ["Sanctions were not checked: there is no local copy of the UK Sanctions List."]
+    notes = ["Sanctions screening compares names, dates of birth and UK company numbers only; "
+             "a person must confirm any match."]
+    if screening["stale"]:
+        notes.insert(0, f"The local UK Sanctions List was published on "
+                        f"{screening['list_published_on']}, {screening['list_age_days']} days ago; "
+                        "run `python3 main.py sanctions update`.")
+    return notes
+
+
+def _dob(record: dict) -> dict | None:
+    born = section(record, "date_of_birth")
+    return {"year": born.get("year"), "month": born.get("month")} if born.get("year") else None
+
+
+def sanctions_subjects(company: dict, summary: dict, officers: list[dict], pscs: list[dict],
+                       root: dict) -> list[dict]:
+    """Every name to screen: the company, its previous names, active officers, active
+    owners, and the companies and owners in its ownership chain."""
+    subjects = [{"role": "the company", "name": summary["company_name"], "kind": "entity",
+                 "company_number": summary["company_number"]}]
+    subjects += [{"role": "a previous name of the company", "name": n["name"], "kind": "entity"}
+                 for n in summary["previous_company_names"] if n.get("name")]
+    for o in officers:
+        role = "a director" if rules.is_director(o) else "an officer"
+        if rules.is_corporate(o):
+            subjects.append({"role": role, "name": o.get("name"), "kind": "entity",
+                             "company_number": section(o, "identification").get("registration_number")})
+        else:
+            subjects.append({"role": role, "name": sanctions.companies_house_name(o.get("name")),
+                             "kind": "person", "dob": _dob(o)})
+    for p in pscs:
+        kind = p.get("kind") or ""
+        if kind.startswith("super-secure"):
+            continue
+        if kind.startswith("individual"):
+            subjects.append({"role": "an owner", "name": p.get("name"), "kind": "person", "dob": _dob(p)})
+        else:
+            identification = section(p, "identification")
+            uk = classify(identification)[0] == "uk"
+            subjects.append({"role": "an owner", "name": p.get("name"), "kind": "entity",
+                             "company_number": identification.get("registration_number") if uk else None})
+    for node in walk(root):
+        if node["depth"] == 0 or node["end"] == "protected":
+            continue
+        if node["end"] == "person":
+            if node["depth"] > 1:  # direct owners are screened above, with their date of birth
+                subjects.append({"role": "an owner in the ownership chain", "name": node["company_name"],
+                                 "kind": "person"})
+        elif node["depth"] > 1 or node["company_number"]:
+            subjects.append({"role": "a company in the ownership chain", "name": node["company_name"],
+                             "kind": "entity", "company_number": node["company_number"]})
+    unique, seen = [], set()
+    for s in subjects:
+        key = (s["kind"], sanctions.normalise_name(s["name"], s["kind"] == "person"),
+               s.get("company_number"), json.dumps(s.get("dob"), sort_keys=True))
+        if s["name"] and key not in seen:
+            seen.add(key)
+            unique.append(s)
+    return unique
+
+
+def limitations(screening: dict | None = None) -> list[str]:
     jurisdictions, activities = list_version(), sic.list_version()
-    return [
+    return _sanctions_limitations(screening) + [
         "Companies House does not verify all the data that companies file.",
         "Changes to an existing owner's details are not counted as ownership changes.",
         "One person can have several officer records, so appointment counts can be too low.",
@@ -127,8 +193,11 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
     listed_group = any(node["end"] == "exemption" for node in walk(tree.root))
     changes = rapid_changes(timeline["events"], parse_date(company.get("date_of_creation")),
                             limits, listed_group)
+    screening = sanctions.screen(
+        sanctions_subjects(company, summary, active_officers, active_pscs, tree.root),
+        load_thresholds()["sanctions"], today)
     red_flags = (find_red_flags(company, today) + tree.flags + checks.flags
-                 + ([changes] if changes else []))
+                 + ([changes] if changes else []) + screening.pop("flags"))
     officer_records = []
     for officer, appointments in zip(active_officers, checks.summaries):
         verification, due = idv_status(officer, today)
@@ -149,12 +218,13 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
         "psc_statements": [statement_summary(s) for s in active_statements],
         "exemptions": exemptions,
         "timeline": timeline,
+        "sanctions": screening,
         "ownership": tree.root,
         "ownership_summary": ownership_summary(tree.root),
         "red_flags": red_flags,
         "jurisdiction_list": list_version(),
         "sic_list": sic.list_version(),
-        "limitations": limitations(),
+        "limitations": limitations(screening),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "api_calls": getattr(client, "call_count", None),
         "data_source": client.data_source() if hasattr(client, "data_source") else None,
