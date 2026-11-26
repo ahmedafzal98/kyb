@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -73,6 +73,13 @@ const PARTNERSHIP: Report = {
   }],
 };
 
+/** The value next to a summary label (labels can contain a glossary button). */
+function fact(label: string): HTMLElement {
+  const dt = [...document.querySelectorAll("dt")].find((d) => d.textContent?.trim() === label);
+  if (!dt) throw new Error(`No fact labelled ${label}`);
+  return dt.nextElementSibling as HTMLElement;
+}
+
 // ---------- 1. Evidence ----------
 
 describe("1. every flag's evidence renders", () => {
@@ -104,11 +111,11 @@ describe("2. a company that is not active", () => {
   it("labels officers and owners for the time of dissolution and shows the date", () => {
     render(<ReportView report={DISSOLVED} />);
     expect(screen.getByRole("heading", { name: "Officers at the time of dissolution (1)" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Owners at the time of dissolution (1)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Owners at the time of dissolution \(1\)/ })).toBeInTheDocument();
     expect(screen.queryByText(/Active officers/)).not.toBeInTheDocument();
-    const header = screen.getByRole("banner");
-    expect(header).toHaveTextContent(`Dissolved on ${formatDate("2026-09-01")}`);
-    expect(screen.getByText("Dissolved on", { selector: "dt" }).nextSibling).toHaveTextContent(formatDate("2026-09-01"));
+    const verdict = document.getElementById("verdict")!;
+    expect(verdict).toHaveTextContent(`Dissolved on ${formatDate("2026-09-01")}`);
+    expect(fact("Dissolved on")).toHaveTextContent(formatDate("2026-09-01"));
   });
 
   it("an active company keeps 'Active officers'", () => {
@@ -132,9 +139,9 @@ describe("3. how a dissolved company ended", () => {
   it("is shown in the header and the summary with a link to the notice", () => {
     render(<ReportView report={DISSOLVED} />);
     expect(screen.getByText(`Hard stop: the company was struck off by Companies House on ${formatDate("2026-09-01")}`)).toBeInTheDocument();
-    const fact = screen.getByText("How it ended", { selector: "dt" }).nextSibling as HTMLElement;
-    expect(fact).toHaveTextContent("compulsory strike-off");
-    expect(within(fact).getByRole("link")).toHaveAttribute("href", DISSOLVED.company.dissolution!.link);
+    const ended = fact("How it ended");
+    expect(ended).toHaveTextContent("compulsory strike-off");
+    expect(within(ended).getByRole("link")).toHaveAttribute("href", DISSOLVED.company.dissolution!.link);
   });
 
   it("without dissolution details the status wording is kept", () => {
@@ -150,12 +157,12 @@ describe("4. limited partnerships", () => {
     expect(screen.getByText(/A limited partnership has general and limited partners, not directors/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Partners" })).toBeInTheDocument();
     expect(screen.queryByText(/Active officers \(0\)/)).not.toBeInTheDocument();
-    expect(screen.getByText("Activities (SIC)", { selector: "dt" }).nextSibling).toHaveTextContent("not required for this company type");
+    expect(fact("Activities (SIC)")).toHaveTextContent("not required for this company type");
   });
 
   it("an ordinary company with no SIC codes says 'not given'", () => {
     render(<ReportView report={{ ...LOW, company: { ...LOW.company, sic_descriptions: [] } }} />);
-    expect(screen.getByText("Activities (SIC)", { selector: "dt" }).nextSibling).toHaveTextContent("not given");
+    expect(fact("Activities (SIC)")).toHaveTextContent("not given");
   });
 });
 
@@ -207,9 +214,12 @@ describe("7. flag headlines", () => {
     const flag = PARTNERSHIP.red_flags[0];
     expect(headline(flag)).toBe("2 owners are registered in Belize, a high-risk or secrecy jurisdiction");
     render(<ReportView report={PARTNERSHIP} />);
-    const item = screen.getByText(headline(flag)).closest("li")!;
-    expect(within(item).getByText("Details and evidence")).toBeInTheDocument();
-    expect(within(item).getByText(flag.reason)).toBeInTheDocument();
+    const flags = screen.getByRole("heading", { name: /^Red flags/ }).closest("section")!;
+    const item = within(flags).getByText(headline(flag)).closest("li")!;
+    fireEvent.click(within(item).getByRole("button", { name: /details and evidence/ }));
+    // on screen once (the second copy is the print-only one)
+    const shown = within(item).getAllByText(flag.reason).filter((el) => !el.closest("[data-print-details]"));
+    expect(shown).toHaveLength(1);
   });
 
   it.each(ALL_FLAGS.map((f) => [f.code, f] as const))("%s has a short headline without wording problems", (_, flag) => {
@@ -247,17 +257,18 @@ describe("8. control in plain English", () => {
 // ---------- 9 to 12. Layout ----------
 
 describe("9 to 12. layout", () => {
-  it("9. shows the score bands next to the score", () => {
+  it("9. shows the score bands with the score gauge", () => {
     render(<ReportView report={LOW} />);
-    expect(screen.getByText(/Score bands: 0-24 Low, 25-49 Medium, 50\+ High/)).toBeInTheDocument();
+    const gauge = screen.getByRole("img", { name: /^Score 0 of 100/ });
+    expect(gauge.closest("figure")).toHaveTextContent("0-24 Low·25-49 Medium·50+ High");
     expect(SCORE_BANDS).toBe("0-24 Low, 25-49 Medium, 50+ High");
   });
 
-  it("10. has a Jump to menu whose links reach real sections", () => {
+  it("10. the section navigation links reach real sections", () => {
     const { container } = render(<ReportView report={LOW} />);
-    const nav = screen.getByRole("navigation", { name: "Jump to" });
+    const nav = screen.getByRole("navigation", { name: "Report sections" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Red flags", "Ownership", "People", "Timeline", "Sanctions"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Red flags", "Company", "Ownership", "People", "Timeline", "Sanctions"]);
     for (const link of links) expect(container.querySelector(link.getAttribute("href")!)).not.toBeNull();
   });
 

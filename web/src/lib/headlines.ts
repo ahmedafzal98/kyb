@@ -1,3 +1,4 @@
+import { plainWording } from "./format";
 import type { Flag } from "./types";
 
 type Values = Record<string, unknown>;
@@ -16,6 +17,7 @@ function places(flag: Flag): string {
 }
 
 const HEADLINES: Record<string, (f: Flag) => string> = {
+  NOT_ACTIVE: (f) => plainWording(f.reason),
   HIGH_RISK_JURISDICTION_PSC: (f) =>
     `${count(f.evidence.length, "An owner is", "{} owners are")} registered in ${places(f)}, a high-risk or secrecy jurisdiction`,
   NON_UK_PSC: (f) => `${count(f.evidence.length, "An owner is", "{} owners are")} registered outside the UK (${places(f)})`,
@@ -60,7 +62,8 @@ const HEADLINES: Record<string, (f: Flag) => string> = {
 export function headline(flag: Flag): string {
   const make = HEADLINES[flag.code];
   if (make) return make(flag);
-  return flag.reason.length <= 100 ? flag.reason : `${flag.reason.split(/[;:(]/)[0].trim()}`;
+  const reason = plainWording(flag.reason);
+  return reason.length <= 100 ? reason : `${reason.split(/[;:(]/)[0].trim()}`;
 }
 
 export function hasLongerReason(flag: Flag): boolean {

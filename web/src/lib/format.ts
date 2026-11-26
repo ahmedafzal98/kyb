@@ -57,6 +57,21 @@ const STATUS_PHRASE: Record<string, string> = {
   removed: "has been removed from the register",
 };
 
+/** "is dissolved", "is in liquidation" ... for a Companies House status code. */
+export function statusPhrase(status: string): string {
+  return STATUS_PHRASE[status] ?? (status === "active" ? "is active" : `has the status "${words(status)}"`);
+}
+
+/** Engine wording ("its status is 'dissolved'") in plain English for the website. */
+export function plainWording(text: string): string {
+  return text
+    .replace(/Company status is '([a-z-]+)', not active/g, (_, s: string) => `The company ${statusPhrase(s)}`)
+    .replace(/\bits status is '([a-z-]+)'/g, (_, s: string) => `it ${statusPhrase(s)}`)
+    .replace(/\bhas status '([a-z-]+)'/g, (_, s: string) => statusPhrase(s))
+    .replace(/'([a-z]+(?:[-_][a-z]+)+)'/g, (_, code: string) => words(code))
+    .replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (date: string) => formatDate(date));
+}
+
 /** A short sentence for a hard-stop flag, worded as carefully as the API. */
 export function hardStopText(flag: Flag, company?: Report["company"]): string {
   const ended = company?.dissolution;
@@ -136,7 +151,7 @@ export function checkedSummary(report: Report): string {
   const officers = report.active_officers.length;
   const parts = [
     "the company's status, age and filings",
-    `its ownership chain (${report.ownership_summary.replace(/\.$/, "").toLowerCase()})`,
+    "its ownership chain",
     `${officers} active ${officers === 1 ? "officer" : "officers"} and their other appointments`,
     `its significant filings in the last ${report.timeline.months} months`,
   ];

@@ -1,16 +1,125 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn-tailwind.css";
+
 
 @theme inline {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-body {
-  background: #f8fafc;
-  color: #0f172a;
+
+:root {
+  /* Neutral palette (slate) */
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;   /* 7.2:1 on the page background */
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+
+  /* One accent colour (indigo): buttons, links, focus */
+  --primary: #4338ca;            /* white text on it: 7.9:1 */
+  --primary-foreground: #ffffff;
+  --accent: #eef2ff;
+  --accent-foreground: #3730a3;
+  --ring: #4338ca;
+  --destructive: #b91c1c;
+  --radius: 0.75rem;
+
+  /* Semantic colours: solid (white text), text, soft background. Always shown with an icon and words. */
+  --low: #15803d;      --low-text: #166534;      --low-soft: #f0fdf4;      --low-border: #bbf7d0;
+  --medium: #b45309;   --medium-text: #92400e;   --medium-soft: #fffbeb;   --medium-border: #fde68a;
+  --high: #b91c1c;     --high-text: #991b1b;     --high-soft: #fef2f2;     --high-border: #fecaca;
+  --info: #1d4ed8;     --info-text: #1e40af;     --info-soft: #eff6ff;     --info-border: #bfdbfe;
 }
 
-/* A clear focus ring for keyboard users everywhere */
-:focus-visible {
-  outline: 3px solid #1d4ed8;
-  outline-offset: 2px;
+@theme inline {
+  --color-low: var(--low); --color-low-text: var(--low-text); --color-low-soft: var(--low-soft); --color-low-border: var(--low-border);
+  --color-medium: var(--medium); --color-medium-text: var(--medium-text); --color-medium-soft: var(--medium-soft); --color-medium-border: var(--medium-border);
+  --color-high: var(--high); --color-high-text: var(--high-text); --color-high-soft: var(--high-soft); --color-high-border: var(--high-border);
+  --color-info: var(--info); --color-info-text: var(--info-text); --color-info-soft: var(--info-soft); --color-info-border: var(--info-border);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overflow-wrap: anywhere;   /* long names and addresses wrap instead of widening the page */
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;   /* room for the sticky header */
+  }
+  /* A clear focus ring for keyboard users everywhere */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Respect "reduce motion": no smooth scrolling and no CSS animations or transitions */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* Printing and "Save as PDF": the report only, every section open, no navigation or buttons */
+@media print {
+  @page { margin: 14mm; }
+  html { scroll-padding-top: 0; }
+  body { background: #fff; font-size: 11pt; }
+  body > header nav, a[href="#main"] { display: none !important; }
+  details > summary { list-style: none; }
+  section, li, dl > div { break-inside: avoid; }
 }

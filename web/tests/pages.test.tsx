@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import Home from "@/app/page";
@@ -28,6 +28,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
+
+async function openDetails(card: HTMLElement) {
+  fireEvent.click(within(card).getByRole("button", { name: /details and evidence/ }));
+}
 
 async function renderReport(number = "00445790", refresh?: string) {
   const ui = await CompanyReport({
@@ -100,7 +104,7 @@ describe("report", () => {
     await renderReport();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("TESCO PLC");
     expect(screen.getByText("Low risk")).toBeInTheDocument();
-    expect(screen.getByText("Score 0 of 100")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /^Score 0 of 100/ })).toBeInTheDocument();
     expect(screen.getByText(LOW.risk.explanation)).toBeInTheDocument();
     for (const title of ["Red flags (0)", "Company summary", "Ownership", "People", "Changes in the last 24 months", "Sanctions"]) {
       expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
@@ -110,7 +114,7 @@ describe("report", () => {
     expect(screen.getByText(/Ends at a listed company/)).toBeInTheDocument();
     expect(screen.getByText("Other companies: 2 (2 active), 2 in the same group")).toBeInTheDocument();
     expect(screen.getByText(/Director appointed: Example Person/)).toBeInTheDocument();
-    expect(screen.getByText(LOW.sanctions.summary)).toBeInTheDocument();
+    expect(screen.getByText("No matches among 14 names checked against the UK Sanctions List published on 26 Nov 2026.")).toBeInTheDocument();
     expect(screen.getByText(DISCLAIMER)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Refresh with the latest data" })).toHaveAttribute("href", "/company/00445790?refresh=1");
     expect(screen.getByText(/some from our 24-hour cache/)).toBeInTheDocument();
@@ -124,7 +128,8 @@ describe("report", () => {
     const flags = screen.getAllByRole("listitem").filter((li) => li.textContent?.includes("points"));
     expect(flags[0]).toHaveTextContent("High30 points");                                // highest first
     expect(flags.at(-1)).toHaveTextContent("Note");                                      // notes last
-    expect(within(flags[0]).getByText("Details and evidence")).toBeInTheDocument();
+    expect(within(flags[0]).getByRole("button", { name: /details and evidence/ })).toBeInTheDocument();
+    await openDetails(flags[0]);
     expect(within(flags[0]).getByRole("link", { name: /Companies House/ })).toHaveAttribute(
       "href", "https://find-and-update.company-information.service.gov.uk/company/06898471");
     expect(screen.getByText(/Ends at a company in a high-risk or secrecy jurisdiction/)).toBeInTheDocument();
@@ -135,8 +140,8 @@ describe("report", () => {
     await renderReport("16630719");
     expect(screen.getByText("High risk")).toBeInTheDocument();
     expect(screen.getByText("Hard stop: the company is dissolved")).toBeInTheDocument();
-    // the score is still shown, but under the hard-stop reason, not instead of it
-    expect(screen.getByText(/Score 15 of 100 · Score bands/)).toBeInTheDocument();
+    // the gauge still shows the score, labelled as a hard stop
+    expect(screen.getByRole("img", { name: /^Score 15 of 100.*Hard stop: always High/ })).toBeInTheDocument();
     const flags = screen.getAllByRole("listitem").filter((li) => li.textContent?.includes("points"));
     expect(flags[0]).toHaveTextContent("Hard stop");
     expect(screen.getByText(/Possible match for a director: a person must confirm/)).toBeInTheDocument();
@@ -178,7 +183,8 @@ describe("error states", () => {
     for (let i = 0; i < 10; i++) await renderReport();
     await renderReport();
     expect(calls).toHaveLength(10);
-    expect(screen.getByRole("alert")).toHaveTextContent(/Too many requests.*try again in 60 seconds/);
+    // the wait counts down while the test runs, so allow a few seconds
+    expect(screen.getByRole("alert")).toHaveTextContent(/Too many requests.*try again in (5\d|60) seconds/);
   });
 
   it("without a configured key the API is not called", async () => {

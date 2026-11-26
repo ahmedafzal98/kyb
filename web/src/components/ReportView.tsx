@@ -1,88 +1,28 @@
-import { RiskBadge, StatusBadge } from "./Badges";
-import { EvidenceList } from "./Evidence";
+import { StatusBadge } from "./Badges";
+import { FlagGroups } from "./report/FlagGroups";
+import { KeyFindings } from "./report/KeyFindings";
+import { Reveal } from "./report/Reveal";
+import { StickyHeader } from "./report/StickyHeader";
+import { Term } from "./report/Term";
+import { VerdictCard } from "./report/VerdictCard";
+import { summaryText } from "@/lib/summary";
 import { Fact, Section } from "./Section";
 import { summariseControl } from "@/lib/control";
 import {
-  SCORE_BANDS, ceasedLabel, checkedSummary, companyUrl, controlText, formatAge, formatDate, formatDateTime,
-  formatTimeRange, hardStopText, isLimitedPartnership, officersHeading, ownersHeading, sentenceCase, sortFlags, words,
+  ceasedLabel, checkedSummary, plainWording, companyUrl, controlText, formatAge, formatDate, formatDateTime,
+  formatTimeRange, isLimitedPartnership, officersHeading, ownersHeading, sentenceCase, sortFlags, words,
 } from "@/lib/format";
-import { hasLongerReason, headline } from "@/lib/headlines";
 import { displayPersonName, groupOfficers, isCompanyRole, nameMap, pscName, withDisplayNames } from "@/lib/people";
-import type { Appointments, Flag, OwnershipNode, Report } from "@/lib/types";
+import type { Appointments, OwnershipNode, Report } from "@/lib/types";
 
-export const DISCLAIMER =
-  "This report is based on public data from Companies House, which does not verify what companies file, " +
-  "and on the UK Sanctions List. It is not legal or compliance advice.";
-
-const SEVERITY_LABEL: Record<Flag["severity"], string> = {
-  hard_stop: "Hard stop", high: "High", medium: "Medium", low: "Low", info: "Note",
-};
-const SEVERITY_STYLE: Record<Flag["severity"], string> = {
-  hard_stop: "bg-red-700 text-white", high: "bg-red-100 text-red-900", medium: "bg-amber-100 text-amber-950",
-  low: "bg-slate-200 text-slate-900", info: "bg-slate-100 text-slate-800",
-};
-
-const JUMP = [["flags", "Red flags"], ["ownership", "Ownership"], ["people", "People"], ["timeline", "Timeline"], ["sanctions", "Sanctions"]] as const;
-
-function Header({ report }: { report: Report }) {
-  const c = report.company;
-  const hardStop = report.red_flags.find((f) => f.severity === "hard_stop");
-  return (
-    <header className="pb-8">
-      <h1 className="text-3xl font-bold text-slate-900">{c.company_name}</h1>
-      <p className="mt-2 flex flex-wrap items-center gap-3 text-slate-700">
-        <span>Company number {c.company_number}</span>
-        <StatusBadge status={c.company_status} />
-        {c.date_of_cessation && <span>{ceasedLabel(c.company_status)} {formatDate(c.date_of_cessation)}</span>}
-      </p>
-      <div className="mt-6 flex flex-wrap items-center gap-4">
-        <RiskBadge level={report.risk.level} />
-        <div>
-          <p className="text-lg font-medium text-slate-900">
-            {hardStop ? hardStopText(hardStop, c) : `Score ${report.risk.score} of 100`}
-          </p>
-          <p className="text-sm text-slate-700">
-            {hardStop ? `Score ${report.risk.score} of 100 · ` : ""}Score bands: {SCORE_BANDS}
-            {hardStop && " · a hard stop is always High"}
-          </p>
-        </div>
-      </div>
-      <p className="mt-4 max-w-3xl text-lg text-slate-800">{report.risk.explanation}</p>
-      <nav aria-label="Jump to" className="mt-6">
-        <p className="text-sm font-semibold text-slate-700">Jump to</p>
-        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {JUMP.map(([id, label]) => (
-            <li key={id}><a href={`#${id}`} className="underline">{label}</a></li>
-          ))}
-        </ul>
-      </nav>
-    </header>
-  );
-}
+export { DISCLAIMER } from "@/lib/summary";
+import { DISCLAIMER } from "@/lib/summary";
 
 function Flags({ report }: { report: Report }) {
-  const flags = sortFlags(report.red_flags);
-  const counted = flags.filter((f) => f.severity !== "info");
-  const names = nameMap(report);
+  const counted = report.red_flags.filter((f) => f.severity !== "info");
   return (
     <Section id="flags" title={`Red flags (${counted.length})`}>
-      {counted.length === 0 && <p className="text-slate-800">{checkedSummary(report)}</p>}
-      <ul className="space-y-3">
-        {flags.map((flag) => (
-          <li key={flag.code} className="rounded-lg border border-slate-200 bg-white p-4">
-            <p className="flex flex-wrap items-center gap-2">
-              <span className={`rounded px-2 py-0.5 text-sm font-semibold ${SEVERITY_STYLE[flag.severity]}`}>
-                {SEVERITY_LABEL[flag.severity]}
-              </span>
-              <span className="text-sm text-slate-600">
-                {flag.points} {flag.points === 1 ? "point" : "points"}
-              </span>
-            </p>
-            <p className="mt-2 text-slate-900">{headline(flag)}</p>
-            <EvidenceList evidence={flag.evidence} fullReason={hasLongerReason(flag) ? flag.reason : undefined} names={names} />
-          </li>
-        ))}
-      </ul>
+      <FlagGroups flags={sortFlags(report.red_flags)} names={[...nameMap(report)]} checked={checkedSummary(report)} />
     </Section>
   );
 }
@@ -103,21 +43,22 @@ function Summary({ report }: { report: Report }) {
         <Fact label="Created">{formatDate(c.date_of_creation)} ({formatAge(c.age_months)} old)</Fact>
         {c.date_of_cessation && <Fact label={ceasedLabel(c.company_status)}>{formatDate(c.date_of_cessation)}</Fact>}
         {c.dissolution && (
-          <Fact label="How it ended">
+          <Fact label={c.dissolution.kind === "compulsory_strike_off" ? <Term id="compulsoryStrikeOff">How it ended</Term>
+            : c.dissolution.kind === "voluntary_strike_off" ? <Term id="voluntaryStrikeOff">How it ended</Term> : "How it ended"}>
             {c.dissolution.description}.{" "}
             <a href={c.dissolution.link} className="underline" target="_blank" rel="noopener noreferrer">
               Gazette notice<span className="sr-only"> on Companies House (opens in a new tab)</span>
             </a>
           </Fact>
         )}
-        <Fact label="Activities (SIC)">
+        <Fact label={<Term id="sic">Activities (SIC)</Term>}>
           {c.sic_descriptions.length ? (
             <ul>{c.sic_descriptions.map((s) => <li key={s.code}>{s.code} {s.description}</li>)}</ul>
           ) : isLimitedPartnership(c) ? "not required for this company type" : "not given"}
         </Fact>
         <Fact label="Last accounts made up to">{formatDate(c.accounts.last_made_up_to)}</Fact>
         <Fact label="Next accounts due">{due(c.accounts)}</Fact>
-        <Fact label="Next confirmation statement due">{due(c.confirmation_statement)}</Fact>
+        <Fact label={<Term id="confirmationStatement">Next confirmation statement due</Term>}>{due(c.confirmation_statement)}</Fact>
         <Fact label="Registered office">{c.registered_office_address || "not available"}</Fact>
         <Fact label="Previous names">
           {c.previous_company_names.length ? (
@@ -228,6 +169,8 @@ function People({ report }: { report: Report }) {
       <ul className="space-y-2">
         {cards.map((card, i) => {
           const first = card.officers[0];
+          const nationality = card.officers.find((o) => o.nationality)?.nationality;
+          const residence = card.officers.find((o) => o.country_of_residence)?.country_of_residence;
           const appointments = card.officers.find((o) => o.appointments)?.appointments ?? null;
           return (
             <li key={i} className="rounded-lg border border-slate-200 bg-white p-3">
@@ -235,8 +178,8 @@ function People({ report }: { report: Report }) {
               <p className="text-sm text-slate-700">
                 {card.label}
                 {isCompanyRole(first.role) && " (a company)"}
-                {first.nationality && ` · ${first.nationality}`}
-                {first.country_of_residence && ` · lives in ${first.country_of_residence}`}
+                {nationality && ` · ${nationality}`}
+                {residence && ` · lives in ${residence}`}
               </p>
               <ul className="text-sm text-slate-700">
                 {card.officers.map((o, j) => (
@@ -253,7 +196,9 @@ function People({ report }: { report: Report }) {
           );
         })}
       </ul>
-      <h3 className="mb-2 mt-6 font-semibold text-slate-900">{ownersHeading(status)} ({report.active_pscs.length})</h3>
+      <h3 className="mb-2 mt-6 font-semibold text-slate-900">
+        {ownersHeading(status)} ({report.active_pscs.length}) <Term id="psc"><span className="sr-only">PSC</span></Term>
+      </h3>
       {report.active_pscs.length === 0 && (
         <p className="text-slate-800">
           {report.exemptions.length
@@ -327,7 +272,7 @@ function Sanctions({ report }: { report: Report }) {
   const names = nameMap(report);
   return (
     <Section id="sanctions" title="Sanctions">
-      <p className="text-slate-900">{s.summary}</p>
+      <p className="text-slate-900">{plainWording(s.summary)}</p>
       {s.matches.length > 0 && (
         <ul className="mt-3 space-y-2">
           {s.matches.map((m, i) => (
@@ -362,7 +307,7 @@ function Footer({ report }: { report: Report }) {
       </p>
       <p className="mt-3">
         {/* A plain link: prefetching would fetch fresh data without the visitor asking */}
-        <a href={`/company/${report.company.company_number}?refresh=1`} className="inline-block rounded-lg border border-slate-400 px-4 py-2 font-medium text-slate-900 hover:bg-slate-100">
+        <a href={`/company/${report.company.company_number}?refresh=1`} className="inline-block rounded-lg border border-slate-400 px-4 py-2 font-medium text-slate-900 hover:bg-slate-100 print:hidden">
           Refresh with the latest data
         </a>
       </p>
@@ -370,22 +315,23 @@ function Footer({ report }: { report: Report }) {
       <details className="mt-4">
         <summary className="cursor-pointer font-semibold text-slate-900">About this report</summary>
         <h2 className="mt-3 font-semibold text-slate-900">Limitations</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5">{report.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
+        <ul className="mt-2 list-disc space-y-1 pl-5">{report.limitations.map((l) => <li key={l}>{plainWording(l)}</li>)}</ul>
       </details>
     </footer>
   );
 }
 
 export function ReportView({ report }: { report: Report }) {
+  const c = report.company;
   return (
     <article>
-      <Header report={report} />
-      <Flags report={report} />
-      <Summary report={report} />
-      <Ownership report={report} />
-      <People report={report} />
-      <Timeline report={report} />
-      <Sanctions report={report} />
+      <VerdictCard report={report} />
+      <KeyFindings report={report} />
+      <StickyHeader name={c.company_name} number={c.company_number} level={report.risk.level}
+        summary={summaryText(report)} refreshHref={`/company/${c.company_number}?refresh=1`} />
+      {[Flags, Summary, Ownership, People, Timeline, Sanctions].map((Part, i) => (
+        <Reveal key={i}><Part report={report} /></Reveal>
+      ))}
       <Footer report={report} />
     </article>
   );

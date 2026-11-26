@@ -26,7 +26,10 @@ function Value({ value, names }: { value: unknown; names: Names }) {
     return <>{value.map((v, i) => <span key={i}>{i > 0 && ", "}<Value value={v} names={names} /></span>)}</>;
   }
   if (typeof value === "object") return <Fields value={value as Record<string, unknown>} names={names} />;
-  return <>{withDisplayNames(String(value), names)}</>;
+  const text = String(value);
+  // Codes such as "not_available" or "compulsory_strike_off" read as words
+  if (/^[a-z]+(_[a-z]+)+$/.test(text)) return <>{words(text)}</>;
+  return <>{withDisplayNames(text, names)}</>;
 }
 
 /** An object as label/value rows. Every row has a value, so no row looks empty. */
@@ -54,16 +57,11 @@ function Fields({ value, names }: { value: Record<string, unknown>; names: Names
   );
 }
 
-export function EvidenceList({ evidence, fullReason, names = new Map() }: { evidence: Evidence[]; fullReason?: string; names?: Names }) {
+/** The evidence items on their own, for a panel that opens and closes elsewhere. */
+export function EvidenceItems({ evidence, names = new Map() }: { evidence: Evidence[]; names?: Names }) {
   const items = evidence.filter((e) => !isEmpty(e.value));
-  if (!items.length && !fullReason) return null;
+  if (!items.length) return null;
   return (
-    <details className="mt-2">
-      <summary className="cursor-pointer text-sm font-medium text-slate-700">
-        {fullReason ? "Details and evidence" : `Evidence (${items.length})`}
-      </summary>
-      {fullReason && <p className="mt-2 text-sm text-slate-900">{withDisplayNames(fullReason, names)}</p>}
-      {items.length > 0 && (
         <ul className="mt-2 space-y-2 text-sm">
           {items.map((item, i) => (
             <li key={i} className="rounded bg-slate-50 p-2">
@@ -82,7 +80,19 @@ export function EvidenceList({ evidence, fullReason, names = new Map() }: { evid
             </li>
           ))}
         </ul>
-      )}
+  );
+}
+
+export function EvidenceList({ evidence, fullReason, names = new Map() }: { evidence: Evidence[]; fullReason?: string; names?: Names }) {
+  const items = evidence.filter((e) => !isEmpty(e.value));
+  if (!items.length && !fullReason) return null;
+  return (
+    <details className="mt-2">
+      <summary className="cursor-pointer text-sm font-medium text-slate-700">
+        {fullReason ? "Details and evidence" : `Evidence (${items.length})`}
+      </summary>
+      {fullReason && <p className="mt-2 text-sm text-slate-900">{withDisplayNames(fullReason, names)}</p>}
+      <EvidenceItems evidence={evidence} names={names} />
     </details>
   );
 }
