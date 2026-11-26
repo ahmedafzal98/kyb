@@ -1,0 +1,466 @@
+"""Red-flag rules. Each rule takes the company profile and today's date, and returns
+one flag dict, or None if the rule does not apply. No API calls happen here.
+
+To add a profile rule: write a function and add it to PROFILE_RULES.
+"""
+from datetime import date
+
+from kyb import sic
+from kyb.jurisdictions import UK, find_jurisdictions
+from kyb.profile import accounts_overdue, age_in_months, format_address, format_age, parse_date, section, within_months
+from kyb.thresholds import load_thresholds
+
+
+OK_STATUSES = ("active", "open", "registered")
+DEFAULT_ADDRESS = "COMPANIES HOUSE DEFAULT ADDRESS"
+INSOLVENCY_STATUSES = (
+    "liquidation", "administration", "receivership", "insolvency-proceedings",
+    "voluntary-arrangement",
+)
+
+
+def make_flag(code: str, severity: str, points: int, reason: str,
+              evidence: list[tuple]) -> dict:
+    """Build a flag. `evidence` is a list of (field, value) pairs."""
+    return {
+        "code": code,
+        "severity": severity,
+        "points": points,
+        "reason": reason,
+        "evidence": [{"field": field, "value": value} for field, value in evidence],
+    }
+
+
+def add_flag(flags: list[dict], flag: dict) -> None:
+    """Keep one flag per code: more cases add to its evidence and reason, not to its points."""
+    for existing in flags:
+        if existing["code"] == flag["code"]:
+            # The same case can be found more than once
+            if flag["evidence"][0] not in existing["evidence"]:
+                existing["evidence"] += flag["evidence"]
+                existing["reason"] += "; " + flag["reason"]
+            return
+    flags.append(flag)
+
+
+def not_active(company: dict, today: date) -> dict | None:
+    status = company.get("company_status")
+    if not status or status in OK_STATUSES:
+        return None
+    return make_flag(
+        "NOT_ACTIVE", "hard_stop", 0, f"Company status is '{status}', not active",
+        [("company_status", status)],
+    )
+
+
+def status_unknown(company: dict, today: date) -> dict | None:
+    status = company.get("company_status")
+    if status:
+        return None
+    return make_flag(
+        "STATUS_UNKNOWN", "info", 0, "Company status is missing", [("company_status", status)]
+    )
+
+
+def young_company(company: dict, today: date) -> dict | None:
+    created = parse_date(company.get("date_of_creation"))
+    if not created or not within_months(created, today, 12):
+        return None
+    age = age_in_months(created, today)
+    return make_flag(
+        "YOUNG_COMPANY", "medium", 15 if age < 6 else 8,
+        f"Company is {format_age(age)} old",
+        [("date_of_creation", company["date_of_creation"])],
+    )
+
+
+def overdue_filings(company: dict, today: date) -> dict | None:
+    accounts_field, accounts_late = accounts_overdue(company)
+    statement_late = section(company, "confirmation_statement").get("overdue") is True
+    found = []
+    if accounts_late:
+        found.append((accounts_field, "accounts"))
+    if statement_late:
+        found.append(("confirmation_statement.overdue", "confirmation statement"))
+    if not found:
+        return None
+    subject = " and ".join(text for _, text in found)
+    verb = "is" if subject == "confirmation statement" else "are"
+    return make_flag(
+        "OVERDUE_FILINGS", "medium", 15, f"{subject.capitalize()} {verb} overdue",
+        [(field, True) for field, _ in found],
+    )
+
+
+def address_issue(company: dict, today: date) -> dict | None:
+    checks = (
+        ("registered_office_is_in_dispute", "is in dispute"),
+        ("undeliverable_registered_office_address", "cannot receive mail"),
+    )
+    found = [(field, text) for field, text in checks if company.get(field) is True]
+    if not found:
+        return None
+    reason = "Registered office address " + " and ".join(text for _, text in found)
+    evidence = [(field, True) for field, _ in found]
+    if DEFAULT_ADDRESS in format_address(section(company, "registered_office_address")).upper():
+        reason = "Companies House moved the company to its default address; r" + reason[1:]
+        evidence.append(("registered_office_address", DEFAULT_ADDRESS))
+    return make_flag("ADDRESS_ISSUE", "medium", 15, reason, evidence)
+
+
+def recent_name_change(company: dict, today: date) -> dict | None:
+    dated = []
+    for item in company.get("previous_company_names") or []:
+        ceased = parse_date(item.get("ceased_on"))
+        if ceased:
+            dated.append((ceased, item))
+    if not dated:
+        return None
+    # The order of the list is not guaranteed, so pick the latest date
+    ceased, item = max(dated, key=lambda pair: pair[0])
+    if not within_months(ceased, today, 12):
+        return None
+    return make_flag(
+        "RECENT_NAME_CHANGE", "low", 8,
+        f"Company changed its name on {item['ceased_on']} (previously '{item.get('name')}')",
+        [("previous_company_names.ceased_on", item["ceased_on"])],
+    )
+
+
+def insolvency_history(company: dict, today: date) -> dict | None:
+    reasons, evidence = [], []
+    status = company.get("company_status")
+    if status in INSOLVENCY_STATUSES:
+        reasons.append(f"has status '{status}'")
+        evidence.append(("company_status", status))
+    if company.get("has_been_liquidated") is True:
+        reasons.append("has been liquidated")
+        evidence.append(("has_been_liquidated", True))
+    if company.get("has_insolvency_history") is True:
+        evidence.append(("has_insolvency_history", True))
+    link = section(company, "links").get("insolvency")
+    if link:
+        evidence.append(("links.insolvency", link))
+    if not evidence:
+        return None
+    if link or company.get("has_insolvency_history") is True:
+        reasons.append("has insolvency history")
+    return make_flag(
+        "INSOLVENCY_HISTORY", "high", 25, "Company " + " and ".join(reasons), evidence
+    )
+
+
+def _sic_evidence(codes: list[str]) -> list[tuple]:
+    return [("sic_codes", {"code": c, "description": sic.describe(c)}) for c in codes]
+
+
+def _sic_text(codes: list[str]) -> str:
+    return ", ".join(f"{c} {sic.describe(c)}" for c in codes)
+
+
+def many_sic_codes(company: dict, today: date) -> dict | None:
+    codes = sic.company_codes(company)
+    if len(codes) < load_thresholds()["many_sic_codes"]:
+        return None
+    return make_flag("MANY_SIC_CODES", "info", 0, f"Company lists {len(codes)} SIC codes",
+                     _sic_evidence(codes))
+
+
+def regulated_sic(company: dict, today: date) -> dict | None:
+    # A code that is also high-risk counts only there, because that flag is higher
+    codes = [c for c in sic.company_codes(company)
+             if sic.is_regulated(c) and not sic.is_high_risk(c)]
+    if not codes:
+        return None
+    return make_flag("REGULATED_SIC", "medium", 10,
+                     f"Company lists a financial services activity: {_sic_text(codes)}",
+                     _sic_evidence(codes))
+
+
+def high_risk_activity(company: dict, today: date) -> dict | None:
+    codes = [c for c in sic.company_codes(company) if sic.is_high_risk(c)]
+    if not codes:
+        return None
+    return make_flag("HIGH_RISK_ACTIVITY", "medium", 15,
+                     f"Company lists a higher-risk activity: {_sic_text(codes)}",
+                     _sic_evidence(codes))
+
+
+def cash_intensive_activity(company: dict, today: date) -> dict | None:
+    codes = [c for c in sic.company_codes(company) if sic.is_cash_intensive(c)]
+    if not codes:
+        return None
+    return make_flag("CASH_INTENSIVE_ACTIVITY", "low", 5,
+                     f"Company lists a cash-intensive activity: {_sic_text(codes)}",
+                     _sic_evidence(codes))
+
+
+PROFILE_RULES = (
+    not_active,
+    status_unknown,
+    young_company,
+    overdue_filings,
+    address_issue,
+    recent_name_change,
+    insolvency_history,
+    many_sic_codes,
+    regulated_sic,
+    high_risk_activity,
+    cash_intensive_activity,
+)
+
+
+# ---------- Ownership flags ----------
+# Raised by the ownership tree. Each piece of evidence is one case: the company in the chain
+# where it was found, plus details of the owner.
+
+def _label(node: dict) -> str:
+    return f"{node['company_name']} ({node['company_number']})"
+
+
+def _ownership_flag(code, severity, points, reason, found_at: dict, **details) -> dict:
+    case = {key: found_at[key] for key in ("company_number", "company_name", "depth")}
+    return make_flag(code, severity, points, reason, [("ownership", {**case, **details})])
+
+
+def _owner_flag(code, severity, points, problem, company, owner, identification, **details) -> dict:
+    """A flag about a corporate owner that cannot be followed."""
+    filed = {
+        key: identification.get(key)
+        for key in ("country_registered", "place_registered", "legal_authority",
+                    "registration_number")
+    }
+    return _ownership_flag(
+        code, severity, points,
+        f"{owner['company_name']}, an owner of {_label(company)}, {problem}",
+        company, owner_name=owner["company_name"], **filed, **details,
+    )
+
+
+def non_uk_psc(company: dict, owner: dict, identification: dict, place: str) -> dict:
+    return _owner_flag("NON_UK_PSC", "medium", 15, f"is registered outside the UK ({owner['detail']})",
+                       company, owner, identification, jurisdiction=place)
+
+
+def high_risk_jurisdiction_psc(company: dict, owner: dict, identification: dict, place: str) -> dict:
+    return _owner_flag("HIGH_RISK_JURISDICTION_PSC", "high", 30,
+                       f"is registered in a high-risk or secrecy jurisdiction ({place})",
+                       company, owner, identification, jurisdiction=place)
+
+
+def uk_psc_no_number(company: dict, owner: dict, identification: dict) -> dict:
+    return _owner_flag("UK_PSC_NO_NUMBER", "medium", 10,
+                       "looks UK-registered but has no usable company number",
+                       company, owner, identification)
+
+
+def jurisdiction_unclear(company: dict, owner: dict, identification: dict) -> dict:
+    return _owner_flag("JURISDICTION_UNCLEAR", "low", 5, "has an unclear place of registration",
+                       company, owner, identification)
+
+
+def psc_name_mismatch(company: dict, owner: dict, actual_name: str) -> dict:
+    return _ownership_flag(
+        "PSC_NAME_MISMATCH", "medium", 10,
+        f"{_label(company)} lists {_label(owner)} as an owner, "
+        f"but that number belongs to {actual_name}",
+        company, owner_name=owner["company_name"],
+        registration_number=owner["company_number"], registered_name=actual_name,
+    )
+
+
+def psc_name_near_match(company: dict, owner: dict, actual_name: str, score: int) -> dict:
+    return _ownership_flag(
+        "PSC_NAME_NEAR_MATCH", "info", 0,
+        f"{_label(company)} lists {_label(owner)} as an owner; "
+        f"the number belongs to the similarly named {actual_name}",
+        company, owner_name=owner["company_name"],
+        registration_number=owner["company_number"], registered_name=actual_name,
+        similarity=score,
+    )
+
+
+def owner_not_found(company: dict, owner: dict) -> dict:
+    return _ownership_flag(
+        "OWNER_NOT_FOUND", "medium", 10,
+        f"{_label(company)} lists {_label(owner)} as an owner, but that number was not found",
+        company, owner_name=owner["company_name"], registration_number=owner["company_number"],
+    )
+
+
+def parent_not_active(node: dict) -> dict:
+    return _ownership_flag(
+        "PARENT_NOT_ACTIVE", "medium", 15,
+        f"{_label(node)}, a company in the ownership chain, has status '{node['status']}'",
+        node, company_status=node["status"],
+    )
+
+
+def circular_ownership(company: dict, owner: dict) -> dict:
+    return _ownership_flag(
+        "CIRCULAR_OWNERSHIP", "high", 25,
+        f"{_label(company)} lists {_label(owner)} as an owner, "
+        "which already appears in its own ownership chain",
+        company, owner_name=owner["company_name"], registration_number=owner["company_number"],
+    )
+
+
+def circular_ownership_with_owner_found(flag: dict) -> dict:
+    """A loop matters less when another branch still reaches a real owner."""
+    return {
+        **flag, "severity": "low", "points": 5,
+        "reason": flag["reason"] + "; the loop exists, but a real owner was still found "
+                                   "in another branch",
+    }
+
+
+def ownership_depth_limit(node: dict) -> dict:
+    return _ownership_flag(
+        "OWNERSHIP_DEPTH_LIMIT", "info", 0,
+        f"Ownership was not followed beyond {_label(node)}", node,
+    )
+
+
+def no_psc_unexplained(node: dict) -> dict:
+    return _ownership_flag(
+        "NO_PSC_UNEXPLAINED", "high", 25,
+        f"{_label(node)} has no PSC, statement, or exemption: ownership is unknown", node,
+    )
+
+
+# ---------- Officer flags ----------
+# Each piece of evidence is one person. Wording describes a pattern and accuses nobody.
+
+DIRECTOR_ROLE_WORDS = ("director", "llp-", "general-partner", "managing-officer", "member-of-")
+
+
+def is_director(officer: dict) -> bool:
+    """Directors and their equivalents (such as LLP members), but not secretaries."""
+    role = officer.get("officer_role") or ""
+    return any(word in role for word in DIRECTOR_ROLE_WORDS)
+
+
+def is_corporate(officer: dict) -> bool:
+    return (officer.get("officer_role") or "").startswith("corporate-")
+
+
+def _officer_case(officer: dict, **details) -> tuple:
+    return ("officer", {"name": officer.get("name"), "role": officer.get("officer_role"), **details})
+
+
+def nominee_director_pattern(officer: dict, summary: dict | None, limits: dict) -> dict | None:
+    if not summary or not is_director(officer):
+        return None
+    counts = summary["outside_group"]
+    total, dissolved, short = counts["total"], counts["dissolved"], counts["short_appointments"]
+    if (total < limits["min_companies_if_mostly_dissolved"]
+            or dissolved / total <= limits["dissolved_share_above"]
+            or short / total < limits["min_short_share"]):
+        return None
+    at_least = "at least " if summary["capped"] else ""
+    return make_flag(
+        "NOMINEE_DIRECTOR_PATTERN", "high", 25,
+        f"{officer.get('name')} has {at_least}{total} other appointments "
+        f"({counts['current']} current, {dissolved} dissolved, {short} short); "
+        "this pattern is often seen with nominee directors",
+        [_officer_case(officer, **counts)],
+    )
+
+
+def many_directorships(officer: dict, summary: dict | None, minimum: int) -> dict | None:
+    if not summary or not is_director(officer):
+        return None
+    current = summary["outside_group"]["current"]
+    if current < minimum:
+        return None
+    at_least = "at least " if summary["capped"] else ""
+    return make_flag(
+        "MANY_DIRECTORSHIPS", "medium", 10,
+        f"{officer.get('name')} has {at_least}{current} current appointments at other companies",
+        [_officer_case(officer, current=current)],
+    )
+
+
+def many_new_appointments(officer: dict, summary: dict | None, minimum: int) -> dict | None:
+    if not summary or not is_director(officer):
+        return None
+    counts = summary["outside_group"]
+    if counts["new_last_12_months"] < minimum:
+        return None
+    return make_flag(
+        "MANY_NEW_APPOINTMENTS", "medium", 10,
+        f"{officer.get('name')} started {counts['new_last_12_months']} other appointments "
+        "in the last 12 months",
+        [_officer_case(officer, new_last_12_months=counts["new_last_12_months"])],
+    )
+
+
+def corporate_director(officer: dict) -> dict | None:
+    if not is_corporate(officer):
+        return None
+    number = section(officer, "identification").get("registration_number")
+    return make_flag(
+        "CORPORATE_DIRECTOR", "medium", 10,
+        f"{officer.get('name')} ({officer.get('officer_role')}) is a company, not a person",
+        [_officer_case(officer, registration_number=number)],
+    )
+
+
+def idv_status(officer: dict, today: date) -> tuple[str, str | None]:
+    """Return (status, due date). Status is "complete", "overdue", "not_yet_due",
+    "incomplete" (no due date given) or "not_provided" (the API gives no details).
+
+    The start date is when the verification statement was supplied; the end date is when
+    it was removed (9999-12-31 while it is in force).
+    """
+    details = section(officer, "identity_verification_details")
+    if not details:
+        return "not_provided", None
+    start = parse_date(details.get("appointment_verification_start_on"))
+    end = parse_date(details.get("appointment_verification_end_on"))
+    if start and start <= today and (not end or end > today):
+        return "complete", None
+    due = parse_date(details.get("appointment_verification_statement_due_on"))
+    if not due:
+        return "incomplete", None
+    return ("overdue" if due < today else "not_yet_due"), due.isoformat()
+
+
+def idv_incomplete(officer: dict, today: date) -> dict | None:
+    status, due = idv_status(officer, today)
+    if not is_director(officer) or status != "overdue":
+        return None
+    return make_flag(
+        "IDV_INCOMPLETE", "medium", 8,
+        f"Identity verification of {officer.get('name')} is not complete (was due by {due})",
+        [_officer_case(officer, due_on=due)],
+    )
+
+
+def all_directors_overseas(officers: list[dict], foreign_owner: bool = False) -> dict | None:
+    """Companies have no country of residence, so only people are considered.
+
+    Not raised when a non-UK corporate owner is flagged: an overseas parent explains
+    overseas directors, and the owner is already flagged.
+    """
+    if foreign_owner:
+        return None
+    people = [o for o in officers if is_director(o) and not is_corporate(o)]
+    if not people:
+        return None
+    for officer in people:
+        places = find_jurisdictions(officer.get("country_of_residence"))
+        if not any(place != UK for place in places):
+            return None  # in the UK, or not known
+    return make_flag(
+        "ALL_DIRECTORS_OVERSEAS", "low", 5,
+        f"All active directors ({len(people)}) live outside the UK",
+        [_officer_case(o, country_of_residence=o.get("country_of_residence")) for o in people],
+    )
+
+
+def find_red_flags(company: dict, today: date | None = None) -> list[dict]:
+    """Run all profile rules on a company profile."""
+    today = today or date.today()
+    flags = (rule(company, today) for rule in PROFILE_RULES)
+    return [flag for flag in flags if flag]

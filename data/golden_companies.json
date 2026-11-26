@@ -1,0 +1,199 @@
+{
+  "_comment": [
+    "Golden set for `python3 main.py golden`. Expected levels are a careful human reviewer's view, set before looking at the tool's score.",
+    "Real companies change over time: review this file when results drift. Refer to people only as 'a director' or 'an owner'.",
+    "Groups short of the planned 20: high-risk owner (1 of 2) and nominee pattern (1 of 2)."
+  ],
+  "created": "2026-11-27",
+  "companies": [
+    {
+      "company_number": "00445790",
+      "name": "TESCO PLC",
+      "group": "first nine",
+      "expected_level": "Low",
+      "reason": "Listed PLC, 78 years old, filings up to date, ownership ends at the listing exemption"
+    },
+    {
+      "company_number": "00519500",
+      "name": "TESCO STORES LIMITED",
+      "group": "first nine",
+      "expected_level": "Low",
+      "reason": "Wholly owned through Tesco Holdings by a listed PLC; nothing adverse"
+    },
+    {
+      "company_number": "17423239",
+      "name": "YUMMYS NAIJA KITCHEN LTD",
+      "group": "first nine",
+      "expected_level": "Low",
+      "reason": "New takeaway with one identified owner and a verified director; youth alone is not a concern"
+    },
+    {
+      "company_number": "16630719",
+      "name": "ASHRAF ECOMMERCE LTD",
+      "group": "first nine",
+      "expected_level": "High",
+      "reason": "Dissolved: cannot be onboarded"
+    },
+    {
+      "company_number": "NI017460",
+      "name": "ANDRONICS COMMUNICATIONS LTD",
+      "group": "first nine",
+      "expected_level": "High",
+      "reason": "In liquidation with insolvency history"
+    },
+    {
+      "company_number": "11771274",
+      "name": "BVI HOLDINGS MAYFAIR LIMITED",
+      "group": "first nine",
+      "expected_level": "Low",
+      "reason": "UK holding company in a US-owned medical devices group; nothing adverse found"
+    },
+    {
+      "company_number": "09862731",
+      "name": "LOWER NINESTONES SOLAR PV LTD",
+      "group": "first nine",
+      "expected_level": "Medium",
+      "reason": "Corporate owner filed with the company's own number, so ownership cannot be confirmed"
+    },
+    {
+      "company_number": "SL027245",
+      "name": "SCOT EXPORTS L.P.",
+      "group": "first nine",
+      "expected_level": "High",
+      "reason": "Owners in Belize, overdue filing and undeliverable registered office"
+    },
+    {
+      "company_number": "16949589",
+      "name": "ALTITUDE ANGEL LIMITED",
+      "group": "first nine",
+      "expected_level": "High",
+      "reason": "A director has 52 other appointments, 45 dissolved and many short, at a formation agent address"
+    },
+    {
+      "company_number": "00185647",
+      "name": "J SAINSBURY PLC",
+      "group": "large",
+      "expected_level": "Low",
+      "reason": "Listed PLC, over 100 years old, nothing adverse"
+    },
+    {
+      "company_number": "00502851",
+      "name": "GREGGS PLC",
+      "group": "large",
+      "expected_level": "Low",
+      "reason": "Listed PLC, over 70 years old, nothing adverse"
+    },
+    {
+      "company_number": "00233462",
+      "name": "JOHN LEWIS PLC",
+      "group": "large",
+      "expected_level": "Low",
+      "reason": "Long-established retailer owned by its UK parent partnership"
+    },
+    {
+      "company_number": "01003142",
+      "name": "ROLLS-ROYCE PLC",
+      "group": "large",
+      "expected_level": "Low",
+      "reason": "Long-established company owned by a UK listed holding PLC"
+    },
+    {
+      "company_number": "09739023",
+      "name": "GAS SMART HEATING & PLUMBING SERVICES LTD",
+      "group": "small",
+      "expected_level": "Low",
+      "reason": "11 years old, one individual owner, filings up to date"
+    },
+    {
+      "company_number": "11553298",
+      "name": "HAZELWOOD JOINERY AND CONSERVATION LTD",
+      "group": "small",
+      "expected_level": "Low",
+      "reason": "8 years old, one individual owner, filings up to date"
+    },
+    {
+      "company_number": "10623950",
+      "name": "WILL'S BAKERY LTD",
+      "group": "small",
+      "expected_level": "Low",
+      "reason": "9 years old, one individual owner, filings up to date"
+    },
+    {
+      "company_number": "13177491",
+      "name": "THE PRIESTGATE DENTAL LAB LTD",
+      "group": "small",
+      "expected_level": "Low",
+      "reason": "5 years old, two individual owners, filings up to date"
+    },
+    {
+      "company_number": "17434759",
+      "name": "EYKYN CONSULTING LTD",
+      "group": "new",
+      "expected_level": "Low",
+      "reason": "About 3 months old, one individual owner; youth alone is not a concern"
+    },
+    {
+      "company_number": "17201820",
+      "name": "DEE'S CLEANING & SERVICES LTD",
+      "group": "new",
+      "expected_level": "Low",
+      "reason": "About 6 months old, one individual owner; youth alone is not a concern"
+    },
+    {
+      "company_number": "17051784",
+      "name": "CKF LOGISTICS LIMITED",
+      "group": "new",
+      "expected_level": "Low",
+      "reason": "About 9 months old, one individual owner; youth alone is not a concern"
+    },
+    {
+      "company_number": "11297780",
+      "name": "TOTAL BUILD  & CONSTRUCTION LIMITED",
+      "group": "ended",
+      "expected_level": "High",
+      "reason": "In liquidation with overdue filings"
+    },
+    {
+      "company_number": "11393521",
+      "name": "GWE GROUP LIMITED",
+      "group": "ended",
+      "expected_level": "High",
+      "reason": "In administration"
+    },
+    {
+      "company_number": "NI619631",
+      "name": "P F CATERING LIMITED",
+      "group": "ended",
+      "expected_level": "High",
+      "reason": "Dissolved: cannot be onboarded"
+    },
+    {
+      "company_number": "13037447",
+      "name": "IBERIA OPERADORA UK LIMITED",
+      "group": "non-UK owner",
+      "expected_level": "Low",
+      "reason": "UK subsidiary of a listed Spanish airline group"
+    },
+    {
+      "company_number": "02651443",
+      "name": "NIPPON PAINT AUTOMOTIVE (UK) LIMITED",
+      "group": "non-UK owner",
+      "expected_level": "Low",
+      "reason": "35-year-old UK subsidiary of a German company"
+    },
+    {
+      "company_number": "06898471",
+      "name": "PORTS OF KNIGHTSBRIDGE LIMITED",
+      "group": "high-risk owner",
+      "expected_level": "Medium",
+      "reason": "Owner registered in the British Virgin Islands: needs enhanced checks to find the real owner"
+    },
+    {
+      "company_number": "12492125",
+      "name": "VEVIEW GROUP LIMITED",
+      "group": "nominee pattern",
+      "expected_level": "High",
+      "reason": "Dissolved, and a director has many short, mostly dissolved appointments"
+    }
+  ]
+}
