@@ -7,12 +7,15 @@ from kyb.client import CompaniesHouseClient, api_settings
 from kyb.config import load_settings
 from kyb.jurisdictions import list_version
 from kyb.officers import OfficerChecks
+from kyb.filings import build_timeline
 from kyb.ownership import (
     OwnershipTree, active_exemptions, company_numbers, is_active, ownership_summary,
 )
 from kyb.profile import build_company_summary, section
 from kyb.risk import assess
-from kyb.rules import find_red_flags, idv_status
+from kyb.profile import parse_date
+from kyb.rules import find_red_flags, idv_status, rapid_changes
+from kyb.thresholds import load_thresholds
 
 
 FOREIGN_OWNER_FLAGS = ("NON_UK_PSC", "HIGH_RISK_JURISDICTION_PSC")
@@ -116,7 +119,12 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
                            foreign_owner=foreign_owner)
 
     summary = build_company_summary(company, company_number, today)
-    red_flags = find_red_flags(company, today) + tree.flags + checks.flags
+    limits = load_thresholds()["rapid_changes"]
+    timeline = build_timeline(client, {**company, "company_number": summary["company_number"]},
+                              today, limits)
+    changes = rapid_changes(timeline["events"], parse_date(company.get("date_of_creation")), limits)
+    red_flags = (find_red_flags(company, today) + tree.flags + checks.flags
+                 + ([changes] if changes else []))
     officer_records = []
     for officer, appointments in zip(active_officers, checks.summaries):
         verification, due = idv_status(officer, today)
@@ -136,6 +144,7 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
         "active_pscs": [psc_summary(p) for p in active_pscs],
         "psc_statements": [statement_summary(s) for s in active_statements],
         "exemptions": exemptions,
+        "timeline": timeline,
         "ownership": tree.root,
         "ownership_summary": ownership_summary(tree.root),
         "red_flags": red_flags,

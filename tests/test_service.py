@@ -10,6 +10,9 @@ from kyb.service import build_report, fetch_raw
 
 
 class FakeClient:
+    def get_filing_history_page(self, number, categories, start, per_page=100):
+        return None
+
     def __init__(self, company, officers=(), pscs=(), statements=(), exemptions=None):
         self.company, self.officers = company, list(officers)
         self.pscs, self.statements, self.exemptions = list(pscs), list(statements), exemptions

@@ -16,6 +16,9 @@ UK = {"country_registered": "England", "place_registered": "Companies House",
 
 class FakeClient:
     """`owners` maps a company number to its PSC list; `companies` overrides profile fields."""
+    def get_filing_history_page(self, number, categories, start, per_page=100):
+        return None
+
 
     def __init__(self, owners, exemptions=None, statements=None, companies=None):
         self.companies, self.calls = companies or {}, []

@@ -1,4 +1,5 @@
 .env
 __pycache__/
 .venv/
-.pytest_cache/.cache/
+.pytest_cache/
+.cache/

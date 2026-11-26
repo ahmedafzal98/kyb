@@ -255,6 +255,9 @@ def test_sic_file():
 # ---------- Report and CLI ----------
 
 class FakeClient:
+    def get_filing_history_page(self, number, categories, start, per_page=100):
+        return None
+
     def get_company(self, number):
         return {"company_number": "1", "company_name": "TEST LTD", "company_status": "active",
                 "date_of_creation": "2026-08-27", "sic_codes": ["92000"]}

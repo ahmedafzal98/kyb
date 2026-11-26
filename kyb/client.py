@@ -234,9 +234,11 @@ class CompaniesHouseClient:
             return None
         return {"items": items[:limit], "total_results": total}
 
-    def get_filing_history(self, number: str, limit: int = 10) -> list[dict]:
-        data = self._get(f"/company/{number}/filing-history", {"items_per_page": limit})
-        return data.get("items", []) if data else []
+    def get_filing_history_page(self, number: str, categories: str, start: int,
+                                per_page: int = 100) -> dict | None:
+        """One page of filings, newest first, only of the given comma-separated categories."""
+        return self._get(f"/company/{number}/filing-history",
+                         {"category": categories, "items_per_page": per_page, "start_index": start})
 
     def search_companies(self, query: str, limit: int = 10) -> list[dict]:
         data = self._get("/search/companies", {"q": query, "items_per_page": limit})

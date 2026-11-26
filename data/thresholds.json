@@ -16,6 +16,16 @@
     "positive_age_months": 36
   },
   "many_sic_codes": 3,
+  "rapid_changes": {
+    "lookback_months": 24,
+    "window_days": 90,
+    "min_events": 3,
+    "min_kinds": 2,
+    "ignore_first_days": 30,
+    "points": 15,
+    "page_size": 100,
+    "max_pages": 2
+  },
   "nominee_pattern": {
     "min_companies_if_mostly_dissolved": 10,
     "dissolved_share_above": 0.5,

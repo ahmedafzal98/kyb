@@ -122,6 +122,15 @@ def print_report(r: dict) -> None:
         for e in r["exemptions"]:
             print(f" - {e['type']} | since: {e['since']}")
 
+    t = r["timeline"]
+    print(f"\nRecent changes (last {t['months']} months, {len(t['events'])} found):")
+    for e in t["events"][:10]:
+        print(f" - {e['date']} | {e['kind'].replace('_', ' ')} | {e['description']}")
+    if not t["events"]:
+        print(" - none")
+    if t["capped"]:
+        print(f" Note: only {t['pages_read']} pages of filings were read; older changes may be missing")
+
     print("\nOwnership chain:")
     print_tree(r["ownership"])
     print(f"\nOwnership summary: {r['ownership_summary']}")

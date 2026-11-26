@@ -328,6 +328,45 @@ def no_psc_unexplained(node: dict) -> dict:
     )
 
 
+# ---------- Filing history ----------
+
+GROUP_TEXT = {"officers": "officer changes", "owners": "owner changes", "address": "address changes",
+              "name": "name changes"}
+
+
+def rapid_changes(events: list[dict], created: date | None, limits: dict) -> dict | None:
+    """Many significant changes of different kinds close together.
+
+    The first days after incorporation are ignored: setting up a company is busy by nature.
+    """
+    counted = sorted(
+        (e for e in events
+         if not created or (date.fromisoformat(e["date"]) - created).days >= limits["ignore_first_days"]),
+        key=lambda e: e["date"])
+    best = []
+    for i, first in enumerate(counted):
+        start = date.fromisoformat(first["date"])
+        window = [e for e in counted[i:]
+                  if (date.fromisoformat(e["date"]) - start).days < limits["window_days"]]
+        if (len(window) >= limits["min_events"]
+                and len({e["group"] for e in window}) >= limits["min_kinds"]
+                and len(window) > len(best)):
+            best = window
+    if not best:
+        return None
+    counts: dict[str, int] = {}
+    for e in best:
+        counts[e["group"]] = counts.get(e["group"], 0) + 1
+    parts = ", ".join(f"{n} {GROUP_TEXT[g][:-1] if n == 1 else GROUP_TEXT[g]}"
+                      for g, n in counts.items())
+    return make_flag(
+        "RAPID_CHANGES", "medium", limits["points"],
+        f"{len(best)} significant changes within {limits['window_days']} days "
+        f"({best[0]['date']} to {best[-1]['date']}): {parts}",
+        [("event", {k: e[k] for k in ("date", "kind", "description", "link")}) for e in best],
+    )
+
+
 # ---------- Officer flags ----------
 # Each piece of evidence is one person. Wording describes a pattern and accuses nobody.
 
