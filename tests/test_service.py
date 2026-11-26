@@ -156,10 +156,10 @@ def test_fetch_raw_returns_api_data_unchanged():
     assert fetch_raw("1", client=FakeClient(None)) is None
 
 
-def test_raw_flag_prints_and_writes_nothing_to_disk(monkeypatch, capsys, tmp_path):
+def test_raw_flag_with_no_cache_prints_and_writes_nothing_to_disk(monkeypatch, capsys, tmp_path):
     client = FakeClient(ACTIVE_COMPANY, officers=[OFFICER])
-    monkeypatch.setattr("kyb.service.create_client", lambda: client)
-    monkeypatch.setattr("sys.argv", ["main.py", "check", "1", "--raw"])
+    monkeypatch.setattr("main.create_client", lambda use_cache=True: client)
+    monkeypatch.setattr("sys.argv", ["main.py", "check", "1", "--raw", "--no-cache"])
     monkeypatch.chdir(tmp_path)
 
     def no_files(*args, **kwargs):

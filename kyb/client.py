@@ -1,64 +1,176 @@
+"""Companies House API client: rate limiting, retries and caching happen here, so every
+caller gets them."""
+import email.utils
+import json
+import math
+import time
+from datetime import datetime, timezone
+
 import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
+
+from kyb.ratelimit import RateLimiter
+from kyb.thresholds import load_thresholds
+
+RETRY_STATUSES = (500, 502, 503, 504)
 
 
 class CompaniesHouseError(Exception):
     """Raised when an API or network request fails."""
 
 
+class RateLimitError(CompaniesHouseError):
+    def __init__(self, seconds: float):
+        self.retry_in = max(1, math.ceil(seconds))
+        super().__init__(f"Companies House rate limit reached, try again in {self.retry_in} seconds")
+
+
+def api_settings() -> dict:
+    return load_thresholds()["api"]
+
+
+_shared_limiter: RateLimiter | None = None
+
+
+def shared_limiter() -> RateLimiter:
+    """The limiter used by every client in this process."""
+    global _shared_limiter
+    if _shared_limiter is None:
+        settings = api_settings()
+        _shared_limiter = RateLimiter(settings["max_requests"], settings["window_seconds"])
+    return _shared_limiter
+
+
+def retry_after_seconds(response) -> float | None:
+    """Read Retry-After as seconds or as an HTTP date. None if missing or unreadable."""
+    value = (getattr(response, "headers", None) or {}).get("Retry-After")
+    if not value:
+        return None
+    try:
+        return max(0.0, float(value))
+    except ValueError:
+        pass
+    try:
+        when = email.utils.parsedate_to_datetime(value)
+        return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
+    except (TypeError, ValueError):
+        return None
+
+
 class CompaniesHouseClient:
-    def __init__(self, api_key: str, base_url: str, timeout: float = 10.0):
+    """One client is meant for one check: `max_wait_seconds` limits its total waiting."""
+
+    def __init__(self, api_key: str, base_url: str, timeout: float = 10.0, *,
+                 limiter: RateLimiter | None = None, cache=None, settings: dict | None = None,
+                 sleep=time.sleep, clock=time.time):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self.settings = settings or api_settings()
+        self.limiter = limiter if limiter is not None else shared_limiter()
+        self.file_cache = cache  # None: no file cache
+        self.sleep, self.clock = sleep, clock
 
-        self.call_count = 0  # real API requests made; automatic retries are not counted
-        self._cache: dict[tuple, dict | None] = {}  # lives as long as this client (one run)
+        self.call_count = 0  # requests sent to Companies House, retries included
+        self.cache_hits = 0  # responses read from the file cache
+        self.fetched_at: list[float] = []  # when each response was fetched from Companies House
+        self.waited = 0.0
+        self._cache: dict[tuple, dict | None] = {}  # lives as long as this client (one check)
 
         self.session = requests.Session()
         self.session.auth = (api_key, "")  # Basic Auth: API key as username, empty password
         self.session.headers["Accept"] = "application/json"
-
-        # Automatically retry on 429 and selected 5xx responses with exponential backoff,
-        # respecting the Retry-After header
-        retry = Retry(
-            total=3,
-            backoff_factor=1,
-            status_forcelist=(429, 500, 502, 503, 504),
-            allowed_methods=("GET",),
-            respect_retry_after_header=True,
-        )
-        self.session.mount("https://", HTTPAdapter(max_retries=retry))
 
     # ---------- Core ----------
 
     def _get(self, endpoint: str, params: dict | None = None) -> dict | None:
         """Make one GET request. Return None on 404 (no data); raise on other errors.
 
-        Responses are cached in memory, so the same request is never sent twice.
+        Responses are cached in memory, so the same request is never sent twice in one check.
         """
         key = (endpoint, tuple(sorted((params or {}).items())))
         if key not in self._cache:
-            self._cache[key] = self._request(endpoint, params)
+            self._cache[key] = self._cached_request(endpoint, params, key)
         return self._cache[key]
 
-    def _request(self, endpoint: str, params: dict | None) -> dict | None:
+    def _cached_request(self, endpoint: str, params: dict | None, key: tuple) -> dict | None:
+        file_key = json.dumps([key[0], [list(item) for item in key[1]]])
+        if self.file_cache is not None:
+            hit = self.file_cache.get(file_key)
+            if hit:
+                self.cache_hits += 1
+                self.fetched_at.append(hit.fetched_at)
+                return hit.body
+        body = self._request(endpoint, params)
+        now = self.clock()
+        self.fetched_at.append(now)
+        if self.file_cache is not None:
+            self.file_cache.put(file_key, body, now)
+        return body
+
+    def _pause(self, seconds: float) -> None:
+        """Wait, unless this check would wait too long in total."""
+        if seconds <= 0:
+            return
+        if self.waited + seconds > self.settings["max_wait_seconds"]:
+            raise RateLimitError(seconds)
+        self.waited += seconds
+        self.sleep(seconds)
+
+    def _send(self, endpoint: str, params: dict | None):
+        self._pause(self.limiter.wait_time())
+        self.limiter.record()
         self.call_count += 1
-        try:
-            response = self.session.get(
-                f"{self.base_url}{endpoint}", params=params, timeout=self.timeout
-            )
-        except requests.RequestException as e:
-            raise CompaniesHouseError(f"Network error [{endpoint}]: {e}") from e
+        return self.session.get(f"{self.base_url}{endpoint}", params=params, timeout=self.timeout)
 
-        if response.status_code == 404:
-            return None
-        if not response.ok:
-            raise CompaniesHouseError(
-                f"API error [{endpoint}]: {response.status_code} {response.text[:200]}"
-            )
-        return response.json()
+    def _request(self, endpoint: str, params: dict | None) -> dict | None:
+        backoff = self.settings["retry_backoff_seconds"]
+        retries = len(backoff)
+        for attempt in range(retries + 1):
+            last = attempt == retries
+            try:
+                response = self._send(endpoint, params)
+            except (requests.Timeout, requests.ConnectionError) as e:
+                if last:
+                    raise CompaniesHouseError(
+                        f"Network error [{endpoint}] after {retries} retries: {e}") from e
+                self._pause(backoff[attempt])
+                continue
+            except requests.RequestException as e:
+                raise CompaniesHouseError(f"Network error [{endpoint}]: {e}") from e
 
+            status = response.status_code
+            if status == 404:
+                return None
+            if status == 429:
+                wait = retry_after_seconds(response)
+                if wait is None:
+                    wait = self.limiter.time_until_oldest_expires() or backoff[min(attempt, retries - 1)]
+                if last:
+                    raise RateLimitError(wait)
+                self._pause(wait)
+                continue
+            if status in RETRY_STATUSES:
+                if last:
+                    raise CompaniesHouseError(
+                        f"API error [{endpoint}]: {status} after {retries} retries")
+                self._pause(backoff[attempt])
+                continue
+            if not response.ok:  # 401 and other errors are not retried
+                raise CompaniesHouseError(
+                    f"API error [{endpoint}]: {status} {response.text[:200]}")
+            return response.json()
+
+    def data_source(self) -> dict:
+        """Where this check's data came from, for the report."""
+        def iso(ts):
+            return datetime.fromtimestamp(ts, timezone.utc).isoformat(timespec="seconds")
+        times = self.fetched_at
+        return {
+            "api_requests": self.call_count,
+            "cached_responses": self.cache_hits,
+            "file_cache": self.file_cache is not None,
+            "oldest_fetched_at": iso(min(times)) if times else None,
+            "newest_fetched_at": iso(max(times)) if times else None,
+        }
     def _get_all(self, endpoint: str, page_size: int = 50, **params) -> list[dict]:
         """Return the items from all pages of a paginated endpoint."""
         items: list[dict] = []

@@ -277,7 +277,7 @@ def test_cli_starts_with_risk_and_ends_with_limitations_and_timestamp(capsys):
     lines = capsys.readouterr().out.strip().splitlines()
     assert lines[0] == "RISK: MEDIUM | score 30 of 100"
     assert lines[1].startswith("Medium risk: the company is 2 months old and it lists a higher-risk")
-    assert lines[-1].startswith("Data retrieved at: ")
+    assert lines[-1].startswith("Report generated at: ")
     text = "\n".join(lines)
     assert "SIC codes: 92000 Gambling and betting activities" in text
     assert "identity verification due by 2027-01-15 (0 points)" in text

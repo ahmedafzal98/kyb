@@ -4,8 +4,10 @@ Use:
     python3 main.py check 00445790
     python3 main.py check 00445790 --json
     python3 main.py check 00445790 --raw
+    python3 main.py check 00445790 --no-cache
     python3 main.py search tesco
-    python3 main.py golden
+    python3 main.py golden [--no-cache]
+    python3 main.py cache clear
 """
 import argparse
 import json
@@ -15,6 +17,7 @@ import sys
 from kyb.client import CompaniesHouseError
 from kyb.golden import load_golden, run_golden
 from kyb.profile import format_age
+from kyb.cache import ResponseCache
 from kyb.service import build_report, create_client, fetch_raw
 
 def print_company(c: dict) -> None:
@@ -132,13 +135,25 @@ def print_report(r: dict) -> None:
 
     if r["api_calls"] is not None:
         print(f"\nAPI calls used: {r['api_calls']}")
+    source = r.get("data_source")
+    if source:
+        print(data_source_text(source))
     for label, key in (("Jurisdiction list", "jurisdiction_list"), ("SIC risk list", "sic_list")):
         print(f"{label}: {r[key]['version']} (last reviewed {r[key]['last_reviewed']})")
 
     print("\nLimitations:")
     for text in r["limitations"]:
         print(f" - {text}")
-    print(f"\nData retrieved at: {r['generated_at']}")
+    print(f"\nReport generated at: {r['generated_at']}")
+
+
+def data_source_text(s: dict) -> str:
+    when = s["oldest_fetched_at"]
+    if s["newest_fetched_at"] != when:
+        when = f"between {when} and {s['newest_fetched_at']}"
+    cache = "" if s["file_cache"] else " (file cache not used)"
+    return (f"Data: {s['cached_responses']} responses from the cache, {s['api_requests']} requests "
+            f"to Companies House{cache}; fetched from Companies House {when or 'not at all'}")
 
 
 def print_golden(rows: list[dict]) -> None:
@@ -162,16 +177,23 @@ def main() -> int:
     output.add_argument("--json", action="store_true", help="Print the report as JSON")
     output.add_argument(
         "--raw", action="store_true",
-        help="Debugging: print the raw API data (includes personal data, never saved to disk)",
+        help="Debugging: print the raw API data (includes personal data; read from or saved "
+             "to the file cache unless --no-cache)",
     )
+    check.add_argument("--no-cache", action="store_true", help="Do not read or write the file cache")
     sub.add_parser("search", help="Search for a company by name").add_argument("query")
     golden = sub.add_parser("golden", help="Check the golden set against the live API")
     golden.add_argument("--json", action="store_true", help="Print the results as JSON")
+    golden.add_argument("--no-cache", action="store_true", help="Do not read or write the file cache")
+    cache = sub.add_parser("cache", help="Manage the local response cache")
+    cache.add_argument("action", choices=["clear"], help="clear: delete all cached responses")
     args = parser.parse_args()
 
     try:
         if args.command == "check":
-            report = fetch_raw(args.number) if args.raw else build_report(args.number)
+            client = create_client(use_cache=not args.no_cache)
+            report = (fetch_raw(args.number, client) if args.raw
+                      else build_report(args.number, client=client))
             if not report:
                 print(f"Company '{args.number}' not found", file=sys.stderr if args.json or args.raw else sys.stdout)
                 return 1
@@ -185,11 +207,16 @@ def main() -> int:
                 print(f" - {c.get('title')} | {c.get('company_number')} | {c.get('company_status')}")
 
         elif args.command == "golden":
-            rows = run_golden(load_golden())
+            use_cache = not args.no_cache
+            rows = run_golden(load_golden(),
+                              lambda n: build_report(n, client=create_client(use_cache=use_cache)))
             if args.json:
                 print(json.dumps(rows, indent=2, ensure_ascii=False))
             else:
                 print_golden(rows)
+
+        elif args.command == "cache":
+            print(f"Deleted the cache ({ResponseCache().clear()} responses)")
 
     except (CompaniesHouseError, RuntimeError) as e:
         print(f"Error: {e}", file=sys.stderr)

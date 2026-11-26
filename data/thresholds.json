@@ -1,5 +1,14 @@
 {
   "_comment": "Thresholds and limits. Tune them here; no code change is needed.",
+  "api": {
+    "_comment": "Companies House allows 600 requests per 5 minutes per key; 550 leaves a margin.",
+    "max_requests": 550,
+    "window_seconds": 300,
+    "max_wait_seconds": 60,
+    "retry_backoff_seconds": [1, 2, 4],
+    "cache_ttl_seconds": 86400,
+    "not_found_cache_ttl_seconds": 3600
+  },
   "risk": {
     "medium_from": 25,
     "high_from": 50,

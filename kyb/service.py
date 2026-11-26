@@ -2,7 +2,8 @@
 from datetime import date, datetime, timezone
 
 from kyb import sic
-from kyb.client import CompaniesHouseClient
+from kyb.cache import ResponseCache
+from kyb.client import CompaniesHouseClient, api_settings
 from kyb.config import load_settings
 from kyb.jurisdictions import list_version
 from kyb.officers import OfficerChecks
@@ -17,9 +18,12 @@ from kyb.rules import find_red_flags, idv_status
 FOREIGN_OWNER_FLAGS = ("NON_UK_PSC", "HIGH_RISK_JURISDICTION_PSC")
 
 
-def create_client() -> CompaniesHouseClient:
-    settings = load_settings()
-    return CompaniesHouseClient(settings.api_key, settings.base_url, settings.timeout)
+def create_client(use_cache: bool = True) -> CompaniesHouseClient:
+    """A new client for one check. The file cache is used unless `use_cache` is False."""
+    settings, api = load_settings(), api_settings()
+    cache = ResponseCache(ttl_seconds=api["cache_ttl_seconds"],
+                          not_found_ttl_seconds=api["not_found_cache_ttl_seconds"]) if use_cache else None
+    return CompaniesHouseClient(settings.api_key, settings.base_url, settings.timeout, cache=cache)
 
 
 def _person(record: dict, role: str, appointed: str, resigned: str) -> dict:
@@ -140,4 +144,5 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
         "limitations": limitations(),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "api_calls": getattr(client, "call_count", None),
+        "data_source": client.data_source() if hasattr(client, "data_source") else None,
     }
