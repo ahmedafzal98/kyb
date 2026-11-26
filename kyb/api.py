@@ -9,10 +9,11 @@ import math
 import re
 import time
 
-from fastapi import Depends, FastAPI, Query, Request
+from fastapi import Depends, FastAPI, Query, Request, Security
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.security import APIKeyHeader
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from kyb import sanctions
@@ -24,6 +25,11 @@ from kyb.service import build_report, create_client
 from kyb.thresholds import load_thresholds
 
 log = logging.getLogger("kyb.api")
+
+# Declared as a security scheme so /docs shows "Authorize". auto_error=False: the check
+# below gives our own error JSON for a missing or wrong key.
+API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False,
+                              description="Your KYB API key (create one with `main.py apikey create NAME`)")
 
 
 class ApiError(Exception):
@@ -89,8 +95,8 @@ def create_app(client_factory=create_client, key_store: KeyStore | None = None,
 
     # ---------- Access ----------
 
-    def api_key(request: Request) -> str:
-        name = keys.verify(request.headers.get("X-API-Key"))
+    def api_key(request: Request, supplied: str | None = Security(API_KEY_HEADER)) -> str:
+        name = keys.verify(supplied)
         if not name:
             raise ApiError(401, "unauthorized", "A valid X-API-Key header is required")
         request.state.log["key"] = name

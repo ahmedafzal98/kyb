@@ -30,6 +30,19 @@ more than 7 days old):
 .venv/bin/python main.py sanctions update
 ```
 
+### Use the project's Python
+
+Always run the project with `.venv/bin/python` (as in every command below), not a
+`python3` from another installation. Check that `PYTHONPATH` is empty first:
+
+```bash
+echo $PYTHONPATH        # must print an empty line
+unset PYTHONPATH        # if it does not
+```
+
+A `PYTHONPATH` that points at another Python's packages (for example miniconda's) makes
+the project load mismatched packages and can stop the web server from starting.
+
 ## Command line
 
 ```bash
@@ -64,7 +77,8 @@ below the official 600) lives inside the process: several workers or several ser
 would each allow the full limit. `main.py serve` always starts exactly one worker. Do not
 start it with `uvicorn --workers` or behind several processes.
 
-Interactive API documentation: http://127.0.0.1:8000/docs
+Interactive API documentation: http://127.0.0.1:8000/docs. Click **Authorize**, paste
+your API key, and "Try it out" will send it.
 
 ### Endpoints
 
@@ -115,10 +129,64 @@ Reports contain personal data from Companies House (names of directors and owner
 published on the public register. The response cache (`.cache/`) and the sanctions list
 copy (`data/sanctions/`) are ignored by git; clear the cache with `main.py cache clear`.
 
+## Website
+
+A public website (Next.js, in `web/`) where anyone can search a UK company and read its
+report. It has no login. Its server calls the web API above; the browser never sees the
+API key.
+
+Needs Node.js 20.9 or newer (22.12 or newer is recommended: some development tools warn
+on older versions).
+
+### Install and configure
+
+```bash
+cd web
+npm install
+cp .env.example .env.local      # then edit .env.local
+```
+
+In `web/.env.local` (ignored by git), set:
+
+- `KYB_API_URL`: where the web API runs, for example `http://127.0.0.1:8000`
+- `KYB_API_KEY`: a key from `.venv/bin/python main.py apikey create website`
+
+Never give these a `NEXT_PUBLIC_` prefix: that would send the key to every visitor.
+
+### Run everything
+
+In one terminal, the API (one worker):
+
+```bash
+.venv/bin/python main.py serve
+```
+
+In another, the website:
+
+```bash
+cd web
+npm run build && npm run start     # production, http://localhost:3000
+# or: npm run dev                  # development, with live reload
+```
+
+Each visitor may request 10 reports and 20 searches per minute (set in `.env.local`).
+Visitors are told apart by IP address only when the website runs behind a reverse proxy
+that sets `X-Forwarded-For` and `KYB_TRUST_PROXY=1` is set; otherwise all visitors share
+one limit, because the header could be faked.
+
+### Checks
+
+```bash
+cd web
+npm run typecheck && npm run lint && npm test && npm run build
+npm run check:bundle               # after a build: the API key is not in the browser bundle
+```
+
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest
+.venv/bin/python -m pytest         # Python: engine and API
+cd web && npm test                 # website
 ```
 
 The tests make no network calls.

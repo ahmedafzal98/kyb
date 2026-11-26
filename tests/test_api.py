@@ -203,6 +203,17 @@ def test_cors_allows_only_the_configured_origin(setup):
     assert "access-control-allow-origin" not in other.headers
 
 
+def test_docs_declare_the_api_key_so_authorize_works(setup):
+    schema = setup[0].get("/openapi.json").json()
+    assert schema["components"]["securitySchemes"]["APIKeyHeader"] == {
+        "type": "apiKey", "in": "header", "name": "X-API-Key",
+        "description": "Your KYB API key (create one with `main.py apikey create NAME`)"}
+    paths = schema["paths"]
+    assert paths["/v1/companies/{company_number}/report"]["get"]["security"] == [{"APIKeyHeader": []}]
+    assert paths["/v1/search"]["get"]["security"] == [{"APIKeyHeader": []}]
+    assert "security" not in paths["/health"]["get"]
+
+
 def test_docs_are_available(setup):
     assert setup[0].get("/docs").status_code == 200
     assert "/v1/companies/{company_number}/report" in setup[0].get("/openapi.json").json()["paths"]
