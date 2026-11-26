@@ -9,7 +9,7 @@ from kyb.jurisdictions import list_version
 from kyb.officers import OfficerChecks
 from kyb.filings import build_timeline
 from kyb.ownership import (
-    OwnershipTree, active_exemptions, company_numbers, is_active, ownership_summary,
+    OwnershipTree, active_exemptions, company_numbers, is_active, ownership_summary, walk,
 )
 from kyb.profile import build_company_summary, section
 from kyb.risk import assess
@@ -87,6 +87,7 @@ def limitations() -> list[str]:
     jurisdictions, activities = list_version(), sic.list_version()
     return [
         "Companies House does not verify all the data that companies file.",
+        "Changes to an existing owner's details are not counted as ownership changes.",
         "One person can have several officer records, so appointment counts can be too low.",
         "The same-group check is approximate: it uses the ownership tree, or the same first word "
         "of the name and the same registered office postcode.",
@@ -122,7 +123,10 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
     limits = load_thresholds()["rapid_changes"]
     timeline = build_timeline(client, {**company, "company_number": summary["company_number"]},
                               today, limits)
-    changes = rapid_changes(timeline["events"], parse_date(company.get("date_of_creation")), limits)
+    # Listed: the company itself is exempt as listed, or its ownership ends at one that is
+    listed_group = any(node["end"] == "exemption" for node in walk(tree.root))
+    changes = rapid_changes(timeline["events"], parse_date(company.get("date_of_creation")),
+                            limits, listed_group)
     red_flags = (find_red_flags(company, today) + tree.flags + checks.flags
                  + ([changes] if changes else []))
     officer_records = []

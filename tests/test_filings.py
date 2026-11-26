@@ -7,7 +7,7 @@ import pytest
 import main
 from kyb import risk, rules
 from kyb.client import CompaniesHouseClient
-from kyb.filings import CATEGORIES, build_timeline, to_event
+from kyb.filings import CATEGORIES, build_timeline, pair_replacements, to_event
 from kyb.thresholds import load_thresholds
 
 TODAY = date(2026, 11, 27)
@@ -235,3 +235,141 @@ def test_report_timeline_and_cli_shows_the_10_most_recent(capsys):
     # The company was formed on 2026-08-27: after its first 30 days there are only two
     # changes, both of officers, so this is not RAPID_CHANGES
     assert "RAPID_CHANGES" not in out
+
+
+# ---------- Replacements ----------
+
+def mapped(*items):
+    return [to_event(i, "1") for i in items]
+
+
+def test_one_removal_and_one_addition_on_the_same_day_are_one_replacement():
+    events = pair_replacements(mapped(
+        filing("TM01", tx="r", officer_name="Old Person", termination_date="2026-06-01"),
+        filing("AP01", tx="a", officer_name="New Person", appointment_date="2026-06-01")))
+    assert len(events) == 1
+    assert events[0]["kind"] == "director_replaced"
+    assert events[0]["description"] == "Director replaced: Old Person left, New Person joined"
+    assert len(events[0]["links"]) == 2
+
+
+def test_owner_replacement():
+    events = pair_replacements(mapped(
+        filing("PSC07", category="persons-with-significant-control", cessation_date="2026-07-28"),
+        filing("PSC02", category="persons-with-significant-control", notification_date="2026-07-28")))
+    assert [(e["kind"], e["description"]) for e in events] == [("owner_replaced", "Owner replaced")]
+
+
+def test_two_additions_and_one_removal_on_the_same_day():
+    events = pair_replacements(mapped(
+        filing("AP01", tx="a1", appointment_date="2026-06-22"),
+        filing("AP01", tx="a2", appointment_date="2026-06-22"),
+        filing("TM01", tx="r1", termination_date="2026-06-22")))
+    assert sorted(e["kind"] for e in events) == ["director_appointed", "director_replaced"]
+
+
+def test_replacement_on_different_days_is_not_a_pair():
+    events = pair_replacements(mapped(filing("TM01", termination_date="2026-06-01"),
+                                      filing("AP01", appointment_date="2026-06-02")))
+    assert sorted(e["kind"] for e in events) == ["director_appointed", "director_left"]
+
+
+def test_removal_and_addition_in_different_groups_are_not_a_pair():
+    events = pair_replacements(mapped(
+        filing("TM01", termination_date="2026-06-01"),
+        filing("PSC01", category="persons-with-significant-control", notification_date="2026-06-01")))
+    assert sorted(e["kind"] for e in events) == ["director_left", "owner_added"]
+
+
+def test_director_and_secretary_on_the_same_day_pair_by_role_first():
+    events = pair_replacements(mapped(
+        filing("TM02", tx="s-", termination_date="2026-04-22"), filing("AP03", tx="s+", appointment_date="2026-04-22"),
+        filing("TM01", tx="d-", termination_date="2026-04-22"), filing("AP01", tx="d+", appointment_date="2026-04-22")))
+    assert sorted(e["kind"] for e in events) == ["director_replaced", "secretary_replaced"]
+    mixed = pair_replacements(mapped(filing("TM02", termination_date="2026-04-22"),
+                                     filing("AP01", appointment_date="2026-04-22")))
+    assert [e["kind"] for e in mixed] == ["officer_replaced"]
+
+
+def test_a_replacement_counts_as_one_event_for_rapid_changes():
+    events = pair_replacements(mapped(
+        filing("TM01", termination_date="2026-06-01"), filing("AP01", appointment_date="2026-06-01"),
+        filing("AD01", category="address", change_date="2026-06-10")))
+    assert flag(events) is None                    # 2 events, not 3
+    events += mapped(filing("PSC01", category="persons-with-significant-control",
+                            notification_date="2026-06-20"))
+    assert flag(events)["reason"].startswith("3 significant changes")
+
+
+def test_timeline_shows_a_replacement_as_one_line():
+    items = [filing("TM01", tx="r", officer_name="Old", termination_date="2026-06-01"),
+             filing("AP01", tx="a", officer_name="New", appointment_date="2026-06-01")]
+    timeline = build_timeline(FakeClient({0: page(items, 2)}), COMPANY, TODAY, LIMITS)
+    assert [e["description"] for e in timeline["events"]] == ["Director replaced: Old left, New joined"]
+
+
+# ---------- Listed groups ----------
+
+THREE = [event("2026-06-01"), event("2026-06-10", "address", "address_changed"),
+         event("2026-07-01", "owners", "owner_added")]
+
+
+def test_not_listed_is_medium():
+    found = rules.rapid_changes(THREE, date(2010, 1, 1), LIMITS, listed_group=False)
+    assert (found["severity"], found["points"]) == ("medium", 15)
+    assert "listed group" not in found["reason"]
+
+
+def test_listed_group_is_info_with_reason_and_evidence():
+    found = rules.rapid_changes(THREE, date(2010, 1, 1), LIMITS, listed_group=True)
+    assert (found["severity"], found["points"]) == ("info", 0)
+    assert found["reason"].endswith(
+        "(listed group: board and ownership changes are publicly regulated)")
+    assert len(found["evidence"]) == 3
+
+
+class ListedClient:
+    """A company with three changes; `owner_listed` decides where the listing is."""
+
+    def __init__(self, self_listed=False, owner_listed=False):
+        self.self_listed, self.owner_listed = self_listed, owner_listed
+
+    def get_company(self, number):
+        return {"company_number": number, "company_name": f"CO {number}", "company_status": "active",
+                "date_of_creation": "2000-01-01"}
+
+    def get_officers(self, number): return []
+    def get_psc_statements(self, number): return []
+
+    def get_pscs(self, number):
+        if number == "00000001" and not self.self_listed:
+            return [{"kind": "corporate-entity-person-with-significant-control", "name": "CO 00000002",
+                     "identification": {"country_registered": "England",
+                                        "place_registered": "Companies House",
+                                        "registration_number": "00000002"}}]
+        return []
+
+    def get_exemptions(self, number):
+        listed = (number == "00000001" and self.self_listed) or (number == "00000002" and self.owner_listed)
+        return {"exemptions": {"x": {"exemption_type": "psc-exempt-as-trading-on-uk-regulated-market",
+                                     "items": [{"exempt_from": "2018-01-01"}]}}} if listed else None
+
+    def get_filing_history_page(self, number, categories, start, per_page=100):
+        items = [filing("AP01", appointment_date="2026-06-01", tx="1"),
+                 filing("AD01", category="address", change_date="2026-06-10", tx="2"),
+                 filing("PSC02", category="persons-with-significant-control",
+                        notification_date="2026-07-01", tx="3")]
+        return page(items, 3) if number == "00000001" else page([], 0)
+
+
+@pytest.mark.parametrize("client, severity", [
+    (ListedClient(self_listed=True), "info"),          # the company itself is listed
+    (ListedClient(owner_listed=True), "info"),         # owned by a listed group
+    (ListedClient(), "medium"),                        # not listed: chain ends unexplained
+])
+def test_listed_groups_in_the_report(client, severity):
+    from kyb.service import build_report
+    report = build_report("00000001", client=client, today=TODAY)
+    found = [f for f in report["red_flags"] if f["code"] == "RAPID_CHANGES"]
+    assert len(found) == 1 and found[0]["severity"] == severity
+    assert any("existing owner's details are not counted" in item for item in report["limitations"])

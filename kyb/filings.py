@@ -91,6 +91,50 @@ def to_event(item: dict, company_number: str) -> dict | None:
     }
 
 
+ADDED = {"director_appointed": "director", "secretary_appointed": "secretary", "owner_added": "owner"}
+REMOVED = {"director_left": "director", "secretary_left": "secretary", "owner_removed": "owner"}
+REPLACED_TEXT = {"director": "Director replaced", "secretary": "Secretary replaced",
+                 "owner": "Owner replaced", "officer": "Officer replaced"}
+
+
+def _name(event: dict) -> str | None:
+    _, _, detail = event["description"].partition(": ")
+    return detail or None
+
+
+def pair_replacements(events: list[dict]) -> list[dict]:
+    """Within one group, one removal and one addition on the same date become one
+    "replaced" event. Additions or removals beyond the pairs stay separate events."""
+    result, slots = [], {}
+    for e in events:
+        if e["kind"] in ADDED or e["kind"] in REMOVED:
+            slots.setdefault((e["date"], e["group"]), ([], []))[e["kind"] in REMOVED].append(e)
+        else:
+            result.append(e)
+    for (when, group), (added, removed) in slots.items():
+        # Pair the same role first (director with director), then any role in the group
+        pairs = []
+        for a in list(added):
+            match = next((r for r in removed if REMOVED[r["kind"]] == ADDED[a["kind"]]), None)
+            if match:
+                pairs.append((a, match)); added.remove(a); removed.remove(match)
+        while added and removed:
+            pairs.append((added.pop(0), removed.pop(0)))
+        for a, r in pairs:
+            role = ADDED[a["kind"]] if ADDED[a["kind"]] == REMOVED[r["kind"]] else "officer"
+            names = [n for n in (f"{_name(r)} left" if _name(r) else None,
+                                 f"{_name(a)} joined" if _name(a) else None) if n]
+            text = REPLACED_TEXT[role]
+            result.append({
+                **a, "kind": f"{role}_replaced",
+                "description": f"{text}: {', '.join(names)}" if names else text,
+                "filing_type": f"{r['filing_type']}+{a['filing_type']}",
+                "links": [r["link"], a["link"]],
+            })
+        result.extend(added + removed)
+    return result
+
+
 def build_timeline(client, company: dict, today: date, limits: dict) -> dict:
     """Significant events in the lookback period, newest first."""
     number = company.get("company_number")
@@ -112,7 +156,7 @@ def build_timeline(client, company: dict, today: date, limits: dict) -> dict:
             capped = True
             break
 
-    events = [e for e in (to_event(i, number) for i in items) if e]
+    events = pair_replacements([e for e in (to_event(i, number) for i in items) if e])
     events = [e for e in events if within_months(date.fromisoformat(e["date"]), today, months)
               and date.fromisoformat(e["date"]) <= today]
     events.sort(key=lambda e: e["date"], reverse=True)

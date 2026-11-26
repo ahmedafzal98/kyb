@@ -334,10 +334,13 @@ GROUP_TEXT = {"officers": "officer changes", "owners": "owner changes", "address
               "name": "name changes"}
 
 
-def rapid_changes(events: list[dict], created: date | None, limits: dict) -> dict | None:
+def rapid_changes(events: list[dict], created: date | None, limits: dict,
+                  listed_group: bool = False) -> dict | None:
     """Many significant changes of different kinds close together.
 
     The first days after incorporation are ignored: setting up a company is busy by nature.
+    In a listed group (the company or its owner is listed) it is only a note: board and
+    ownership changes there are publicly regulated.
     """
     counted = sorted(
         (e for e in events
@@ -359,10 +362,13 @@ def rapid_changes(events: list[dict], created: date | None, limits: dict) -> dic
         counts[e["group"]] = counts.get(e["group"], 0) + 1
     parts = ", ".join(f"{n} {GROUP_TEXT[g][:-1] if n == 1 else GROUP_TEXT[g]}"
                       for g, n in counts.items())
+    reason = (f"{len(best)} significant changes within {limits['window_days']} days "
+              f"({best[0]['date']} to {best[-1]['date']}): {parts}")
+    if listed_group:
+        reason += " (listed group: board and ownership changes are publicly regulated)"
     return make_flag(
-        "RAPID_CHANGES", "medium", limits["points"],
-        f"{len(best)} significant changes within {limits['window_days']} days "
-        f"({best[0]['date']} to {best[-1]['date']}): {parts}",
+        "RAPID_CHANGES", "info" if listed_group else "medium", 0 if listed_group else limits["points"],
+        reason,
         [("event", {k: e[k] for k in ("date", "kind", "description", "link")}) for e in best],
     )
 
