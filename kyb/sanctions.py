@@ -160,6 +160,18 @@ def update(directory: Path | None = None, url: str = SOURCE_URL, get=requests.ge
     return meta
 
 
+def list_status(directory: Path | None = None, today: date | None = None) -> dict:
+    """The local list's dates, without loading the list itself."""
+    meta_path = Path(directory or sanctions_dir()) / META_FILE
+    if not meta_path.exists():
+        return {"available": False, "published_on": None, "age_days": None, "downloaded_at": None}
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    published = meta.get("published_on")
+    age = ((today or date.today()) - date.fromisoformat(published)).days if published else None
+    return {"available": True, "published_on": published, "age_days": age,
+            "downloaded_at": meta.get("downloaded_at")}
+
+
 @lru_cache(maxsize=2)
 def load_list(directory: str) -> dict | None:
     """The local index and its metadata, or None if there is no local copy."""

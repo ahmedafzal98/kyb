@@ -29,7 +29,7 @@ def test_run_golden_compares_and_survives_errors(capsys):
 
 def test_golden_file():
     companies = load_golden()
-    assert len(companies) == len({c["company_number"] for c in companies}) == 27  # 20 planned; two groups are short (see the file)
+    assert len(companies) == len({c["company_number"] for c in companies}) == 29  # 20 planned (2 short) + 2 sanctioned
     for c in companies:
         assert c["expected_level"] in ("Low", "Medium", "High")
         assert c["name"] and c["group"] and c["reason"]

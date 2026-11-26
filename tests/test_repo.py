@@ -17,7 +17,8 @@ def in_git_repo() -> bool:
 
 @pytest.mark.skipif(not in_git_repo(), reason="git is not available, or this is not a git repository")
 @pytest.mark.parametrize("path", [".env", ".cache/responses.sqlite3", ".cache/anything",
-                                  "data/sanctions/UK-Sanctions-List.xml", "data/sanctions/index.json"])
+                                  "data/sanctions/UK-Sanctions-List.xml", "data/sanctions/index.json",
+                                  ".data/api_keys.sqlite3"])
 def test_secrets_and_cache_are_ignored_by_git(path):
     result = subprocess.run(["git", "check-ignore", "-q", "--no-index", path], cwd=ROOT)
     assert result.returncode == 0, f"{path} is not ignored by git: check .gitignore"

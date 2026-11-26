@@ -9,6 +9,8 @@ Use:
     python3 main.py golden [--no-cache]
     python3 main.py cache clear
     python3 main.py sanctions update
+    python3 main.py apikey create NAME | apikey list | apikey delete NAME
+    python3 main.py serve   (web API, one worker)
 """
 import argparse
 import json
@@ -19,6 +21,7 @@ from kyb.client import CompaniesHouseError
 from kyb.golden import load_golden, run_golden
 from kyb.profile import format_age
 from kyb import sanctions
+from kyb.apikeys import KeyStore
 from kyb.cache import ResponseCache
 from kyb.service import build_report, create_client, fetch_raw
 
@@ -181,6 +184,18 @@ def print_golden(rows: list[dict]) -> None:
     print(f"\n{sum(r['match'] for r in rows)} of {len(rows)} match")
 
 
+def serve_api(host: str, port: int) -> None:
+    """One worker only: the Companies House rate limiter is per process. The access log is
+    off because it would show search text; the API logs its own privacy-safe lines."""
+    import logging
+
+    import uvicorn
+
+    from kyb.api import create_app
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    uvicorn.run(create_app(), host=host, port=port, workers=1, access_log=False)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Companies House KYB checker")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -200,6 +215,12 @@ def main() -> int:
     golden.add_argument("--no-cache", action="store_true", help="Do not read or write the file cache")
     sanc = sub.add_parser("sanctions", help="Manage the local copy of the UK Sanctions List")
     sanc.add_argument("action", choices=["update"], help="update: download the latest official list")
+    keys = sub.add_parser("apikey", help="Manage API keys for the web API")
+    keys.add_argument("action", choices=["create", "list", "delete"])
+    keys.add_argument("name", nargs="?", help="The key's name (for create and delete)")
+    serve = sub.add_parser("serve", help="Start the web API (one worker only)")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
     cache = sub.add_parser("cache", help="Manage the local response cache")
     cache.add_argument("action", choices=["clear"], help="clear: delete all cached responses")
     args = parser.parse_args()
@@ -235,10 +256,30 @@ def main() -> int:
             print(f"Downloaded the UK Sanctions List published on {meta['published_on']} "
                   f"({meta['designations']} people and entities) to {sanctions.sanctions_dir()}")
 
+        elif args.command == "apikey":
+            store = KeyStore()
+            if args.action == "list":
+                for k in store.list():
+                    print(f" - {k['name']} | created {k['created_at']}")
+            elif not args.name:
+                print("Give the key a name, for example: apikey create acme-ltd", file=sys.stderr)
+                return 1
+            elif args.action == "create":
+                key = store.create(args.name)
+                print(f"API key for '{args.name}' (shown only once; store it safely):\n{key}")
+            elif not store.delete(args.name):
+                print(f"No key named '{args.name}'", file=sys.stderr)
+                return 1
+            else:
+                print(f"Deleted the key '{args.name}'")
+
+        elif args.command == "serve":
+            serve_api(args.host, args.port)
+
         elif args.command == "cache":
             print(f"Deleted the cache ({ResponseCache().clear()} responses)")
 
-    except (CompaniesHouseError, RuntimeError, OSError) as e:
+    except (CompaniesHouseError, RuntimeError, OSError, ValueError) as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
     return 0

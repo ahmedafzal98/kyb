@@ -2,7 +2,8 @@
   "_comment": [
     "Golden set for `python3 main.py golden`. Expected levels are a careful human reviewer's view, set before looking at the tool's score.",
     "Real companies change over time: review this file when results drift. Refer to people only as 'a director' or 'an owner'.",
-    "Groups short of the planned 20: high-risk owner (1 of 2) and nominee pattern (1 of 2)."
+    "Groups short of the planned 20: high-risk owner (1 of 2) and nominee pattern (1 of 2).",
+    "The 'sanctioned' group needs a local copy of the UK Sanctions List (python3 main.py sanctions update)."
   ],
   "created": "2026-11-27",
   "companies": [
@@ -194,6 +195,20 @@
       "group": "nominee pattern",
       "expected_level": "High",
       "reason": "Dissolved, and a director has many short, mostly dissolved appointments"
+    },
+    {
+      "company_number": "04152338",
+      "name": "MELLI BANK PLC",
+      "group": "sanctioned",
+      "expected_level": "High",
+      "reason": "UK company whose company number is given in a UK Sanctions List entry (Iran regime)"
+    },
+    {
+      "company_number": "07784342",
+      "name": "EVRAZ PLC",
+      "group": "sanctioned",
+      "expected_level": "High",
+      "reason": "UK company whose company number is given in a UK Sanctions List entry (Russia regime)"
     }
   ]
 }

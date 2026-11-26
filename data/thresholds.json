@@ -16,6 +16,10 @@
     "positive_age_months": 36
   },
   "many_sic_codes": 3,
+  "web_api": {
+    "requests_per_minute": 30,
+    "cors_origins": ["http://localhost:3000"]
+  },
   "sanctions": {
     "_comment": "Name similarity is rapidfuzz token_sort_ratio (0-100) after normalising names.",
     "strong_score": 95,
