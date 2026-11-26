@@ -1,0 +1,564 @@
+[
+ {
+  "code": "NOT_ACTIVE",
+  "severity": "hard_stop",
+  "points": 0,
+  "reason": "Company status is 'dissolved', not active",
+  "evidence": [
+   {
+    "field": "company_status",
+    "value": "dissolved"
+   }
+  ]
+ },
+ {
+  "code": "YOUNG_COMPANY",
+  "severity": "medium",
+  "points": 15,
+  "reason": "Company is 3 months old",
+  "evidence": [
+   {
+    "field": "date_of_creation",
+    "value": "2026-08-01"
+   }
+  ]
+ },
+ {
+  "code": "OVERDUE_FILINGS",
+  "severity": "medium",
+  "points": 15,
+  "reason": "Accounts and confirmation statement are overdue",
+  "evidence": [
+   {
+    "field": "accounts.overdue",
+    "value": true
+   },
+   {
+    "field": "confirmation_statement.overdue",
+    "value": true
+   }
+  ]
+ },
+ {
+  "code": "ADDRESS_ISSUE",
+  "severity": "medium",
+  "points": 15,
+  "reason": "Companies House moved the company to its default address; registered office address is in dispute",
+  "evidence": [
+   {
+    "field": "registered_office_is_in_dispute",
+    "value": true
+   },
+   {
+    "field": "registered_office_address",
+    "value": "COMPANIES HOUSE DEFAULT ADDRESS"
+   }
+  ]
+ },
+ {
+  "code": "RECENT_NAME_CHANGE",
+  "severity": "low",
+  "points": 8,
+  "reason": "Company changed its name on 2026-10-01 (previously 'OLD NAME LTD')",
+  "evidence": [
+   {
+    "field": "previous_company_names.ceased_on",
+    "value": "2026-10-01"
+   }
+  ]
+ },
+ {
+  "code": "INSOLVENCY_HISTORY",
+  "severity": "high",
+  "points": 25,
+  "reason": "Company has insolvency history",
+  "evidence": [
+   {
+    "field": "has_insolvency_history",
+    "value": true
+   },
+   {
+    "field": "links.insolvency",
+    "value": "/company/00000001/insolvency"
+   }
+  ]
+ },
+ {
+  "code": "MANY_SIC_CODES",
+  "severity": "info",
+  "points": 0,
+  "reason": "Company lists 3 SIC codes",
+  "evidence": [
+   {
+    "field": "sic_codes",
+    "value": {
+     "code": "92000",
+     "description": "Gambling and betting activities"
+    }
+   },
+   {
+    "field": "sic_codes",
+    "value": {
+     "code": "64110",
+     "description": "Central banking"
+    }
+   },
+   {
+    "field": "sic_codes",
+    "value": {
+     "code": "56103",
+     "description": "Take-away food shops and mobile food stands"
+    }
+   }
+  ]
+ },
+ {
+  "code": "REGULATED_SIC",
+  "severity": "medium",
+  "points": 10,
+  "reason": "Company lists a financial services activity: 64110 Central banking",
+  "evidence": [
+   {
+    "field": "sic_codes",
+    "value": {
+     "code": "64110",
+     "description": "Central banking"
+    }
+   }
+  ]
+ },
+ {
+  "code": "HIGH_RISK_ACTIVITY",
+  "severity": "medium",
+  "points": 15,
+  "reason": "Company lists a higher-risk activity: 92000 Gambling and betting activities",
+  "evidence": [
+   {
+    "field": "sic_codes",
+    "value": {
+     "code": "92000",
+     "description": "Gambling and betting activities"
+    }
+   }
+  ]
+ },
+ {
+  "code": "CASH_INTENSIVE_ACTIVITY",
+  "severity": "low",
+  "points": 5,
+  "reason": "Company lists a cash-intensive activity: 56103 Take-away food shops and mobile food stands",
+  "evidence": [
+   {
+    "field": "sic_codes",
+    "value": {
+     "code": "56103",
+     "description": "Take-away food shops and mobile food stands"
+    }
+   }
+  ]
+ },
+ {
+  "code": "STATUS_UNKNOWN",
+  "severity": "info",
+  "points": 0,
+  "reason": "Company status is missing",
+  "evidence": [
+   {
+    "field": "company_status",
+    "value": null
+   }
+  ]
+ },
+ {
+  "code": "NO_PSC_UNEXPLAINED",
+  "severity": "high",
+  "points": 25,
+  "reason": "EXAMPLE TRADING LTD (00000001) has no PSC, statement, or exemption: ownership is unknown",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0
+    }
+   }
+  ]
+ },
+ {
+  "code": "NON_UK_PSC",
+  "severity": "medium",
+  "points": 15,
+  "reason": "Offshore Example Ltd, an owner of EXAMPLE TRADING LTD (00000001), is registered outside the UK (France)",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "Offshore Example Ltd",
+     "country_registered": "Belize",
+     "place_registered": "Belize",
+     "legal_authority": "IBC Act",
+     "registration_number": "123456",
+     "jurisdiction": "France"
+    }
+   }
+  ]
+ },
+ {
+  "code": "HIGH_RISK_JURISDICTION_PSC",
+  "severity": "high",
+  "points": 30,
+  "reason": "Offshore Example Ltd, an owner of EXAMPLE TRADING LTD (00000001), is registered in a high-risk or secrecy jurisdiction (Belize)",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "Offshore Example Ltd",
+     "country_registered": "Belize",
+     "place_registered": "Belize",
+     "legal_authority": "IBC Act",
+     "registration_number": "123456",
+     "jurisdiction": "Belize"
+    }
+   }
+  ]
+ },
+ {
+  "code": "UK_PSC_NO_NUMBER",
+  "severity": "medium",
+  "points": 10,
+  "reason": "Offshore Example Ltd, an owner of EXAMPLE TRADING LTD (00000001), looks UK-registered but has no usable company number",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "Offshore Example Ltd",
+     "country_registered": "Belize",
+     "place_registered": "Belize",
+     "legal_authority": "IBC Act",
+     "registration_number": "123456"
+    }
+   }
+  ]
+ },
+ {
+  "code": "JURISDICTION_UNCLEAR",
+  "severity": "low",
+  "points": 5,
+  "reason": "Offshore Example Ltd, an owner of EXAMPLE TRADING LTD (00000001), has an unclear place of registration",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "Offshore Example Ltd",
+     "country_registered": "Belize",
+     "place_registered": "Belize",
+     "legal_authority": "IBC Act",
+     "registration_number": "123456"
+    }
+   }
+  ]
+ },
+ {
+  "code": "PSC_NAME_MISMATCH",
+  "severity": "medium",
+  "points": 10,
+  "reason": "EXAMPLE TRADING LTD (00000001) lists Filed Name Ltd (00000005) as an owner, but that number belongs to OTHER LTD",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "Filed Name Ltd",
+     "registration_number": "00000005",
+     "registered_name": "OTHER LTD"
+    }
+   }
+  ]
+ },
+ {
+  "code": "PSC_NAME_NEAR_MATCH",
+  "severity": "info",
+  "points": 0,
+  "reason": "EXAMPLE TRADING LTD (00000001) lists Example Parents Ltd (00000002) as an owner; the number belongs to the similarly named EXAMPLE PARENT LTD",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "Example Parents Ltd",
+     "registration_number": "00000002",
+     "registered_name": "EXAMPLE PARENT LTD",
+     "similarity": 93
+    }
+   }
+  ]
+ },
+ {
+  "code": "OWNER_NOT_FOUND",
+  "severity": "medium",
+  "points": 10,
+  "reason": "EXAMPLE TRADING LTD (00000001) lists Ghost Ltd (00000006) as an owner, but that number was not found",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "Ghost Ltd",
+     "registration_number": "00000006"
+    }
+   }
+  ]
+ },
+ {
+  "code": "PARENT_NOT_ACTIVE",
+  "severity": "medium",
+  "points": 15,
+  "reason": "EXAMPLE PARENT LTD (00000002), a company in the ownership chain, has status 'dissolved'",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000002",
+     "company_name": "EXAMPLE PARENT LTD",
+     "depth": 1,
+     "company_status": "dissolved"
+    }
+   }
+  ]
+ },
+ {
+  "code": "CIRCULAR_OWNERSHIP",
+  "severity": "high",
+  "points": 25,
+  "reason": "EXAMPLE TRADING LTD (00000001) lists EXAMPLE TRADING LTD (00000001) as an owner, which already appears in its own ownership chain",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "EXAMPLE TRADING LTD",
+     "registration_number": "00000001"
+    }
+   }
+  ]
+ },
+ {
+  "code": "OWNERSHIP_DEPTH_LIMIT",
+  "severity": "info",
+  "points": 0,
+  "reason": "Ownership was not followed beyond EXAMPLE TRADING LTD (00000001)",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 5
+    }
+   }
+  ]
+ },
+ {
+  "code": "NOMINEE_DIRECTOR_PATTERN",
+  "severity": "high",
+  "points": 25,
+  "reason": "SMITH, Jane Anne, Mrs has 52 other appointments (21 current, 45 dissolved, 32 short); this pattern is often seen with nominee directors",
+  "evidence": [
+   {
+    "field": "officer",
+    "value": {
+     "name": "SMITH, Jane Anne, Mrs",
+     "role": "director",
+     "total": 52,
+     "current": 21,
+     "active": 6,
+     "dissolved": 45,
+     "other": 1,
+     "new_last_12_months": 6,
+     "short_appointments": 32,
+     "resigned": 30
+    }
+   }
+  ]
+ },
+ {
+  "code": "MANY_DIRECTORSHIPS",
+  "severity": "medium",
+  "points": 10,
+  "reason": "SMITH, Jane Anne, Mrs has 21 current appointments at other companies",
+  "evidence": [
+   {
+    "field": "officer",
+    "value": {
+     "name": "SMITH, Jane Anne, Mrs",
+     "role": "director",
+     "current": 21
+    }
+   }
+  ]
+ },
+ {
+  "code": "MANY_NEW_APPOINTMENTS",
+  "severity": "medium",
+  "points": 10,
+  "reason": "SMITH, Jane Anne, Mrs started 6 other appointments in the last 12 months",
+  "evidence": [
+   {
+    "field": "officer",
+    "value": {
+     "name": "SMITH, Jane Anne, Mrs",
+     "role": "director",
+     "new_last_12_months": 6
+    }
+   }
+  ]
+ },
+ {
+  "code": "CORPORATE_DIRECTOR",
+  "severity": "medium",
+  "points": 10,
+  "reason": "EXAMPLE NOMINEES LIMITED (corporate-secretary) is a company, not a person",
+  "evidence": [
+   {
+    "field": "officer",
+    "value": {
+     "name": "EXAMPLE NOMINEES LIMITED",
+     "role": "corporate-secretary",
+     "registration_number": "00000003"
+    }
+   }
+  ]
+ },
+ {
+  "code": "IDV_INCOMPLETE",
+  "severity": "medium",
+  "points": 8,
+  "reason": "Identity verification of SMITH, Jane Anne, Mrs is not complete (was due by 2026-01-15)",
+  "evidence": [
+   {
+    "field": "officer",
+    "value": {
+     "name": "SMITH, Jane Anne, Mrs",
+     "role": "director",
+     "due_on": "2026-01-15"
+    }
+   }
+  ]
+ },
+ {
+  "code": "ALL_DIRECTORS_OVERSEAS",
+  "severity": "low",
+  "points": 5,
+  "reason": "All active directors (1) live outside the UK",
+  "evidence": [
+   {
+    "field": "officer",
+    "value": {
+     "name": "SMITH, Jane Anne, Mrs",
+     "role": "director",
+     "country_of_residence": "Spain"
+    }
+   }
+  ]
+ },
+ {
+  "code": "RAPID_CHANGES",
+  "severity": "medium",
+  "points": 15,
+  "reason": "3 significant changes within 90 days (2026-06-01 to 2026-07-01): 1 officer change, 1 address change, 1 owner change",
+  "evidence": [
+   {
+    "field": "event",
+    "value": {
+     "date": "2026-06-01",
+     "kind": "director_appointed",
+     "description": "Director appointed: Jane Anne Smith",
+     "link": "https://find-and-update.company-information.service.gov.uk/company/00000001/filing-history/T1/document?format=pdf&download=0"
+    }
+   },
+   {
+    "field": "event",
+    "value": {
+     "date": "2026-06-10",
+     "kind": "address_changed",
+     "description": "Registered office moved: 1 High Street",
+     "link": "https://find-and-update.company-information.service.gov.uk/company/00000001/filing-history/T1/document?format=pdf&download=0"
+    }
+   },
+   {
+    "field": "event",
+    "value": {
+     "date": "2026-07-01",
+     "kind": "owner_added",
+     "description": "Owner added (company): Offshore Example Ltd",
+     "link": "https://find-and-update.company-information.service.gov.uk/company/00000001/filing-history/T1/document?format=pdf&download=0"
+    }
+   }
+  ]
+ },
+ {
+  "code": "SANCTIONS_MATCH",
+  "severity": "hard_stop",
+  "points": 0,
+  "reason": "Strong possible match on the UK Sanctions List: the name of a director (Jane Anne Smith) is 91% similar to list entry 'Jane SMITH' (RUS0001, The Russia (Sanctions) (EU Exit) Regulations 2019), and the date of birth agrees; a person must confirm",
+  "evidence": [
+   {
+    "field": "sanctions",
+    "value": {
+     "who": "a director",
+     "subject_name": "Jane Anne Smith",
+     "list_name": "Jane SMITH",
+     "list_entry_id": "RUS0001",
+     "regime": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "designated_on": "01/03/2022",
+     "similarity": 91,
+     "dob_comparison": "match",
+     "matched_on": "name"
+    }
+   }
+  ]
+ },
+ {
+  "code": "SANCTIONS_POSSIBLE_MATCH",
+  "severity": "medium",
+  "points": 15,
+  "reason": "Possible match on the UK Sanctions List: the name of a director (Jane Anne Smith) is 91% similar to list entry 'Jane SMITH' (RUS0001, The Russia (Sanctions) (EU Exit) Regulations 2019); no date of birth to compare; a person must confirm",
+  "evidence": [
+   {
+    "field": "sanctions",
+    "value": {
+     "who": "a director",
+     "subject_name": "Jane Anne Smith",
+     "list_name": "Jane SMITH",
+     "list_entry_id": "RUS0001",
+     "regime": "The Russia (Sanctions) (EU Exit) Regulations 2019",
+     "designated_on": "01/03/2022",
+     "similarity": 91,
+     "dob_comparison": "not_available",
+     "matched_on": "name"
+    }
+   }
+  ]
+ }
+]

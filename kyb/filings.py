@@ -161,3 +161,48 @@ def build_timeline(client, company: dict, today: date, limits: dict) -> dict:
               and date.fromisoformat(e["date"]) <= today]
     events.sort(key=lambda e: e["date"], reverse=True)
     return {"months": months, "events": events, "pages_read": pages, "capped": capped}
+
+
+# ---------- How a dissolved company ended ----------
+# The final Gazette notice says how it was dissolved. Its type (GAZ2) is the same for a
+# compulsory strike-off and a dissolution after liquidation, so the description decides.
+DISSOLUTION_DESCRIPTIONS = {
+    "gazette-dissolved-voluntary": "voluntary_strike_off",
+    "gazette-dissolved-compulsory": "compulsory_strike_off",
+    "gazette-dissolved-compulsary": "compulsory_strike_off",   # Companies House's own spelling
+    "gazette-dissolved-liquidation": "after_liquidation",
+    "gazette-dissolved-statutory-instrument": "statutory_instrument",
+}
+DISSOLUTION_TEXT = {
+    "voluntary_strike_off": "The company applied to be struck off the register (voluntary strike-off)",
+    "compulsory_strike_off": "Companies House struck the company off the register (compulsory strike-off), "
+                             "usually because it did not file accounts or confirmation statements",
+    "after_liquidation": "The company was dissolved after liquidation",
+    "statutory_instrument": "The company was dissolved by statutory instrument",
+    "unknown": "The filing history does not say how the company was dissolved",
+}
+
+
+def dissolution_details(client, company: dict) -> dict | None:
+    """How and when a dissolved company ended, or None if it is not dissolved."""
+    if company.get("company_status") != "dissolved":
+        return None
+    number = company.get("company_number")
+    data = client.get_filing_history_page(number, "gazette,dissolution", 0, 25) or {}
+    items = data.get("items") or []
+    final = next((i for i in items if i.get("description") in DISSOLUTION_DESCRIPTIONS), None)
+    applied = any(filing_type(i) in ("DS01", "LLDS01") for i in items)
+    if final:
+        kind = DISSOLUTION_DESCRIPTIONS[final["description"]]
+    else:
+        # No final notice found: a strike-off application or a voluntary notice still tells
+        kind = "voluntary_strike_off" if applied or any(i.get("type") == "GAZ2(A)" for i in items) else "unknown"
+    tx = (final or {}).get("transaction_id")
+    base = FILING_URL.format(number=number)
+    return {
+        "kind": kind,
+        "date": company.get("date_of_cessation") or (final or {}).get("date"),
+        "description": DISSOLUTION_TEXT[kind],
+        "applied_to_strike_off": applied,
+        "link": f"{base}/{tx}/document?format=pdf&download=0" if tx else base,
+    }

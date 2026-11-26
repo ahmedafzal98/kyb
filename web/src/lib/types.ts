@@ -37,8 +37,15 @@ export interface Appointments {
   outside_group: { new_last_12_months: number; total: number };
 }
 
+export interface BirthDate {
+  month: number | null;
+  year: number | null;
+}
+
 export interface Officer {
   name: string | null;
+  officer_id?: string | null;
+  date_of_birth?: BirthDate | null;
   role: string | null;
   appointed_on: string | null;
   nationality: string | null;
@@ -50,6 +57,7 @@ export interface Officer {
 
 export interface Psc {
   name: string | null;
+  date_of_birth?: BirthDate | null;
   kind: string | null;
   appointed_on: string | null;
   nationality: string | null;
@@ -84,6 +92,13 @@ export interface Report {
     company_status: string;
     type: string | null;
     date_of_creation: string | null;
+    date_of_cessation?: string | null;
+    dissolution?: {
+      kind: "voluntary_strike_off" | "compulsory_strike_off" | "after_liquidation" | "statutory_instrument" | "unknown";
+      date: string | null;
+      description: string;
+      link: string;
+    } | null;
     age_months: number | null;
     registered_office_address: string;
     sic_descriptions: { code: string; description: string }[];

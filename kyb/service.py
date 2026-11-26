@@ -1,12 +1,13 @@
 """KYB business logic: builds a report and red flags from API data."""
 import json
+import re
 from datetime import date, datetime, timezone
 
 from kyb import rules, sanctions, sic
 from kyb.cache import ResponseCache
 from kyb.client import CompaniesHouseClient, api_settings
 from kyb.config import load_settings
-from kyb.filings import build_timeline
+from kyb.filings import build_timeline, dissolution_details
 from kyb.jurisdictions import classify, list_version
 from kyb.officers import OfficerChecks
 from kyb.ownership import (
@@ -44,7 +45,12 @@ def _person(record: dict, role: str, appointed: str, resigned: str) -> dict:
 
 
 def officer_summary(officer: dict) -> dict:
-    return _person(officer, "officer_role", "appointed_on", "resigned_on")
+    # The officer ID is Companies House's public identifier, from the appointments link.
+    # The same person can have several IDs, so the website groups by name and birth date too.
+    link = section(section(officer, "links"), "officer").get("appointments") or ""
+    match = re.fullmatch(r"/officers/([\w-]+)/appointments", link)
+    return {**_person(officer, "officer_role", "appointed_on", "resigned_on"),
+            "officer_id": match[1] if match else None}
 
 
 def psc_summary(psc: dict) -> dict:
@@ -186,6 +192,7 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
                            foreign_owner=foreign_owner)
 
     summary = build_company_summary(company, company_number, today)
+    summary["dissolution"] = dissolution_details(client, {**company, "company_number": summary["company_number"]})
     limits = load_thresholds()["rapid_changes"]
     timeline = build_timeline(client, {**company, "company_number": summary["company_number"]},
                               today, limits)

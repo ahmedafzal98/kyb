@@ -1,0 +1,49 @@
+/** Natures of control (Companies House codes) in plain English. */
+
+interface Part {
+  text: string;
+  how: Set<string>;
+}
+
+const HOW: Record<string, string> = { trust: "as a trustee", firm: "through a firm" };
+
+/** "owns 75-100% of shares and votes; can appoint the board" */
+export function summariseControl(codes: string[]): string {
+  const ranges: Record<string, { shares?: string; votes?: string; surplus?: string }> = {};
+  const parts = new Map<string, Part>();
+  const add = (key: string, text: string, how?: string) => {
+    const part = parts.get(key) ?? { text, how: new Set<string>() };
+    if (how) part.how.add(how);
+    parts.set(key, part);
+  };
+  for (const code of codes) {
+    const how = /-as-(trust|firm)$/.exec(code)?.[1];
+    const base = code.replace(/-as-(trust|firm)$/, "");
+    const range = /(\d+)-to-(\d+)-percent/.exec(base);
+    const span = range ? `${range[1]}-${range[2]}%` : "";
+    if (base.startsWith("ownership-of-shares") || base.startsWith("right-to-share-surplus-assets") ||
+        base.startsWith("part-right-to-share-surplus-assets") || base.startsWith("voting-rights")) {
+      const kind = base.startsWith("ownership-of-shares") ? "shares" : base.startsWith("voting-rights") ? "votes" : "surplus";
+      ranges[span] = { ...ranges[span], [kind]: span };
+      add(`range:${span}:${kind}`, "", how);
+    } else if (base === "right-to-appoint-and-remove-directors") add("board", "can appoint the board", how);
+    else if (base === "right-to-appoint-and-remove-members") add("members", "can appoint the members", how);
+    else if (base === "right-to-appoint-and-remove-person") add("person", "can appoint the person who manages it", how);
+    else if (base === "significant-influence-or-control") add("influence", "has significant influence or control", how);
+    else add(base, base.replace(/-/g, " "), how);
+  }
+  const out: string[] = [];
+  for (const [span, kinds] of Object.entries(ranges)) {
+    const owned = [kinds.shares && "shares", kinds.votes && "votes"].filter(Boolean).join(" and ");
+    const hows = new Set<string>();
+    for (const k of ["shares", "votes", "surplus"]) parts.get(`range:${span}:${k}`)?.how.forEach((h) => hows.add(h));
+    const suffix = hows.size ? ` (${[...hows].map((h) => HOW[h]).join(", ")})` : "";
+    if (owned) out.push(`owns ${span} of ${owned}${suffix}`);
+    if (kinds.surplus) out.push(`has a right to ${span} of surplus assets${suffix}`);
+  }
+  for (const [key, part] of parts) {
+    if (key.startsWith("range:")) continue;
+    out.push(part.how.size ? `${part.text} (also ${[...part.how].map((h) => HOW[h]).join(", ")})` : part.text);
+  }
+  return out.join("; ");
+}

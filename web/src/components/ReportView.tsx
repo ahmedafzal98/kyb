@@ -1,10 +1,13 @@
 import { RiskBadge, StatusBadge } from "./Badges";
 import { EvidenceList } from "./Evidence";
 import { Fact, Section } from "./Section";
+import { summariseControl } from "@/lib/control";
 import {
-  checkedSummary, companyUrl, controlText, formatAge, formatDate, formatDateTime, hardStopText,
-  sentenceCase, sortFlags, words,
+  SCORE_BANDS, ceasedLabel, checkedSummary, companyUrl, controlText, formatAge, formatDate, formatDateTime,
+  formatTimeRange, hardStopText, isLimitedPartnership, officersHeading, ownersHeading, sentenceCase, sortFlags, words,
 } from "@/lib/format";
+import { hasLongerReason, headline } from "@/lib/headlines";
+import { displayPersonName, groupOfficers, isCompanyRole, nameMap, pscName, withDisplayNames } from "@/lib/people";
 import type { Appointments, Flag, OwnershipNode, Report } from "@/lib/types";
 
 export const DISCLAIMER =
@@ -19,6 +22,8 @@ const SEVERITY_STYLE: Record<Flag["severity"], string> = {
   low: "bg-slate-200 text-slate-900", info: "bg-slate-100 text-slate-800",
 };
 
+const JUMP = [["flags", "Red flags"], ["ownership", "Ownership"], ["people", "People"], ["timeline", "Timeline"], ["sanctions", "Sanctions"]] as const;
+
 function Header({ report }: { report: Report }) {
   const c = report.company;
   const hardStop = report.red_flags.find((f) => f.severity === "hard_stop");
@@ -28,14 +33,29 @@ function Header({ report }: { report: Report }) {
       <p className="mt-2 flex flex-wrap items-center gap-3 text-slate-700">
         <span>Company number {c.company_number}</span>
         <StatusBadge status={c.company_status} />
+        {c.date_of_cessation && <span>{ceasedLabel(c.company_status)} {formatDate(c.date_of_cessation)}</span>}
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <RiskBadge level={report.risk.level} />
-        <p className="text-lg font-medium text-slate-900">
-          {hardStop ? hardStopText(hardStop) : `Score ${report.risk.score} of 100`}
-        </p>
+        <div>
+          <p className="text-lg font-medium text-slate-900">
+            {hardStop ? hardStopText(hardStop, c) : `Score ${report.risk.score} of 100`}
+          </p>
+          <p className="text-sm text-slate-700">
+            {hardStop ? `Score ${report.risk.score} of 100 · ` : ""}Score bands: {SCORE_BANDS}
+            {hardStop && " · a hard stop is always High"}
+          </p>
+        </div>
       </div>
       <p className="mt-4 max-w-3xl text-lg text-slate-800">{report.risk.explanation}</p>
+      <nav aria-label="Jump to" className="mt-6">
+        <p className="text-sm font-semibold text-slate-700">Jump to</p>
+        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {JUMP.map(([id, label]) => (
+            <li key={id}><a href={`#${id}`} className="underline">{label}</a></li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }
@@ -43,6 +63,7 @@ function Header({ report }: { report: Report }) {
 function Flags({ report }: { report: Report }) {
   const flags = sortFlags(report.red_flags);
   const counted = flags.filter((f) => f.severity !== "info");
+  const names = nameMap(report);
   return (
     <Section id="flags" title={`Red flags (${counted.length})`}>
       {counted.length === 0 && <p className="text-slate-800">{checkedSummary(report)}</p>}
@@ -57,8 +78,8 @@ function Flags({ report }: { report: Report }) {
                 {flag.points} {flag.points === 1 ? "point" : "points"}
               </span>
             </p>
-            <p className="mt-2 text-slate-900">{flag.reason}</p>
-            <EvidenceList evidence={flag.evidence} />
+            <p className="mt-2 text-slate-900">{headline(flag)}</p>
+            <EvidenceList evidence={flag.evidence} fullReason={hasLongerReason(flag) ? flag.reason : undefined} names={names} />
           </li>
         ))}
       </ul>
@@ -80,10 +101,19 @@ function Summary({ report }: { report: Report }) {
         <Fact label="Status"><span className="capitalize">{words(c.company_status) || "not available"}</span></Fact>
         <Fact label="Type">{words(c.type) || "not available"}</Fact>
         <Fact label="Created">{formatDate(c.date_of_creation)} ({formatAge(c.age_months)} old)</Fact>
+        {c.date_of_cessation && <Fact label={ceasedLabel(c.company_status)}>{formatDate(c.date_of_cessation)}</Fact>}
+        {c.dissolution && (
+          <Fact label="How it ended">
+            {c.dissolution.description}.{" "}
+            <a href={c.dissolution.link} className="underline" target="_blank" rel="noopener noreferrer">
+              Gazette notice<span className="sr-only"> on Companies House (opens in a new tab)</span>
+            </a>
+          </Fact>
+        )}
         <Fact label="Activities (SIC)">
           {c.sic_descriptions.length ? (
             <ul>{c.sic_descriptions.map((s) => <li key={s.code}>{s.code} {s.description}</li>)}</ul>
-          ) : "not given"}
+          ) : isLimitedPartnership(c) ? "not required for this company type" : "not given"}
         </Fact>
         <Fact label="Last accounts made up to">{formatDate(c.accounts.last_made_up_to)}</Fact>
         <Fact label="Next accounts due">{due(c.accounts)}</Fact>
@@ -126,14 +156,28 @@ const END_TEXT: Record<string, string> = {
   other: "another kind of owner",
 };
 
+function Control({ codes }: { codes: string[] }) {
+  return (
+    <div className="text-sm text-slate-700">
+      <p>{sentenceCase(summariseControl(codes))}</p>
+      <details>
+        <summary className="cursor-pointer">details</summary>
+        <ul className="list-disc pl-5">{codes.map((c) => <li key={c}>{controlText([c])}</li>)}</ul>
+      </details>
+    </div>
+  );
+}
+
 function TreeNode({ node }: { node: OwnershipNode }) {
   return (
     <li className="mt-2">
       <div className="rounded border-l-4 border-slate-300 bg-white py-1.5 pl-3">
-        <span className="font-medium text-slate-900">{node.company_name ?? "name not available"}</span>
+        <span className="font-medium text-slate-900">
+          {(node.end === "person" ? displayPersonName(node.company_name) : node.company_name) || "name not available"}
+        </span>
         {node.company_number && <span className="text-slate-600"> ({node.company_number})</span>}
         {node.status && node.status !== "active" && <span className="ml-2"><StatusBadge status={node.status} /></span>}
-        {node.control.length > 0 && <p className="text-sm text-slate-700">Control: {controlText(node.control)}</p>}
+        {node.control.length > 0 && <Control codes={node.control} />}
         {node.end && (
           <p className="text-sm text-slate-800">
             Ends at {END_TEXT[node.end] ?? words(node.end)}
@@ -166,26 +210,50 @@ function appointmentsText(a: Appointments | null): string {
 }
 
 function People({ report }: { report: Report }) {
+  const status = report.company.company_status;
+  const cards = groupOfficers(report.active_officers);
+  const partnership = isLimitedPartnership(report.company);
   return (
     <Section id="people" title="People">
-      <h3 className="mb-2 font-semibold text-slate-900">Active officers ({report.active_officers.length})</h3>
+      <h3 className="mb-2 font-semibold text-slate-900">
+        {partnership && cards.length === 0 ? "Partners" : `${officersHeading(status)} (${cards.length})`}
+      </h3>
+      {cards.length === 0 && (
+        <p className="text-slate-800">
+          {partnership
+            ? "A limited partnership has general and limited partners, not directors, and Companies House lists no officers for it here. The people and companies with significant control are shown below."
+            : "No officers are listed."}
+        </p>
+      )}
       <ul className="space-y-2">
-        {report.active_officers.map((o, i) => (
-          <li key={i} className="rounded-lg border border-slate-200 bg-white p-3">
-            <p className="font-medium text-slate-900">{o.name}</p>
-            <p className="text-sm text-slate-700">
-              {sentenceCase(words(o.role))}, appointed {formatDate(o.appointed_on)}
-              {o.nationality && ` · ${o.nationality}`}
-              {o.country_of_residence && ` · lives in ${o.country_of_residence}`}
-            </p>
-            <p className="text-sm text-slate-800">{appointmentsText(o.appointments)}</p>
-            {o.identity_verification === "not_yet_due" && (
-              <p className="text-sm text-slate-700">Identity verification due by {formatDate(o.identity_verification_due_on)}</p>
-            )}
-          </li>
-        ))}
+        {cards.map((card, i) => {
+          const first = card.officers[0];
+          const appointments = card.officers.find((o) => o.appointments)?.appointments ?? null;
+          return (
+            <li key={i} className="rounded-lg border border-slate-200 bg-white p-3">
+              <p className="font-medium text-slate-900">{card.name}</p>
+              <p className="text-sm text-slate-700">
+                {card.label}
+                {isCompanyRole(first.role) && " (a company)"}
+                {first.nationality && ` · ${first.nationality}`}
+                {first.country_of_residence && ` · lives in ${first.country_of_residence}`}
+              </p>
+              <ul className="text-sm text-slate-700">
+                {card.officers.map((o, j) => (
+                  <li key={j}>{sentenceCase(words(o.role).replace(/^corporate /, ""))} since {formatDate(o.appointed_on)}</li>
+                ))}
+              </ul>
+              <p className="text-sm text-slate-800">{appointmentsText(appointments)}</p>
+              {card.officers.some((o) => o.identity_verification === "not_yet_due") && (
+                <p className="text-sm text-slate-700">
+                  Identity verification due by {formatDate(card.officers.find((o) => o.identity_verification_due_on)?.identity_verification_due_on)}
+                </p>
+              )}
+            </li>
+          );
+        })}
       </ul>
-      <h3 className="mb-2 mt-6 font-semibold text-slate-900">Owners (persons with significant control) ({report.active_pscs.length})</h3>
+      <h3 className="mb-2 mt-6 font-semibold text-slate-900">{ownersHeading(status)} ({report.active_pscs.length})</h3>
       {report.active_pscs.length === 0 && (
         <p className="text-slate-800">
           {report.exemptions.length
@@ -198,18 +266,29 @@ function People({ report }: { report: Report }) {
       <ul className="space-y-2">
         {report.active_pscs.map((p, i) => (
           <li key={i} className="rounded-lg border border-slate-200 bg-white p-3">
-            <p className="font-medium text-slate-900">{p.name}</p>
+            <p className="font-medium text-slate-900">{pscName(p)}</p>
             <p className="text-sm text-slate-700">
               {sentenceCase(words((p.kind ?? "").replace(/-person-with-significant-control$/, "")))}, since {formatDate(p.appointed_on)}
               {p.nationality && ` · ${p.nationality}`}
               {p.country_of_residence && ` · lives in ${p.country_of_residence}`}
             </p>
-            {p.natures_of_control.length > 0 && <p className="text-sm text-slate-800">Control: {controlText(p.natures_of_control)}</p>}
+            {p.natures_of_control.length > 0 && <Control codes={p.natures_of_control} />}
           </li>
         ))}
       </ul>
     </Section>
   );
+}
+
+/** Filings name people in several formats; show them like everywhere else. */
+function eventText(e: { kind: string; description: string }): string {
+  const [label, detail] = e.description.split(/: ([\s\S]*)/);
+  const aboutPerson = /^(director|secretary|officer)_/.test(e.kind) || /\(individual\)$/.test(label);
+  if (!detail || !aboutPerson) return e.description;
+  if (e.kind.endsWith("_replaced")) {
+    return `${label}: ${detail.replace(/(.+?) (left|joined)/g, (_, n: string, w: string) => `${displayPersonName(n)} ${w}`)}`;
+  }
+  return `${label}: ${displayPersonName(detail)}`;
 }
 
 function Timeline({ report }: { report: Report }) {
@@ -224,7 +303,7 @@ function Timeline({ report }: { report: Report }) {
             <li key={i} className="sm:grid sm:grid-cols-[8rem_1fr] sm:gap-4">
               <time dateTime={e.date} className="font-medium text-slate-700">{formatDate(e.date)}</time>
               <span className="text-slate-900">
-                {e.description}{" "}
+                {eventText(e)}{" "}
                 <a href={e.link} className="text-sm underline" target="_blank" rel="noopener noreferrer">
                   filing<span className="sr-only"> on Companies House (opens in a new tab)</span>
                 </a>
@@ -245,6 +324,7 @@ const DOB_TEXT: Record<string, string> = {
 
 function Sanctions({ report }: { report: Report }) {
   const s = report.sanctions;
+  const names = nameMap(report);
   return (
     <Section id="sanctions" title="Sanctions">
       <p className="text-slate-900">{s.summary}</p>
@@ -256,7 +336,7 @@ function Sanctions({ report }: { report: Report }) {
                 {m.result === "match" ? "Strong possible match" : "Possible match"} for {m.who}: a person must confirm
               </p>
               <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3">
-                <dt className="text-slate-600">Name checked</dt><dd>{m.subject_name}</dd>
+                <dt className="text-slate-600">Name checked</dt><dd>{withDisplayNames(m.subject_name, names)}</dd>
                 <dt className="text-slate-600">List entry</dt><dd>{m.list_name} ({m.list_entry_id})</dd>
                 <dt className="text-slate-600">Regime</dt><dd>{m.regime}</dd>
                 <dt className="text-slate-600">Matched on</dt>
@@ -273,11 +353,7 @@ function Sanctions({ report }: { report: Report }) {
 
 function Footer({ report }: { report: Report }) {
   const d = report.data_source;
-  const fetched = d?.oldest_fetched_at
-    ? d.oldest_fetched_at === d.newest_fetched_at
-      ? formatDateTime(d.oldest_fetched_at)
-      : `${formatDateTime(d.oldest_fetched_at)} to ${formatDateTime(d.newest_fetched_at)}`
-    : "not available";
+  const fetched = formatTimeRange(d?.oldest_fetched_at, d?.newest_fetched_at);
   return (
     <footer className="border-t border-slate-200 py-8 text-sm text-slate-800">
       <p>
@@ -290,9 +366,12 @@ function Footer({ report }: { report: Report }) {
           Refresh with the latest data
         </a>
       </p>
-      <h2 className="mt-6 font-semibold text-slate-900">Limitations</h2>
-      <ul className="mt-2 list-disc space-y-1 pl-5">{report.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
       <p className="mt-6 rounded bg-slate-100 p-3 text-slate-900">{DISCLAIMER}</p>
+      <details className="mt-4">
+        <summary className="cursor-pointer font-semibold text-slate-900">About this report</summary>
+        <h2 className="mt-3 font-semibold text-slate-900">Limitations</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">{report.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
+      </details>
     </footer>
   );
 }

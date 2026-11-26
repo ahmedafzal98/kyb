@@ -80,6 +80,7 @@ def build_company_summary(company: dict, number: str, today: date) -> dict:
         "company_status": company.get("company_status") or "",
         "type": company.get("type"),
         "date_of_creation": company.get("date_of_creation"),
+        "date_of_cessation": company.get("date_of_cessation"),
         "age_months": age_in_months(created, today) if created else None,
         "registered_office_address": format_address(section(company, "registered_office_address")),
         "sic_codes": company.get("sic_codes") or [],

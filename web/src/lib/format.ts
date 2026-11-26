@@ -58,7 +58,17 @@ const STATUS_PHRASE: Record<string, string> = {
 };
 
 /** A short sentence for a hard-stop flag, worded as carefully as the API. */
-export function hardStopText(flag: Flag): string {
+export function hardStopText(flag: Flag, company?: Report["company"]): string {
+  const ended = company?.dissolution;
+  if (flag.code === "NOT_ACTIVE" && ended) {
+    const on = ended.date ? ` on ${formatDate(ended.date)}` : "";
+    switch (ended.kind) {
+      case "compulsory_strike_off": return `Hard stop: the company was struck off by Companies House${on}`;
+      case "voluntary_strike_off": return `Hard stop: the company applied to be struck off and was dissolved${on}`;
+      case "after_liquidation": return `Hard stop: the company was dissolved${on} after liquidation`;
+      default: return `Hard stop: the company was dissolved${on}`;
+    }
+  }
   if (flag.code === "NOT_ACTIVE") {
     const status = String(flag.evidence[0]?.value ?? "");
     return `Hard stop: the company ${STATUS_PHRASE[status] ?? `has status "${words(status)}"`}`;
@@ -76,6 +86,50 @@ export function sortFlags(flags: Flag[]): Flag[] {
   return [...flags].sort(
     (a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || b.points - a.points,
   );
+}
+
+/** "0-24 Low, 25-49 Medium, 50+ High" (the engine's thresholds) */
+export const SCORE_BANDS = "0-24 Low, 25-49 Medium, 50+ High";
+
+/** One time if both fall in the same minute, otherwise a range. */
+export function formatTimeRange(from: string | null | undefined, to: string | null | undefined): string {
+  if (!from) return "not available";
+  if (!to || formatDateTime(from) === formatDateTime(to)) return formatDateTime(from);
+  return `${formatDateTime(from)} to ${formatDateTime(to)}`;
+}
+
+const INACTIVE_OFFICERS: Record<string, string> = {
+  dissolved: "Officers at the time of dissolution",
+  liquidation: "Officers (the company is in liquidation)",
+  administration: "Officers (the company is in administration)",
+  receivership: "Officers (the company is in receivership)",
+  "insolvency-proceedings": "Officers (the company is in insolvency proceedings)",
+  "voluntary-arrangement": "Officers (the company has a voluntary arrangement)",
+  closed: "Officers when the company closed",
+  "converted-closed": "Officers when the company was converted or closed",
+  removed: "Officers when the company was removed from the register",
+};
+
+const ACTIVE_STATUSES = ["active", "open", "registered", ""];
+
+export function officersHeading(status: string | null): string {
+  if (ACTIVE_STATUSES.includes(status ?? "")) return "Active officers";
+  return INACTIVE_OFFICERS[status ?? ""] ?? `Officers (status: ${words(status)})`;
+}
+
+export function ownersHeading(status: string | null): string {
+  if (ACTIVE_STATUSES.includes(status ?? "")) return "Owners (persons with significant control)";
+  return status === "dissolved" ? "Owners at the time of dissolution" : "Owners on record";
+}
+
+export function ceasedLabel(status: string | null): string {
+  return status === "dissolved" ? "Dissolved on" : "Ceased on";
+}
+
+/** Limited partnerships have partners, not directors, and need no SIC codes. */
+export function isLimitedPartnership(company: Report["company"]): boolean {
+  return ["limited-partnership", "scottish-partnership"].includes(company.type ?? "") ||
+    /^(SL|LP|NL)\d{6}$/.test(company.company_number);
 }
 
 export function checkedSummary(report: Report): string {

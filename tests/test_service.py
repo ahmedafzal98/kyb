@@ -22,6 +22,7 @@ class FakeClient:
     def get_pscs(self, number): return self.pscs
     def get_psc_statements(self, number): return self.statements
     def get_exemptions(self, number): return self.exemptions
+    def get_appointments(self, link, limit): return None
 
 
 ACTIVE_COMPANY = {"company_number": "1", "company_name": "TEST LTD", "company_status": "active"}
@@ -137,7 +138,7 @@ def test_report_keeps_only_allowed_personal_fields():
     extra = {"identity_verification": "incomplete", "identity_verification_due_on": None,
              "appointments": None}
     assert report["active_officers"] == [
-        {**allowed, **extra, "role": "director", "appointed_on": "2020-01-01"}]
+        {**allowed, **extra, "officer_id": None, "role": "director", "appointed_on": "2020-01-01"}]
     assert report["active_pscs"] == [
         {**allowed, "role": PSC["kind"], "appointed_on": "2021-01-01", "kind": PSC["kind"],
          "natures_of_control": ["voting-rights-75-to-100-percent"], "identification": None}]
@@ -147,7 +148,7 @@ def test_report_keeps_only_allowed_personal_fields():
 def test_person_with_missing_fields_does_not_crash():
     report = build_report("1", client=FakeClient(ACTIVE_COMPANY, officers=[{}], pscs=[{}]))
     officer = report["active_officers"][0]
-    assert officer["name"] is None and officer["appointments"] is None
+    assert officer["name"] is None and officer["appointments"] is None and officer["officer_id"] is None
     assert officer["identity_verification"] == "not_provided"
     assert report["active_pscs"][0]["natures_of_control"] == []
 
@@ -200,3 +201,9 @@ def test_overseas_directors_with_and_without_a_foreign_owner(pscs, overseas_flag
     report = build_report("1", client=FakeClient(ACTIVE_COMPANY, officers=[OVERSEAS], pscs=pscs))
     codes = [f["code"] for f in report["red_flags"]]
     assert ("ALL_DIRECTORS_OVERSEAS" in codes) is overseas_flag
+
+
+def test_officer_id_comes_from_the_appointments_link():
+    officer = {**OFFICER, "links": {"officer": {"appointments": "/officers/pBmO1uEy-ij_10/appointments"}}}
+    report = build_report("1", client=FakeClient(ACTIVE_COMPANY, officers=[officer]))
+    assert report["active_officers"][0]["officer_id"] == "pBmO1uEy-ij_10"

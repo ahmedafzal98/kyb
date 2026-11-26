@@ -124,7 +124,7 @@ describe("report", () => {
     const flags = screen.getAllByRole("listitem").filter((li) => li.textContent?.includes("points"));
     expect(flags[0]).toHaveTextContent("High30 points");                                // highest first
     expect(flags.at(-1)).toHaveTextContent("Note");                                      // notes last
-    expect(within(flags[0]).getByText("Evidence (1)")).toBeInTheDocument();
+    expect(within(flags[0]).getByText("Details and evidence")).toBeInTheDocument();
     expect(within(flags[0]).getByRole("link", { name: /Companies House/ })).toHaveAttribute(
       "href", "https://find-and-update.company-information.service.gov.uk/company/06898471");
     expect(screen.getByText(/Ends at a company in a high-risk or secrecy jurisdiction/)).toBeInTheDocument();
@@ -135,7 +135,8 @@ describe("report", () => {
     await renderReport("16630719");
     expect(screen.getByText("High risk")).toBeInTheDocument();
     expect(screen.getByText("Hard stop: the company is dissolved")).toBeInTheDocument();
-    expect(screen.queryByText(/Score \d+ of 100/)).not.toBeInTheDocument();
+    // the score is still shown, but under the hard-stop reason, not instead of it
+    expect(screen.getByText(/Score 15 of 100 · Score bands/)).toBeInTheDocument();
     const flags = screen.getAllByRole("listitem").filter((li) => li.textContent?.includes("points"));
     expect(flags[0]).toHaveTextContent("Hard stop");
     expect(screen.getByText(/Possible match for a director: a person must confirm/)).toBeInTheDocument();

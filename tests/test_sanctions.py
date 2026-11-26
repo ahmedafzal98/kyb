@@ -110,6 +110,7 @@ def test_normalise_name(value, person_, expected):
 def test_companies_house_name_order():
     assert sanctions.companies_house_name("PETROV, Ivan Sergeyevich") == "Ivan Sergeyevich PETROV"
     assert sanctions.companies_house_name("Ivan Petrov") == "Ivan Petrov"
+    assert sanctions.companies_house_name("SYED, Taha, Mr.") == "Taha SYED"     # real format with a title
 
 
 def test_index_reads_names_dobs_numbers_and_skips_ships(listdir):

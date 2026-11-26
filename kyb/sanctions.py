@@ -53,10 +53,12 @@ def normalise_name(value, person: bool) -> str:
 
 
 def companies_house_name(name) -> str:
-    """'SMITH, John Paul' (Companies House officers) -> 'John Paul SMITH'."""
-    text = str(name or "")
-    surname, comma, rest = text.partition(",")
-    return f"{rest.strip()} {surname.strip()}" if comma else text
+    """'SMITH, John Paul' or 'SMITH, John Paul, Mr' (Companies House officers) ->
+    'John Paul SMITH'. A title after the second comma is dropped."""
+    parts = [p.strip() for p in str(name or "").split(",")]
+    if len(parts) < 2:
+        return str(name or "")
+    return f"{parts[1]} {parts[0]}".strip()
 
 
 # ---------- Building the index from the official XML ----------
