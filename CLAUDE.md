@@ -10,7 +10,7 @@ Tests and checks
   (for example `pytest -q tests/test_rules.py`, `npx vitest run tests/round3.test.tsx`).
 - At the end, once: full pytest, full vitest, typecheck, lint, build, check:bundle.
 
-Golden set (`python3 main.py golden`)
+Golden set (`.venv/bin/python main.py golden`)
 - Run it ONLY when engine scoring changes: rules.py, risk.py, ownership.py,
   officers.py, sanctions.py, data/thresholds.json, data/jurisdictions.json,
   data/sic_risk.json. Never for website-only changes.
@@ -52,8 +52,8 @@ Reporting
   start with `main.py serve` (one worker only).
 - Website: Next.js in `web/` (`npm run test|typecheck|lint|build|check:bundle`).
 - Tests: Python in `tests/`, web in `web/tests/`.
-- Golden set: `data/golden_companies.json`, run by `main.py golden`. Never change
-  expected levels to fit results; fix the engine or ask me.
+- Golden set: `data/golden_companies.json`, run by `.venv/bin/python main.py golden`.
+  Never change expected levels to fit results; fix the engine or ask me.
 - Secrets: API key lives in `.env`; never commit it.
 - Commits: short imperative title in sentence case, no prefix
   (e.g. "Owner jurisdictions, timeline duplicates, readable evidence").
