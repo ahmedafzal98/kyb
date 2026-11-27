@@ -124,6 +124,7 @@ export interface Report {
   sanctions: {
     checked: boolean;
     names_checked: number;
+    subjects?: { role: string; name: string; kind: "person" | "entity" }[];
     list_published_on: string | null;
     matches: SanctionsMatch[];
     summary: string;

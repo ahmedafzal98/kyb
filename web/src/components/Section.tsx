@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 
-export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+export function Section({ id, title, aside, children }: { id: string; title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-4 border-t border-slate-200 py-8">
-      <h2 id={`${id}-title`} className="mb-4 text-xl font-semibold tracking-tight text-foreground">
-        {title}
-      </h2>
+    <section id={id} aria-labelledby={`${id}-title`}
+      className="scroll-mt-48 rounded-2xl border bg-card p-5 shadow-xs sm:p-6 print:break-inside-auto print:shadow-none">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 id={`${id}-title`} className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>
+        {aside}
+      </div>
       {children}
     </section>
   );

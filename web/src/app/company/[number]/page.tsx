@@ -6,10 +6,8 @@ import { Page } from "@/components/Page";
 
 export default function CompanyPage(props: PageProps<"/company/[number]">) {
   return (
-    <Page>
-      <Suspense fallback={<LoadingSteps />}>
-        <CompanyReport params={props.params} searchParams={props.searchParams} />
-      </Suspense>
-    </Page>
+    <Suspense fallback={<Page><LoadingSteps /></Page>}>
+      <CompanyReport params={props.params} searchParams={props.searchParams} />
+    </Suspense>
   );
 }

@@ -38,7 +38,9 @@ function FlagCard({ flag, names, Icon, chip, tone, label }: {
         <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold", chip)}>
           <Icon aria-hidden="true" className="size-3.5" /> {label}
         </span>
-        <span className="text-xs text-muted-foreground">{flag.points} {flag.points === 1 ? "point" : "points"}</span>
+        <span className="text-xs text-muted-foreground">
+          {flag.severity === "hard_stop" ? "Always High" : `${flag.points} ${flag.points === 1 ? "point" : "points"}`}
+        </span>
       </div>
       <p className="mt-2 font-semibold text-foreground">{withDisplayNames(headline(flag), names)}</p>
       {why && (

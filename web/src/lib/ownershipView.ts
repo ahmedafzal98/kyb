@@ -4,7 +4,7 @@ export type EndTone = "person" | "listed" | "overseas" | "secrecy" | "unexplaine
 
 /** How a branch ends: words, a tone (colour and icon) and a short explanation. */
 export const END: Record<string, { label: string; tone: EndTone }> = {
-  person: { label: "Individual", tone: "person" },
+  person: { label: "Real person found", tone: "person" },
   exemption: { label: "Listed company", tone: "listed" },
   statement: { label: "Statement: no owner identified", tone: "unexplained" },
   non_uk: { label: "Registered outside the UK", tone: "overseas" },

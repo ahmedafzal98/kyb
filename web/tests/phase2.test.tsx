@@ -59,7 +59,7 @@ describe("ownership tree", () => {
     expect(box("Example Inc.")).toHaveTextContent("Ends at: Registered outside the UK");
     expect(box("Offshore Example Ltd")).toHaveTextContent("Ends at: Secrecy or high-risk jurisdiction");
     expect(box("Example Parent Plc")).toHaveTextContent("Ends at: Listed company");
-    expect(box("Jane Example")).toHaveTextContent("Ends at: Individual");
+    expect(box("Jane Example")).toHaveTextContent("Ends at: Real person found");
     expect(box("Jane Example")).toHaveTextContent("Country: England");           // from the owner's record
     expect(box("QUIET LTD")).toHaveTextContent("Ends at: Unexplained");
     const loop = within(tree()).getAllByText("EXAMPLE HOLDINGS LIMITED")[1].closest(".org-box")!;

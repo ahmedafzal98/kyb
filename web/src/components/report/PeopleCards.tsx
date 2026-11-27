@@ -4,7 +4,7 @@ import { Term } from "./Term";
 import { ControlSummary } from "./ControlSummary";
 import { formatDate, isLimitedPartnership, officersHeading, ownersHeading, sentenceCase, words } from "@/lib/format";
 import { type PersonBadge, badgesFor, initials } from "@/lib/personFlags";
-import { groupOfficers, isCompanyRole, isIndividualKind, pscName } from "@/lib/people";
+import { groupOfficers, isCompanyRole, isIndividualKind, ownerFor, ownerRole, pscName } from "@/lib/people";
 import type { Appointments, Report } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -120,22 +120,27 @@ export function PeopleCards({ report }: { report: Report }) {
             : "No officers are listed."}
         </p>
       )}
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-3">
         {cards.map((card, i) => {
           const company = isCompanyRole(card.officers[0].role);
+          const owner = ownerFor(card, report.active_pscs);
           const nationality = card.officers.find((o) => o.nationality)?.nationality;
           const residence = card.officers.find((o) => o.country_of_residence)?.country_of_residence;
           const appointments = card.officers.find((o) => o.appointments)?.appointments ?? null;
-          const badges = badgesFor(report, card.officers.map((o) => o.name), "officer", card.name);
+          const badges = [...badgesFor(report, card.officers.map((o) => o.name), "officer", card.name),
+            ...(owner ? badgesFor(report, [owner.name], "owner", card.name) : [])]
+            .filter((b, j, all) => all.findIndex((x) => x.code === b.code) === j);
+          const roles = [...card.label.split(/, | and /), ...(owner ? [ownerRole(owner)] : [])];
           const due = card.officers.find((o) => o.identity_verification === "not_yet_due")?.identity_verification_due_on;
           return (
-            <li key={i} className="rounded-xl border bg-card p-4 shadow-xs print:break-inside-avoid print:shadow-none">
+            <li key={i} id={`person-${i}`} className="scroll-mt-40 rounded-xl border bg-card p-4 shadow-xs print:break-inside-avoid print:shadow-none">
               <div className="flex gap-3">
                 <Avatar name={card.name} company={company} />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-foreground">{card.name}</p>
-                  <div className="mt-1 flex flex-wrap gap-1.5">
-                    {card.label.split(/, | and /).map((role) => <Chip key={role}>{role}</Chip>)}
+                  <p className="sr-only">Roles: {roles.join(", ")}</p>
+                  <div className="mt-1 flex flex-wrap gap-1.5" aria-hidden="true">
+                    {roles.map((role) => <Chip key={role}>{role}</Chip>)}
                     {company && <Chip>A company</Chip>}
                   </div>
                   <Place nationality={nationality} residence={residence} />
@@ -143,6 +148,7 @@ export function PeopleCards({ report }: { report: Report }) {
                     {card.officers.map((o) => `${sentenceCase(words(o.role).replace(/^corporate /, ""))} since ${formatDate(o.appointed_on)}`).join(" · ")}
                   </p>
                   {due && <p className="mt-1 text-xs text-muted-foreground">Identity verification due by {formatDate(due)}</p>}
+                  {owner && <ControlSummary codes={owner.natures_of_control} className="mt-2 text-sm" />}
                 </div>
               </div>
               <OtherCompaniesBar a={appointments} group={groupLabel(report.company.company_name)} />
@@ -164,8 +170,22 @@ export function PeopleCards({ report }: { report: Report }) {
               : "None filed."}
         </p>
       )}
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-3">
         {report.active_pscs.map((p, i) => {
+          const merged = cards.findIndex((card) => ownerFor(card, report.active_pscs) === p);
+          if (merged >= 0) {
+            // Already shown with their officer roles: point to that card instead of repeating it
+            return (
+              <li key={i} className="flex items-center gap-3 rounded-xl border border-dashed bg-card px-4 py-3 text-sm">
+                <Avatar name={cards[merged].name} company={false} />
+                <span>
+                  <span className="font-semibold text-foreground">{cards[merged].name}</span>
+                  <span className="text-muted-foreground"> is also an officer: </span>
+                  <a href={`#person-${merged}`} className="font-medium text-primary underline">see their card above</a>
+                </span>
+              </li>
+            );
+          }
           const individual = isIndividualKind(p.kind);
           const name = pscName(p);
           const kind = individual ? "Individual" : (p.kind ?? "").startsWith("legal-person") ? "Legal person" : "Company";

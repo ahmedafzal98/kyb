@@ -331,6 +331,10 @@ def test_report_screens_previous_names_officers_and_owners(listdir, monkeypatch,
                      ("an owner", "possible")}
     assert report["risk"]["level"] == "High"
     assert report["sanctions"]["names_checked"] == 4
+    assert {(x["role"], x["kind"]) for x in report["sanctions"]["subjects"]} == {
+        ("the company", "entity"), ("a previous name of the company", "entity"), ("a director", "person"),
+        ("an owner", "person")}
+    assert all(set(x) == {"role", "name", "kind"} for x in report["sanctions"]["subjects"])
     assert any("a person must confirm any match" in item for item in report["limitations"])
     main.print_report(report)
     assert "Sanctions: 3 possible matches among 4 names checked" in capsys.readouterr().out

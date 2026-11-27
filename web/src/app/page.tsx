@@ -39,7 +39,7 @@ const EXAMPLE_STYLE = {
 };
 
 function Container({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full max-w-[1200px] px-4 sm:px-6", className)}>{children}</div>;
 }
 
 export default function Home() {
@@ -52,7 +52,7 @@ export default function Home() {
               <Check aria-hidden="true" className="size-4" /> Free · Companies House + UK Sanctions List
             </p>
             <h1 id="hero-title" className="mt-5 max-w-xl text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              Check any UK company in seconds
+              Know who you are dealing with
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground">
               Who runs it, who owns it, what changed recently, and what to look at more closely, in plain English.

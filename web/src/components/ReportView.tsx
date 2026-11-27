@@ -1,7 +1,7 @@
 import { StatusBadge } from "./Badges";
 import { FlagGroups } from "./report/FlagGroups";
 import { KeyFindings } from "./report/KeyFindings";
-import { OwnershipTree, type TreeItem } from "./report/OwnershipTree";
+import { OwnershipTree, TreeLegend, type TreeItem } from "./report/OwnershipTree";
 import { PeopleCards } from "./report/PeopleCards";
 import { SanctionsPanel } from "./report/SanctionsPanel";
 import { TimelineView } from "./report/TimelineView";
@@ -9,6 +9,8 @@ import { Reveal } from "./report/Reveal";
 import { StickyHeader } from "./report/StickyHeader";
 import { Term } from "./report/Term";
 import { VerdictCard } from "./report/VerdictCard";
+import { StatusChip } from "./StatusChip";
+import { companyTypeName } from "@/lib/companyType";
 import { countryOf, endOf } from "@/lib/ownershipView";
 import { summaryText } from "@/lib/summary";
 import { Fact, Section } from "./Section";
@@ -44,7 +46,7 @@ function Summary({ report }: { report: Report }) {
     <Section id="summary" title="Company summary">
       <dl>
         <Fact label="Status"><span className="capitalize">{words(c.company_status) || "not available"}</span></Fact>
-        <Fact label="Type">{words(c.type) || "not available"}</Fact>
+        <Fact label="Type">{companyTypeName(c.type)}</Fact>
         <Fact label="Created">{formatDate(c.date_of_creation)} ({formatAge(c.age_months)} old)</Fact>
         {c.date_of_cessation && <Fact label={ceasedLabel(c.company_status)}>{formatDate(c.date_of_cessation)}</Fact>}
         {c.dissolution && (
@@ -61,7 +63,7 @@ function Summary({ report }: { report: Report }) {
             <ul>{c.sic_descriptions.map((s) => <li key={s.code}>{s.code} {s.description}</li>)}</ul>
           ) : isLimitedPartnership(c) ? "not required for this company type" : "not given"}
         </Fact>
-        <Fact label="Last accounts made up to">{formatDate(c.accounts.last_made_up_to)}</Fact>
+        <Fact label="Last accounts made up to">{c.accounts.last_made_up_to ? formatDate(c.accounts.last_made_up_to) : "None filed"}</Fact>
         <Fact label="Next accounts due">{due(c.accounts)}</Fact>
         <Fact label={<Term id="confirmationStatement">Next confirmation statement due</Term>}>{due(c.confirmation_statement)}</Fact>
         <Fact label="Registered office">{c.registered_office_address || "not available"}</Fact>
@@ -142,8 +144,8 @@ function treeItems(node: OwnershipNode, report: Report): TreeItem {
 
 function Ownership({ report }: { report: Report }) {
   return (
-    <Section id="ownership" title="Ownership">
-      <p className="mb-2 text-foreground">{report.ownership_summary}</p>
+    <Section id="ownership" title="Who owns it" aside={<TreeLegend />}>
+      <p className="mb-4 text-muted-foreground">{report.ownership_summary}</p>
       <OwnershipTree root={treeItems(report.ownership, report)} />
     </Section>
   );
@@ -173,26 +175,34 @@ function Sanctions({ report }: { report: Report }) {
   );
 }
 
-function Footer({ report }: { report: Report }) {
+function DataSource({ report }: { report: Report }) {
   const d = report.data_source;
-  const fetched = formatTimeRange(d?.oldest_fetched_at, d?.newest_fetched_at);
+  const s = report.sanctions;
   return (
-    <footer className="border-t border-slate-200 py-8 text-sm text-slate-800">
-      <p>
-        Data fetched from Companies House: {fetched}
-        {d && d.cached_responses > 0 && " (some from our 24-hour cache)"}. Report made {formatDateTime(report.generated_at)}.
+    <section aria-labelledby="source-title" className="rounded-2xl border bg-card p-5 text-sm shadow-xs print:shadow-none">
+      <h2 id="source-title" className="font-semibold text-foreground">Data source</h2>
+      <p className="mt-2 text-muted-foreground">
+        Companies House, fetched {formatTimeRange(d?.oldest_fetched_at, d?.newest_fetched_at)}
+        {d && d.cached_responses > 0 && " (some from our 24-hour cache)"}.
+        {s.checked && s.list_published_on && ` UK Sanctions List, published ${formatDate(s.list_published_on)}.`}
       </p>
-      <p className="mt-3">
-        {/* A plain link: prefetching would fetch fresh data without the visitor asking */}
-        <a href={`/company/${report.company.company_number}?refresh=1`} className="inline-block rounded-lg border border-slate-400 px-4 py-2 font-medium text-slate-900 hover:bg-slate-100 print:hidden">
-          Refresh with the latest data
-        </a>
-      </p>
-      <p className="mt-6 rounded bg-slate-100 p-3 text-slate-900">{DISCLAIMER}</p>
-      <details className="mt-4">
-        <summary className="cursor-pointer font-semibold text-slate-900">About this report</summary>
-        <h2 className="mt-3 font-semibold text-slate-900">Limitations</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5">{report.limitations.map((l) => <li key={l}>{plainWording(l)}</li>)}</ul>
+      <a href={companyUrl(report.company.company_number)} target="_blank" rel="noopener noreferrer"
+        className="mt-3 inline-block font-medium text-primary underline">
+        View this company on Companies House<span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    </section>
+  );
+}
+
+function Footer({ report }: { report: Report }) {
+  return (
+    <footer className="space-y-3 text-sm">
+      <p className="rounded-xl bg-secondary p-4 text-foreground">{DISCLAIMER}</p>
+      <details>
+        <summary className="cursor-pointer font-semibold text-foreground">About this report</summary>
+        <p className="mt-2 text-muted-foreground">Report made {formatDateTime(report.generated_at)}.</p>
+        <h2 className="mt-3 font-semibold text-foreground">Limitations</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">{report.limitations.map((l) => <li key={l}>{plainWording(l)}</li>)}</ul>
       </details>
     </footer>
   );
@@ -200,16 +210,40 @@ function Footer({ report }: { report: Report }) {
 
 export function ReportView({ report }: { report: Report }) {
   const c = report.company;
+  const counted = report.red_flags.filter((f) => f.severity !== "info").length;
   return (
     <article>
-      <VerdictCard report={report} />
-      <KeyFindings report={report} />
-      <StickyHeader name={c.company_name} number={c.company_number} level={report.risk.level}
-        summary={summaryText(report)} refreshHref={`/company/${c.company_number}?refresh=1`} />
-      {[Flags, Summary, Ownership, People, Timeline, Sanctions].map((Part, i) => (
-        <Reveal key={i}><Part report={report} /></Reveal>
-      ))}
-      <Footer report={report} />
+      <StickyHeader name={c.company_name} number={c.company_number} status={c.company_status} type={companyTypeName(c.type)}
+        level={report.risk.level} flags={counted} summary={summaryText(report)}
+        ended={c.date_of_cessation ? `${ceasedLabel(c.company_status)} ${formatDate(c.date_of_cessation)}` : null}
+        refreshHref={`/company/${c.company_number}?refresh=1`} />
+      <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-6 sm:px-6">
+        {/* On phones the header band is short, so these chips show here */}
+        <div className="flex flex-wrap items-center gap-2 text-sm md:hidden">
+          <span className="text-muted-foreground">No. {c.company_number}</span>
+          <StatusChip status={c.company_status} />
+          {c.date_of_cessation && <span className="text-muted-foreground">{ceasedLabel(c.company_status)} {formatDate(c.date_of_cessation)}</span>}
+          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">{companyTypeName(c.type)}</span>
+        </div>
+        <VerdictCard report={report} />
+        <KeyFindings report={report} />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="min-w-0 space-y-6">
+            <Reveal><Flags report={report} /></Reveal>
+            <Reveal><Summary report={report} /></Reveal>
+          </div>
+          <aside className="min-w-0 space-y-6" aria-label="Sanctions and data source">
+            <Reveal><Sanctions report={report} /></Reveal>
+            <Reveal><DataSource report={report} /></Reveal>
+          </aside>
+        </div>
+        <Reveal><Ownership report={report} /></Reveal>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Reveal><People report={report} /></Reveal>
+          <Reveal><Timeline report={report} /></Reveal>
+        </div>
+        <Footer report={report} />
+      </div>
     </article>
   );
 }

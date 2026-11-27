@@ -46,7 +46,8 @@ describe("verdict card", () => {
     render(<ReportView report={HIGH_HARD_STOP} />);
     const card = document.getElementById("verdict")!;
     expect(within(card).getByText(/^Hard stop: the company is dissolved/)).toBeInTheDocument();
-    expect(within(card).getByText("Hard stop: always High")).toBeInTheDocument();
+    expect(within(card).getByRole("img", { name: /^Hard stop: always High/ })).toBeInTheDocument();
+    expect(within(card).getByText("score 15 of 100")).toBeInTheDocument();
     // engine wording ("its status is 'dissolved'") is shown in plain English
     expect(within(card).getByText("High risk: it is dissolved and Companies House moved it to its default address.")).toBeInTheDocument();
   });
@@ -82,7 +83,7 @@ describe("key findings", () => {
     expect(by("overseas").status).toBe("fail");          // a high flag
     expect(by("filings").status).toBe("warn");           // a medium flag
     expect(by("status").status).toBe("pass");
-    expect(by("overseas").detail).toContain("high-risk or secrecy jurisdiction");
+    expect(by("overseas").detail).toBe("1 company in British Virgin Islands");
     render(<ReportView report={report} />);
     expect(screen.getAllByText(/^(Pass|Warning|Fail):$/).length).toBe(findings.length);
   });
@@ -155,10 +156,11 @@ describe("glossary", () => {
 });
 
 describe("navigation and motion", () => {
-  it("the sticky bar has section links for desktop and a labelled menu for mobile", () => {
+  it("the header band has section tabs that also work on phones", () => {
     render(<ReportView report={LOW} />);
     expect(screen.getByRole("navigation", { name: "Report sections" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Report sections, now: / })).toBeInTheDocument();
+    // on phones the same tabs scroll sideways
+    expect(screen.getByRole("navigation", { name: "Report sections" }).className).toMatch(/overflow-x-auto/);
   });
 
   it("respects reduced motion in CSS and in animations", () => {

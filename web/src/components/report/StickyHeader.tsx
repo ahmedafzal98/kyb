@@ -1,17 +1,14 @@
 "use client";
 
-import { List } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { ReportActions } from "./ReportActions";
 import { RiskBadge } from "./RiskBadge";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { StatusChip } from "@/components/StatusChip";
 import type { Level } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** "JOHN LEWIS PARTNERSHIP TRUST LIMITED" -> "JOHN LEWIS PART…ST LIMITED" when it must be shortened. */
+/** "JOHN LEWIS PARTNERSHIP TRUST LIMITED" -> "JOHN LEWIS PAR…T LIMITED" when it must be shortened. */
 export function middleTruncate(text: string, max: number): string {
   if (text.length <= max) return text;
   const head = Math.ceil((max - 1) * 0.6);
@@ -19,97 +16,73 @@ export function middleTruncate(text: string, max: number): string {
 }
 
 export const SECTIONS = [
-  ["flags", "Red flags"], ["summary", "Company"], ["ownership", "Ownership"], ["people", "People"],
-  ["timeline", "Timeline"], ["sanctions", "Sanctions"],
+  ["verdict", "Overview"], ["flags", "Red flags"], ["summary", "Company"], ["ownership", "Ownership"],
+  ["people", "People"], ["timeline", "Timeline"], ["sanctions", "Sanctions"],
 ] as const;
 
-/** Always available section navigation. Once the verdict scrolls away, it also shows
- * the company and its risk level. */
-export function StickyHeader({ name, number, level, summary, refreshHref }: {
-  name: string; number: string; level: Level; summary: string; refreshHref: string;
+/** The company header band at the top of the report: name, chips, actions and section
+ * tabs. It stays at the top of the screen while the report scrolls. */
+export function StickyHeader({ name, number, status, type, level, flags, summary, refreshHref, ended }: {
+  name: string; number: string; status: string; type: string; level: Level; flags: number; ended?: string | null;
+  summary: string; refreshHref: string;
 }) {
-  const [compact, setCompact] = useState(false);
-  const [active, setActive] = useState<string>("flags");
+  const [active, setActive] = useState<string>("verdict");
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
-    const verdict = document.getElementById("verdict");
-    const top = new IntersectionObserver(([entry]) => setCompact(!entry.isIntersecting), { rootMargin: "-80px 0px 0px 0px" });
-    if (verdict) top.observe(verdict);
-    const sections = new IntersectionObserver((entries) => {
+    const observer = new IntersectionObserver((entries) => {
       const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
       if (visible[0]) setActive(visible[0].target.id);
-    }, { rootMargin: "-90px 0px -60% 0px" });
+    }, { rootMargin: "-180px 0px -55% 0px" });
     for (const [id] of SECTIONS) {
       const el = document.getElementById(id);
-      if (el) sections.observe(el);
+      if (el) observer.observe(el);
     }
-    return () => { top.disconnect(); sections.disconnect(); };
+    return () => observer.disconnect();
   }, []);
 
-  const current = SECTIONS.find(([id]) => id === active)?.[1] ?? "Sections";
   return (
-    <div className="sticky top-0 z-30 -mx-4 mt-6 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 print:hidden">
-      <div className="flex min-h-12 items-center gap-2 py-2">
-        <AnimatePresence initial={false}>
-          {compact && (
-            <motion.div
-              key="company"
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-              className="flex min-w-[9rem] flex-1 items-center gap-2"
-            >
-              {/* On phones a long name is shortened in the middle; the full name is still read out */}
-              <span className="min-w-0 font-semibold text-foreground" title={name}>
-                <span className="sm:hidden" aria-hidden="true">{middleTruncate(name, 24)}</span>
-                <span className="hidden truncate sm:inline">{name}</span>
-                <span className="sr-only sm:hidden">{name}</span>
-              </span>
-              <span className="hidden text-sm text-muted-foreground lg:inline">{number}</span>
-              <span className="hidden sm:inline-flex"><RiskBadge level={level} size="sm" /></span>
-              <span className="sm:hidden"><RiskBadge level={level} size="sm" short /></span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        {!compact && <span className="hidden text-sm font-medium text-muted-foreground md:inline">Report sections</span>}
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          <div className="md:hidden">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon-lg" aria-label={`Report sections, now: ${current}`}>
-                  <List aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {SECTIONS.map(([id, label]) => (
-                  <DropdownMenuItem key={id} asChild>
-                    <a href={`#${id}`}>{label}</a>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+    <div className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85 print:static print:border-0">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <div className="flex items-start gap-3 pt-4 md:pt-5">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl" title={name}>
+              <span className="sm:hidden" aria-hidden="true">{middleTruncate(name, 26)}</span>
+              <span className="sr-only sm:not-sr-only">{name}</span>
+            </h1>
+            <div className="mt-2 hidden flex-wrap items-center gap-2 text-sm md:flex">
+              <span className="text-muted-foreground">Company number {number}</span>
+              <StatusChip status={status} />
+              {ended && <span className="text-muted-foreground">{ended}</span>}
+              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">{type}</span>
+              <RiskBadge level={level} size="sm" />
+            </div>
           </div>
+          <span className="pt-0.5 md:hidden"><RiskBadge level={level} size="sm" short /></span>
           <ReportActions summary={summary} refreshHref={refreshHref} />
         </div>
-      </div>
-      <nav aria-label="Report sections" className="hidden border-t py-1.5 md:block">
+        <nav aria-label="Report sections" className="-mx-4 mt-3 overflow-x-auto px-4 print:hidden sm:-mx-6 sm:px-6">
           <ul className="flex gap-1">
             {SECTIONS.map(([id, label]) => (
-              <li key={id}>
+              <li key={id} className="shrink-0">
                 <a
                   href={`#${id}`}
                   aria-current={active === id ? "true" : undefined}
-                  className={cn("block rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-                    active === id && "bg-accent text-accent-foreground")}
+                  className={cn("flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium",
+                    active === id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
                 >
                   {label}
+                  {id === "flags" && flags > 0 && (
+                    <span className="rounded-full bg-high-soft px-1.5 text-xs font-semibold text-high-text">
+                      {flags}<span className="sr-only"> red flags</span>
+                    </span>
+                  )}
                 </a>
               </li>
             ))}
           </ul>
-      </nav>
+        </nav>
+      </div>
     </div>
   );
 }

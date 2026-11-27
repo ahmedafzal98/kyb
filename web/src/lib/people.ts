@@ -112,3 +112,28 @@ export function withDisplayNames(text: string, names: Map<string, string>): stri
   }
   return out;
 }
+
+
+/** The owner record that belongs to an officer card: same name, and the same birth date
+ * when both are known. */
+export function ownerFor(card: PersonCard & { label: string }, pscs: Psc[]): Psc | undefined {
+  if (card.officers.some((o) => isCompanyRole(o.role))) return undefined;
+  return pscs.find((p) => {
+    if (!isIndividualKind(p.kind) || displayPersonName(p.name).toLowerCase() !== card.name.toLowerCase()) return false;
+    const born = card.officers.find((o) => o.date_of_birth)?.date_of_birth;
+    const pBorn = p.date_of_birth;
+    return !born || !pBorn || (born.year === pBorn.year && born.month === pBorn.month);
+  });
+}
+
+/** "Owner 75-100%" from the owner's control (shares first, then votes). */
+export function ownerRole(psc: Psc): string {
+  const codes = psc.natures_of_control;
+  const range = (prefix: string) => {
+    const code = codes.find((c) => c.startsWith(prefix));
+    const m = code && /(\d+)-to-(\d+)-percent/.exec(code);
+    return m ? `${m[1]}-${m[2]}%` : null;
+  };
+  const share = range("ownership-of-shares") ?? range("voting-rights");
+  return share ? `Owner ${share}` : "Owner";
+}

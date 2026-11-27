@@ -1,4 +1,5 @@
 import { ErrorPanel } from "./ErrorPanel";
+import { Page } from "./Page";
 import { ReportView } from "./ReportView";
 import { normaliseCompanyNumber } from "@/lib/companyNumber";
 import { getReport } from "@/lib/kyb";
@@ -14,13 +15,13 @@ export async function CompanyReport({
   const number = normaliseCompanyNumber(raw);
   if (!number) {
     return (
-      <ErrorPanel
-        error={{ ok: false, status: 422, code: "invalid_company_number", message: "", retryAfter: null }}
-      />
+      <Page>
+        <ErrorPanel error={{ ok: false, status: 422, code: "invalid_company_number", message: "", retryAfter: null }} />
+      </Page>
     );
   }
   const refresh = (await searchParams).refresh;
   const result = await getReport(number, refresh === "1" || refresh === "true");
-  if (!result.ok) return <ErrorPanel error={result} companyNumber={number} />;
+  if (!result.ok) return <Page><ErrorPanel error={result} companyNumber={number} /></Page>;
   return <ReportView report={result.data} />;
 }

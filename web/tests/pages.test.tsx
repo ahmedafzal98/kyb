@@ -90,10 +90,10 @@ describe("report", () => {
     mockApi({ body: LOW });
     await renderReport();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("TESCO PLC");
-    expect(screen.getByText("Low risk")).toBeInTheDocument();
+    expect(within(document.getElementById("verdict")!).getByText("Low risk")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /^Score 0 of 100/ })).toBeInTheDocument();
     expect(screen.getByText(LOW.risk.explanation)).toBeInTheDocument();
-    for (const title of ["Red flags (0)", "Company summary", "Ownership", "People", "Changes in the last 24 months", "Sanctions"]) {
+    for (const title of ["Red flags (0)", "Company summary", "Who owns it", "People", "Changes in the last 24 months", "Sanctions"]) {
       expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     }
     expect(screen.getByText(/^No red flags. We checked/)).toHaveTextContent("14 names against the UK Sanctions List");
@@ -103,16 +103,16 @@ describe("report", () => {
     expect(screen.getByText(/Director appointed: Example Person/)).toBeInTheDocument();
     expect(screen.getByText("No matches among 14 names checked against the UK Sanctions List published on 26 Nov 2026.")).toBeInTheDocument();
     expect(screen.getByText(DISCLAIMER)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Refresh with the latest data" })).toHaveAttribute("href", "/company/00445790?refresh=1");
+    expect(screen.getByRole("link", { name: "Refresh data from Companies House" })).toHaveAttribute("href", "/company/00445790?refresh=1");
     expect(screen.getByText(/some from our 24-hour cache/)).toBeInTheDocument();
   });
 
   it("renders a Medium report with its flag, evidence and the ownership branch", async () => {
     mockApi({ body: MEDIUM });
     await renderReport("06898471");
-    expect(screen.getByText("Medium risk")).toBeInTheDocument();
+    expect(within(document.getElementById("verdict")!).getByText("Medium risk")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Red flags (1)" })).toBeInTheDocument();   // the note is not counted
-    const flags = screen.getAllByRole("listitem").filter((li) => li.textContent?.includes("points"));
+    const flags = screen.getAllByRole("listitem").filter((li) => /points|Always High/.test(li.textContent ?? ""));
     expect(flags[0]).toHaveTextContent("High30 points");                                // highest first
     expect(flags.at(-1)).toHaveTextContent("Note");                                      // notes last
     expect(within(flags[0]).getByRole("button", { name: /details and evidence/ })).toBeInTheDocument();
@@ -125,11 +125,11 @@ describe("report", () => {
   it("renders a High hard stop with its reason instead of the score", async () => {
     mockApi({ body: HIGH_HARD_STOP });
     await renderReport("16630719");
-    expect(screen.getByText("High risk")).toBeInTheDocument();
+    expect(within(document.getElementById("verdict")!).getByText("High risk")).toBeInTheDocument();
     expect(screen.getByText("Hard stop: the company is dissolved")).toBeInTheDocument();
     // the gauge still shows the score, labelled as a hard stop
-    expect(screen.getByRole("img", { name: /^Score 15 of 100.*Hard stop: always High/ })).toBeInTheDocument();
-    const flags = screen.getAllByRole("listitem").filter((li) => li.textContent?.includes("points"));
+    expect(screen.getByRole("img", { name: /^Hard stop: always High\. Score 15 of 100/ })).toBeInTheDocument();
+    const flags = screen.getAllByRole("listitem").filter((li) => /points|Always High/.test(li.textContent ?? ""));
     expect(flags[0]).toHaveTextContent("Hard stop");
     expect(screen.getByText(/^Possible match: needs a person to confirm$/)).toBeInTheDocument();
   });

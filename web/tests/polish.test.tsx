@@ -113,8 +113,8 @@ describe("2. a company that is not active", () => {
     expect(screen.getByRole("heading", { name: "Officers at the time of dissolution (1)" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Owners at the time of dissolution \(1\)/ })).toBeInTheDocument();
     expect(screen.queryByText(/Active officers/)).not.toBeInTheDocument();
-    const verdict = document.getElementById("verdict")!;
-    expect(verdict).toHaveTextContent(`Dissolved on ${formatDate("2026-09-01")}`);
+    // in the header band (and the chips shown on phones)
+    expect(screen.getAllByText(`Dissolved on ${formatDate("2026-09-01")}`).length).toBeGreaterThan(0);
     expect(fact("Dissolved on")).toHaveTextContent(formatDate("2026-09-01"));
   });
 
@@ -263,7 +263,7 @@ describe("9 to 12. layout", () => {
   it("9. shows the score bands with the score gauge", () => {
     render(<ReportView report={LOW} />);
     const gauge = screen.getByRole("img", { name: /^Score 0 of 100/ });
-    expect(gauge.closest("figure")).toHaveTextContent("0-24 Low·25-49 Medium·50+ High");
+    expect(gauge.closest("figure")).toHaveTextContent("0-24 Low25-49 Medium50+ High");
     expect(SCORE_BANDS).toBe("0-24 Low, 25-49 Medium, 50+ High");
   });
 
@@ -271,7 +271,7 @@ describe("9 to 12. layout", () => {
     const { container } = render(<ReportView report={LOW} />);
     const nav = screen.getByRole("navigation", { name: "Report sections" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Red flags", "Company", "Ownership", "People", "Timeline", "Sanctions"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Overview", "Red flags", "Company", "Ownership", "People", "Timeline", "Sanctions"]);
     for (const link of links) expect(container.querySelector(link.getAttribute("href")!)).not.toBeNull();
   });
 
@@ -279,7 +279,7 @@ describe("9 to 12. layout", () => {
     expect(formatTimeRange("2026-11-27T09:00:05+00:00", "2026-11-27T09:00:41+00:00")).toBe(formatDateTime("2026-11-27T09:00:05+00:00"));
     expect(formatTimeRange("2026-11-27T09:00:05+00:00", "2026-11-27T09:02:00+00:00")).toContain(" to ");
     render(<ReportView report={DISSOLVED} />);
-    expect(screen.getByText(/Data fetched from Companies House/)).not.toHaveTextContent(" to ");
+    expect(screen.getByRole("heading", { name: "Data source" }).closest("section")).not.toHaveTextContent(" to ");
   });
 
   it("12. limitations are collapsed under 'About this report'; the disclaimer is always visible", () => {

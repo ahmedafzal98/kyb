@@ -66,9 +66,9 @@ describe("mobile top bar", () => {
     expect(write).toHaveBeenCalledWith(summaryText(LOW));
   });
 
-  it("the sections menu is an icon button with a label", () => {
-    render(<ReportView report={LOW} />);
-    expect(screen.getByRole("button", { name: /^Report sections, now: Red flags$/ })).toBeInTheDocument();
+  it("the section tabs show how many red flags there are", () => {
+    render(<ReportView report={{ ...LOW, red_flags: [{ code: "X", severity: "medium", points: 15, reason: "r", evidence: [] }] }} />);
+    expect(screen.getByRole("link", { name: "Red flags 1 red flags" })).toHaveAttribute("href", "#flags");
   });
 
   it.each([

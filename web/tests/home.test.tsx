@@ -40,7 +40,7 @@ describe("home page", () => {
   it("has the hero: pill, heading, sub-line, search with a hint", () => {
     renderHome();
     expect(screen.getByText("Free · Companies House + UK Sanctions List")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Check any UK company in seconds");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Know who you are dealing with");
     expect(screen.getByText(/Who runs it, who owns it, what changed recently/)).toBeInTheDocument();
     const box = screen.getByRole("combobox", { name: "Company name or number" });
     expect(box).toHaveAccessibleDescription("Try a name like “Tesco” or a number like 00445790.");

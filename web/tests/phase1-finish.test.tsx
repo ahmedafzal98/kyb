@@ -72,8 +72,9 @@ describe("print / save as PDF", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     expect(css).toMatch(/@media print/);
     const { container } = render(<ReportView report={MEDIUM} />);
-    const bar = screen.getByRole("navigation", { name: "Report sections" }).closest(".sticky")!;
-    expect(bar.className).toContain("print:hidden");
+    // the section tabs and the action buttons are not printed
+    expect(screen.getByRole("navigation", { name: "Report sections" }).className).toContain("print:hidden");
+    expect(screen.getByRole("button", { name: "Copy summary" }).closest(".print\\:hidden")).not.toBeNull();
     // every flag's details are in a print-only copy, so printing shows them open
     const printed = container.querySelector("[data-print-details]")!;
     expect(printed.className).toContain("hidden print:block");
@@ -139,7 +140,7 @@ describe("findings for a company that has ended", () => {
   it("filings are 'not applicable', not 'up to date'", async () => {
     const { keyFindings } = await import("@/lib/findings");
     const filings = keyFindings(dissolved).find((f) => f.id === "filings")!;
-    expect(filings).toMatchObject({ status: "na", detail: "No filings are due: the company is dissolved" });
+    expect(filings).toMatchObject({ status: "na", detail: "None due: the company is dissolved" });
     render(<ReportView report={dissolved} />);
     expect(screen.getByText(/1 not applicable/)).toBeInTheDocument();
     expect(screen.getByText("Not applicable:")).toBeInTheDocument();
@@ -148,7 +149,7 @@ describe("findings for a company that has ended", () => {
   it("keeps 'Companies House' capitalised in the status line", async () => {
     const { keyFindings } = await import("@/lib/findings");
     expect(keyFindings(dissolved).find((f) => f.id === "status")!.detail).toBe(
-      "Dissolved. Companies House struck the company off the register (compulsory strike-off)");
+      "Dissolved: struck off by Companies House");
   });
 
   it("overdue filings on a company that has ended still show as a warning", async () => {
@@ -164,7 +165,7 @@ describe("small print and mobile details", () => {
     const report: Report = { ...LOW, limitations: ["Jurisdiction list v1 (last reviewed 2026-11-26) is a judgement."] };
     render(<ReportView report={report} />);
     expect(screen.getByText("Jurisdiction list v1 (last reviewed 26 Nov 2026) is a judgement.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Refresh with the latest data" }).className).toContain("print:hidden");
+    expect(screen.getByRole("link", { name: "Refresh data from Companies House" }).closest(".print\\:hidden")).not.toBeNull();
   });
 
   it("the risk badge never wraps inside itself", async () => {

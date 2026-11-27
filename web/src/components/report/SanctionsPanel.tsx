@@ -1,7 +1,7 @@
 import { ExternalLink, OctagonX, ShieldCheck, ShieldQuestion, TriangleAlert } from "lucide-react";
 
 import { formatDate, plainWording, words } from "@/lib/format";
-import { withDisplayNames } from "@/lib/people";
+import { displayPersonName, withDisplayNames } from "@/lib/people";
 import type { Report, SanctionsMatch } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ function MatchCard({ m, names }: { m: SanctionsMatch; names: Map<string, string>
         {strong ? <OctagonX aria-hidden="true" className="size-5" /> : <TriangleAlert aria-hidden="true" className="size-5" />}
         {strong ? "Strong possible match" : "Possible match"}: needs a person to confirm
       </p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-3 grid gap-3 @lg:grid-cols-2">
         <div className="rounded-lg border bg-card p-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Our record</p>
           <p className="mt-1 font-semibold text-foreground">{withDisplayNames(m.subject_name, names)}</p>
@@ -40,7 +40,7 @@ function MatchCard({ m, names }: { m: SanctionsMatch; names: Map<string, string>
           <p className="text-sm text-muted-foreground">Entry {m.list_entry_id}{m.designated_on && ` · designated ${listDate(m.designated_on)}`}</p>
         </div>
       </div>
-      <dl className="mt-3 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
+      <dl className="mt-3 grid gap-x-4 gap-y-1 text-sm @lg:grid-cols-[10rem_1fr]">
         <dt className="font-medium text-foreground">Matched on</dt>
         <dd>{m.matched_on === "company_number" ? "The company number is given in the list entry" : `Name, ${m.similarity}% similar`}</dd>
         <dt className="font-medium text-foreground">Date of birth</dt>
@@ -61,8 +61,8 @@ export function SanctionsPanel({ report, names }: { report: Report; names: Map<s
     : !s.matches.length ? "No matches on the UK Sanctions List"
       : `${s.matches.length === 1 ? "A possible match" : `${s.matches.length} possible matches`}: needs a person to confirm`;
   return (
-    <>
-      <div role="status" className={cn("flex items-start gap-4 rounded-xl border p-5",
+    <div className="@container">
+      <div role="status" className={cn("flex items-start gap-3 rounded-xl border p-4",
         tone === "low" && "border-low-border bg-low-soft text-low-text",
         tone === "medium" && "border-medium-border bg-medium-soft text-medium-text",
         tone === "high" && "border-high-border bg-high-soft text-high-text")}>
@@ -70,13 +70,21 @@ export function SanctionsPanel({ report, names }: { report: Report; names: Map<s
         <div>
           <p className="text-lg font-semibold">{title}</p>
           <p className="mt-1 text-sm text-foreground">{plainWording(s.summary)}</p>
-          {s.checked && (
-            <p className="mt-1 text-sm text-foreground">
-              We check the company, its previous names, its officers and its owners, including companies and people further up the ownership chain.
-            </p>
-          )}
+
         </div>
       </div>
+      {s.checked && (s.subjects?.length ?? 0) > 0 && (
+        <div className="mt-4">
+          <p className="text-sm font-medium text-foreground">{s.names_checked} names checked:</p>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {s.subjects!.map((x, i) => (
+              <li key={i} title={x.role} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs text-secondary-foreground">
+                {x.kind === "person" ? displayPersonName(x.name) : x.name}<span className="sr-only"> ({x.role})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {s.matches.length > 0 && (
         <ul className="mt-4 space-y-3">{s.matches.map((m, i) => <MatchCard key={i} m={m} names={names} />)}</ul>
       )}
@@ -86,6 +94,6 @@ export function SanctionsPanel({ report, names }: { report: Report; names: Map<s
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </p>
-    </>
+    </div>
   );
 }

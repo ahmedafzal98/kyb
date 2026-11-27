@@ -18,15 +18,41 @@ export interface TreeItem {
   children: TreeItem[];
 }
 
-const TONE: Record<EndTone, { Icon: typeof Globe; chip: string; box: string }> = {
-  person: { Icon: UserRound, chip: "bg-info-soft text-info-text", box: "border-info-border" },
-  listed: { Icon: Landmark, chip: "bg-low-soft text-low-text", box: "border-low-border" },
-  overseas: { Icon: Globe, chip: "bg-medium-soft text-medium-text", box: "border-medium-border" },
-  secrecy: { Icon: ShieldAlert, chip: "bg-high-soft text-high-text", box: "border-high-border" },
-  unexplained: { Icon: CircleHelp, chip: "bg-high-soft text-high-text", box: "border-high-border" },
-  loop: { Icon: Repeat, chip: "bg-medium-soft text-medium-text", box: "border-medium-border" },
-  neutral: { Icon: CircleHelp, chip: "bg-muted text-foreground", box: "border-border" },
+/** A real person at the end of a branch is good news (green); a listed company blue;
+ * overseas amber; a secrecy jurisdiction, unexplained ownership or a loop red. */
+export const TONE: Record<EndTone, { Icon: typeof Globe; chip: string; box: string; colour: string }> = {
+  person: { Icon: UserRound, chip: "bg-low-soft text-low-text", box: "border-t-4 border-t-low", colour: "var(--low)" },
+  listed: { Icon: Landmark, chip: "bg-info-soft text-info-text", box: "border-t-4 border-t-info", colour: "var(--info)" },
+  overseas: { Icon: Globe, chip: "bg-medium-soft text-medium-text", box: "border-t-4 border-t-medium", colour: "var(--medium)" },
+  secrecy: { Icon: ShieldAlert, chip: "bg-high-soft text-high-text", box: "border-t-4 border-t-high", colour: "var(--high)" },
+  unexplained: { Icon: CircleHelp, chip: "bg-high-soft text-high-text", box: "border-t-4 border-t-high", colour: "var(--high)" },
+  loop: { Icon: Repeat, chip: "bg-high-soft text-high-text", box: "border-t-4 border-t-high", colour: "var(--high)" },
+  neutral: { Icon: CircleHelp, chip: "bg-muted text-foreground", box: "", colour: "#94a3b8" },
 };
+
+export const LEGEND = [
+  { tone: "person" as const, label: "Real person found" },
+  { tone: "listed" as const, label: "Listed company" },
+  { tone: "overseas" as const, label: "Overseas" },
+  { tone: "secrecy" as const, label: "Secrecy jurisdiction, unexplained or loop" },
+];
+
+/** What the colours mean, above the tree. */
+export function TreeLegend() {
+  return (
+    <ul aria-label="What the colours mean" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      {LEGEND.map(({ tone, label }) => {
+        const { Icon, colour } = TONE[tone];
+        return (
+          <li key={tone} className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="inline-block size-2.5 rounded-sm" style={{ background: colour }} />
+            <Icon aria-hidden="true" className="size-3.5" style={{ color: colour }} />{label}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function Box({ item, open, onToggle }: { item: TreeItem; open: boolean; onToggle: () => void }) {
   const { node, country, end } = item;
@@ -34,7 +60,7 @@ function Box({ item, open, onToggle }: { item: TreeItem; open: boolean; onToggle
   const name = (node.end === "person" ? displayPersonName(node.company_name) : node.company_name) || "Name not available";
   const hidden = item.children.reduce((n, c) => n + countNodes(c.node), 0);
   return (
-    <div className={cn("org-box rounded-xl border bg-card p-3 text-left shadow-xs print:shadow-none", tone?.box ?? "border-border")}>
+    <div className={cn("org-box rounded-xl border bg-card p-3 text-left shadow-xs print:shadow-none", tone?.box)}>
       <div className="flex items-start gap-2">
         <span aria-hidden="true" className="mt-0.5 text-muted-foreground">
           {node.end === "person" ? <UserRound className="size-4" /> : <Building2 className="size-4" />}

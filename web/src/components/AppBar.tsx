@@ -23,7 +23,7 @@ function BarSearch() {
 export function AppBarShell() {
   return (
     <header className="border-b bg-card">
-      <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-4 px-4 sm:px-6"><Logo /></div>
+      <div className="mx-auto flex min-h-16 max-w-[1200px] items-center gap-4 px-4 sm:px-6"><Logo /></div>
     </header>
   );
 }
@@ -34,7 +34,7 @@ export function AppBar() {
   const home = usePathname() === "/";
   return (
     <header className="border-b bg-card">
-      <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-16 max-w-[1200px] items-center gap-4 px-4 sm:px-6">
         <Logo compactOnPhones={!home} />
         {home ? (
           <>

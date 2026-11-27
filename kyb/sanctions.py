@@ -277,7 +277,7 @@ def screen(subjects: list[dict], limits: dict, today: date, directory: Path | No
 
     data = load_list(str(Path(directory or sanctions_dir())))
     if data is None:
-        return {"checked": False, "names_checked": 0, "list_published_on": None,
+        return {"checked": False, "names_checked": 0, "subjects": [], "list_published_on": None,
                 "downloaded_at": None, "matches": [], "flags": [],
                 "summary": "Sanctions were not checked: there is no local copy of the UK Sanctions "
                            "List. Run `python3 main.py sanctions update`."}
@@ -297,7 +297,9 @@ def screen(subjects: list[dict], limits: dict, today: date, directory: Path | No
     else:
         summary = (f"No matches among {count} names checked against the UK Sanctions List "
                    f"published on {published}.")
-    return {"checked": True, "names_checked": count, "list_published_on": published,
+    # Which names were checked, without dates of birth or numbers
+    checked = [{"role": s["role"], "name": s["name"], "kind": s["kind"]} for s in subjects]
+    return {"checked": True, "names_checked": count, "subjects": checked, "list_published_on": published,
             "list_age_days": age, "stale": age is not None and age > limits["max_list_age_days"],
             "downloaded_at": meta["downloaded_at"], "matches": matches, "flags": flags,
             "summary": summary}

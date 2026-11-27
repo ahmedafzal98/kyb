@@ -71,7 +71,7 @@ export function ReportActions({ summary, refreshHref }: { summary: string; refre
           <Printer aria-hidden="true" />
           <span className="hidden lg:inline">Save as PDF</span>
         </Button>
-        <Button variant="outline" size="lg" asChild>
+        <Button size="lg" asChild>
           {/* A plain link, so the browser does not prefetch fresh data on its own */}
           <a href={refreshHref} aria-label="Refresh data from Companies House">
             <RefreshCw aria-hidden="true" />
