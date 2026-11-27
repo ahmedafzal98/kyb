@@ -243,3 +243,8 @@ class CompaniesHouseClient:
     def search_companies(self, query: str, limit: int = 10) -> list[dict]:
         data = self._get("/search/companies", {"q": query, "items_per_page": limit})
         return data.get("items", []) if data else []
+
+    def alphabetical_search(self, query: str, limit: int = 20) -> list[dict]:
+        """Companies listed alphabetically from the query: good for names as they are typed."""
+        data = self._get("/alphabetical-search/companies", {"q": query, "items_per_page": limit})
+        return data.get("items", []) if data else []

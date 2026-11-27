@@ -305,3 +305,21 @@ def test_an_empty_limiter_is_used_not_replaced():
     limiter = RateLimiter(1, 300, Clock())
     client, _ = make_client(Response(), limiter=limiter)
     assert client.limiter is limiter
+
+
+def test_alphabetical_search_requests_are_cached(tmp_path):
+    clock = Clock()
+    sent = []
+
+    class Recording(Session):
+        def get(self, url, params=None, timeout=None):
+            sent.append((url.removeprefix("https://example.invalid"), params))
+            return super().get(url, params, timeout)
+
+    client, _ = make_client(clock=clock, cache=make_cache(tmp_path, clock))
+    client.session = Recording(Response(body={"items": [{"company_name": "TESCO PLC"}]}))
+    assert client.alphabetical_search("tesco") == [{"company_name": "TESCO PLC"}]
+    assert sent == [("/alphabetical-search/companies", {"q": "tesco", "items_per_page": 20})]
+    again, _ = make_client(Response(500), clock=clock, cache=make_cache(tmp_path, clock))
+    assert again.alphabetical_search("tesco") == [{"company_name": "TESCO PLC"}]
+    assert (again.call_count, again.cache_hits) == (0, 1)

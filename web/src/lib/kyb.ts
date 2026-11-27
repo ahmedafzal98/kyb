@@ -90,10 +90,13 @@ export async function getReport(companyNumber: string, refresh: boolean): Promis
  * (and one count towards the visitor limit). */
 export const getReportOnce = cache(getReport);
 
-export async function searchCompanies(query: string): Promise<ApiResult<{ results: SearchResult[] }>> {
+/** The full search (the search page), or with `suggest` the as-you-type suggestions: only
+ * names that match, from Companies House's alphabetical search. */
+export async function searchCompanies(query: string, { suggest = false } = {}): Promise<ApiResult<{ results: SearchResult[] }>> {
   const limited = await checkVisitorLimit("search");
   if (limited) return limited;
-  return callApi<{ results: SearchResult[] }>(`/v1/search?q=${encodeURIComponent(query)}&limit=20`);
+  const mode = suggest ? "&limit=8&suggest=true" : "&limit=20";
+  return callApi<{ results: SearchResult[] }>(`/v1/search?q=${encodeURIComponent(query)}${mode}`);
 }
 
 /** One answer from the report page, sent on to the API with the key (POST /v1/feedback). */

@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 
 export const DEBOUNCE_MS = 400;
 export const MIN_CHARS = 3;
+/** With fewer matching names than this, the list ends with "See all results". */
+export const SEE_ALL_BELOW = 3;
 
 /** A search form with suggestions. Without JavaScript it is a plain form that goes to
  * /search. Suggestions wait 400 ms after typing stops, need 3 characters, and go through
@@ -55,7 +57,7 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
           return;
         }
         setResults(body.results ?? []);
-        setMessage(body.results?.length ? "" : `No companies found for “${q}”`);
+        setMessage(body.results?.length ? "" : `No company names match “${q}”`);
         setActive(-1);
         setOpen(true);
       } catch {
@@ -66,17 +68,26 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
   }, [q, eligible]);
 
   const showList = eligible && open && (results.length > 0 || Boolean(message));
+  // Few names match: offer the full search as the last line (not after a "too many searches" message)
+  const seeAll = showList && results.length < SEE_ALL_BELOW && !message.startsWith("Too many");
+  const optionCount = results.length + (seeAll ? 1 : 0);
+  const searchHref = `/search?q=${encodeURIComponent(q)}`;
 
   function go(result: SearchResult) {
     setOpen(false);
     router.push(`/company/${result.company_number}`);
   }
 
+  function goSeeAll() {
+    setOpen(false);
+    router.push(searchHref);
+  }
+
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (!showList || !results.length) return;
-    if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => (i + 1) % results.length); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => (i <= 0 ? results.length - 1 : i - 1)); }
-    else if (e.key === "Enter" && active >= 0) { e.preventDefault(); go(results[active]); }
+    if (!showList || !optionCount) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => (i + 1) % optionCount); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => (i <= 0 ? optionCount - 1 : i - 1)); }
+    else if (e.key === "Enter" && active >= 0) { e.preventDefault(); if (active < results.length) go(results[active]); else goSeeAll(); }
     else if (e.key === "Escape") { setOpen(false); }
   }
 
@@ -113,6 +124,14 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
                 <StatusChip status={r.status} />
               </li>
             ))}
+            {seeAll && (
+              <li id={`${listId}-${results.length}`} role="option" aria-selected={active === results.length} data-see-all
+                onMouseDown={(e) => { e.preventDefault(); goSeeAll(); }}
+                className={cn("cursor-pointer rounded-lg border-t px-3 py-2.5 text-sm font-medium text-primary",
+                  active === results.length ? "bg-accent" : "hover:bg-muted")}>
+                See all results for ‘{q}’
+              </li>
+            )}
           </ul>
         )}
       </div>

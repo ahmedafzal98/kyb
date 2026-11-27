@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   if (q.length < TYPEAHEAD_MIN_LENGTH || q.length > 100) {
     return Response.json({ error: { code: "invalid_request", message: "Type at least 3 characters" } }, { status: 422 });
   }
-  const result = await searchCompanies(q);
+  const result = await searchCompanies(q, { suggest: true });
   if (!result.ok) {
     return Response.json(
       { error: { code: result.code, message: result.message } },

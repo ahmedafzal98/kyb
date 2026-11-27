@@ -166,7 +166,9 @@ describe("search box with suggestions", () => {
     const { box } = setup();
     await type(box, "tesco");
     const list = screen.getByRole("listbox", { name: "Suggested companies" });
-    expect(within(list).getAllByRole("option")).toHaveLength(2);
+    // two companies, then "See all results" because fewer than 3 names match
+    expect(within(list).getAllByRole("option")).toHaveLength(3);
+    expect(within(list).getAllByRole("option")[2]).toHaveTextContent("See all results for ‘tesco’");
     expect(box).toHaveAttribute("aria-expanded", "true");
     fireEvent.keyDown(box, { key: "ArrowDown" });
     fireEvent.keyDown(box, { key: "ArrowDown" });

@@ -24,7 +24,7 @@ from kyb.waitlist import INTERESTS, MAX_EMAIL, WaitlistStore
 from kyb.client import CompaniesHouseError, RateLimitError
 from kyb.ownership import normalise_number
 from kyb.ratelimit import RateLimiter
-from kyb.search import rank_results
+from kyb.search import rank_results, suggestions
 from kyb.service import build_report, create_client
 from kyb.thresholds import load_thresholds
 
@@ -174,10 +174,13 @@ def create_app(client_factory=create_client, key_store: KeyStore | None = None,
 
     @app.get("/v1/search", summary="Search for companies by name")
     def search(request: Request, q: str = Query(min_length=2, max_length=100),
-               limit: int = Query(10, ge=1, le=50), key: str = Depends(api_key)):
+               limit: int = Query(10, ge=1, le=50), suggest: bool = False, key: str = Depends(api_key)):
+        """suggest=true: for a search box as people type. Only names that match the query,
+        from Companies House's alphabetical search."""
         def work():
             client = client_factory(use_cache=True)
-            items = rank_results(q, client.search_companies(q, limit))
+            items = (suggestions(q, client.alphabetical_search(q, 20), limit) if suggest
+                     else rank_results(q, client.search_companies(q, limit)))
             request.state.log.update(api_calls=getattr(client, "call_count", None),
                                      cache_hits=getattr(client, "cache_hits", None))
             return items
