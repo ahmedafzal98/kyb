@@ -1,6 +1,7 @@
 // Full-page screenshots of the website via the Chrome DevTools protocol (Node 22+, no deps).
 // Start Chrome with --remote-debugging-port=9222 and the site running, then:
-// node scripts/screenshots.mjs 9222 <outdir> "<name>|<url>|<width>x<height>|<mobile 0/1>[|<text to type in the search box>]" ...
+// node scripts/screenshots.mjs 9222 <outdir> "<name>|<url>|<width>x<height>|<mobile 0/1>[|<extra>]" ...
+// <extra>: text to type in the search box, or "open:<button text>;<button text>" to open expanders first
 import { writeFileSync } from "node:fs";
 
 const [port, outdir, ...jobs] = process.argv.slice(2);
@@ -34,7 +35,9 @@ function connect(wsUrl) {
 }
 
 for (const job of jobs) {
-  const [name, url, size, mobile, typed] = job.split("|");
+  const [name, url, size, mobile, extra] = job.split("|");
+  const opens = extra?.startsWith("open:") ? extra.slice(5).split(";") : [];
+  const typed = opens.length ? undefined : extra;
   const [width, height] = size.split("x").map(Number);
   const tab = await newTab();
   const cdp = await connect(tab.webSocketDebuggerUrl);
@@ -51,6 +54,13 @@ for (const job of jobs) {
     await sleep(1000);
   }
   await sleep(1500);
+  if (opens.length) {
+    // Click every expander button whose text starts with one of the given texts
+    await cdp.send("Runtime.evaluate", { expression: `(() => { const wanted = ${JSON.stringify(opens)};
+      for (const el of document.querySelectorAll('summary, button'))
+        if (wanted.some((w) => el.textContent.trim().startsWith(w))) el.click(); })()` });
+    await sleep(800);
+  }
   if (typed) {
     // Type into the first search box and wait for the suggestions list
     await cdp.send("Runtime.evaluate", { expression: "document.querySelector('[role=combobox]').focus()" });

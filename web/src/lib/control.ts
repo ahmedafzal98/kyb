@@ -5,20 +5,37 @@ interface Part {
   how: Set<string>;
 }
 
-const HOW: Record<string, string> = { trust: "as a trustee", firm: "through a firm" };
+const HOW: Record<string, string> = { person: "in person", trust: "as a trustee", firm: "through a firm" };
+const ORDER = ["person", "trust", "firm"];
 
-/** "owns 75-100% of shares and votes; can appoint the board" */
+function list(items: string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+/** How a right is held, after its text. In person only: nothing. Otherwise " as a trustee"
+ * or " as a trustee and through a firm"; with in person too ": in person, as a trustee and
+ * through a firm". */
+function ways(how: Set<string>): string {
+  const sorted = ORDER.filter((h) => how.has(h));
+  if (!sorted.length || (sorted.length === 1 && sorted[0] === "person")) return "";
+  // A colon only when "in person" is one of the ways: "as a trustee and through a firm" reads on
+  if (!sorted.includes("person")) return ` ${list(sorted.map((h) => HOW[h]))}`;
+  return `: ${list(sorted.map((h) => HOW[h]))}`;
+}
+
+/** "owns 75-100% of shares and votes; can appoint the board: in person, as a trustee and
+ * through a firm" */
 export function summariseControl(codes: string[]): string {
   const ranges: Record<string, { shares?: string; votes?: string; surplus?: string }> = {};
   const parts = new Map<string, Part>();
-  const add = (key: string, text: string, how?: string) => {
+  const add = (key: string, text: string, how: string) => {
     const part = parts.get(key) ?? { text, how: new Set<string>() };
-    if (how) part.how.add(how);
+    part.how.add(how);
     parts.set(key, part);
   };
   for (const code of codes) {
     const plain = code.replace(/-(limited-liability-partnership|registered-overseas-entity)$/, "");
-    const how = /-as-(trust|firm)(?:-|$)/.exec(plain)?.[1];
+    const how = /-as-(trust|firm)(?:-|$)/.exec(plain)?.[1] ?? "person";
     const base = plain.replace(/-as-(trust|firm)/, "");
     const range = /(\d+)-to-(\d+)-percent/.exec(base);
     const span = range ? `${range[1]}-${range[2]}%` : "";
@@ -38,13 +55,13 @@ export function summariseControl(codes: string[]): string {
     const owned = [kinds.shares && "shares", kinds.votes && "votes"].filter(Boolean).join(" and ");
     const hows = new Set<string>();
     for (const k of ["shares", "votes", "surplus"]) parts.get(`range:${span}:${k}`)?.how.forEach((h) => hows.add(h));
-    const suffix = hows.size ? ` (${[...hows].map((h) => HOW[h]).join(", ")})` : "";
+    const suffix = ways(hows);
     if (owned) out.push(`owns ${span} of ${owned}${suffix}`);
     if (kinds.surplus) out.push(`has a right to ${span} of surplus assets${suffix}`);
   }
   for (const [key, part] of parts) {
     if (key.startsWith("range:")) continue;
-    out.push(part.how.size ? `${part.text} (also ${[...part.how].map((h) => HOW[h]).join(", ")})` : part.text);
+    out.push(part.text + ways(part.how));
   }
   return out.join("; ");
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown, CircleAlert, Info, OctagonX, ShieldAlert, TriangleAlert } from "lucide-react";
+import { CircleAlert, Info, OctagonX, ShieldAlert, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 
 import { EvidenceItems } from "@/components/Evidence";
+import { EXPANDER_BUTTON, ExpanderChevron } from "@/components/Expander";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { isSanctionsFlag } from "@/lib/evidenceText";
 import { hasLongerReason, headline } from "@/lib/headlines";
@@ -56,9 +57,9 @@ function FlagCard({ flag, names, Icon, chip, tone, label, company }: {
       )}
       {hasDetails && (
         <Collapsible open={open} onOpenChange={setOpen} className="mt-3">
-          <CollapsibleTrigger className="print:hidden inline-flex items-center gap-1 rounded-md text-sm font-medium text-primary hover:underline">
+          <CollapsibleTrigger className={cn(EXPANDER_BUTTON, "print:hidden")}>
+            <ExpanderChevron open={open} />
             {open ? "Hide" : "Show"} details and evidence
-            <ChevronDown aria-hidden="true" className={cn("size-4 transition-transform", open && "rotate-180")} />
           </CollapsibleTrigger>
           <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down print:hidden">
             {details}

@@ -108,10 +108,10 @@ function Box({ item, open, onToggle }: { item: TreeItem; open: boolean; onToggle
 function Branch({ item }: { item: TreeItem }) {
   const [open, setOpen] = useState(true);
   return (
-    <li>
+    <li className="org-node">
       <Box item={item} open={open} onToggle={() => setOpen((o) => !o)} />
       {item.children.length > 0 && open && (
-        <ul>
+        <ul className="org-children">
           {item.children.map((child, i) => <Branch key={i} item={child} />)}
         </ul>
       )}

@@ -1,3 +1,4 @@
+import { Expander } from "./Expander";
 import { evidenceLines, isSanctionsFlag } from "@/lib/evidenceText";
 import { withDisplayNames } from "@/lib/people";
 import type { Flag, Report } from "@/lib/types";
@@ -36,18 +37,16 @@ export function EvidenceItems({ flag, company, names = new Map() }: { flag: Flag
   );
 }
 
+/** A flag's reason and evidence behind the shared expander. */
 export function EvidenceList({ flag, company, fullReason, names = new Map() }: {
   flag: Flag; company?: Report["company"]; fullReason?: string; names?: Names;
 }) {
   const count = isSanctionsFlag(flag) ? 0 : evidenceLines(flag, company).length;
   if (!count && !fullReason && !isSanctionsFlag(flag)) return null;
   return (
-    <details className="mt-2">
-      <summary className="cursor-pointer text-sm font-medium text-slate-700">
-        {fullReason ? "Details and evidence" : `Evidence (${count})`}
-      </summary>
-      {fullReason && <p className="mt-2 text-sm text-slate-900">{withDisplayNames(fullReason, names)}</p>}
+    <Expander label={fullReason ? "details and evidence" : `the evidence (${count})`} className="mt-2">
+      {fullReason && <p className="text-sm text-slate-900">{withDisplayNames(fullReason, names)}</p>}
       <EvidenceItems flag={flag} company={company} names={names} />
-    </details>
+    </Expander>
   );
 }

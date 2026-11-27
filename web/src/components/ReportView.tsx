@@ -1,4 +1,3 @@
-import { StatusBadge } from "./Badges";
 import { FlagGroups } from "./report/FlagGroups";
 import { KeyFindings } from "./report/KeyFindings";
 import { OwnershipTree, TreeLegend, type TreeItem } from "./report/OwnershipTree";
@@ -13,16 +12,16 @@ import { ReportFeedback } from "./report/ReportFeedback";
 import { WaitlistForm } from "./report/WaitlistForm";
 import { RememberCompany } from "./RecentSearches";
 import { StatusChip } from "./StatusChip";
+import { Expander } from "./Expander";
 import { companyTypeName } from "@/lib/companyType";
 import { countryOf, endOf } from "@/lib/ownershipView";
 import { summaryText } from "@/lib/summary";
 import { Fact, Section } from "./Section";
-import { summariseControl } from "@/lib/control";
 import {
-  ceasedLabel, checkedSummary, plainWording, companyUrl, controlText, formatAge, formatDate, formatDateTime,
-  formatTimeRange, isLimitedPartnership, sentenceCase, sortFlags, statusLabel, words,
+  ceasedLabel, checkedSummary, plainWording, companyUrl, formatAge, formatDate, formatDateTime,
+  formatTimeRange, isLimitedPartnership, sortFlags, statusLabel,
 } from "@/lib/format";
-import { displayPersonName, nameMap } from "@/lib/people";
+import { nameMap } from "@/lib/people";
 import type { OwnershipNode, Report } from "@/lib/types";
 
 export { DISCLAIMER } from "@/lib/summary";
@@ -89,58 +88,6 @@ function Summary({ report }: { report: Report }) {
   );
 }
 
-const END_TEXT: Record<string, string> = {
-  person: "an individual",
-  exemption: "a listed company (exempt from the PSC register)",
-  statement: "a statement that no owner can be identified",
-  non_uk: "a company registered outside the UK",
-  high_risk_jurisdiction: "a company in a high-risk or secrecy jurisdiction",
-  uk_no_number: "a UK owner without a usable company number",
-  jurisdiction_unclear: "an owner with an unclear place of registration",
-  number_mismatch: "an owner whose name does not match its company number",
-  not_found: "a company number that was not found",
-  legal_person: "a legal person (for example a government body)",
-  protected: "an owner whose details are protected",
-  circular: "a loop back into the chain",
-  depth_limit: "the depth limit (not followed further)",
-  unexplained: "unexplained: no owner, statement or exemption",
-  other: "another kind of owner",
-};
-
-function Control({ codes }: { codes: string[] }) {
-  return (
-    <div className="text-sm text-slate-700">
-      <p>{sentenceCase(summariseControl(codes))}</p>
-      <details>
-        <summary className="cursor-pointer">details</summary>
-        <ul className="list-disc pl-5">{codes.map((c) => <li key={c}>{controlText([c])}</li>)}</ul>
-      </details>
-    </div>
-  );
-}
-
-function TreeNode({ node }: { node: OwnershipNode }) {
-  return (
-    <li className="mt-2">
-      <div className="rounded border-l-4 border-slate-300 bg-white py-1.5 pl-3">
-        <span className="font-medium text-slate-900">
-          {(node.end === "person" ? displayPersonName(node.company_name) : node.company_name) || "name not available"}
-        </span>
-        {node.company_number && <span className="text-slate-600"> ({node.company_number})</span>}
-        {node.status && node.status !== "active" && <span className="ml-2"><StatusBadge status={node.status} /></span>}
-        {node.control.length > 0 && <Control codes={node.control} />}
-        {node.end && (
-          <p className="text-sm text-slate-800">
-            Ends at {END_TEXT[node.end] ?? words(node.end)}
-            {node.detail && `: ${words(node.detail)}`}
-          </p>
-        )}
-      </div>
-      {node.children.length > 0 && <ul className="ml-4 border-l border-dashed border-slate-300 pl-3">{node.children.map((child, i) => <TreeNode key={i} node={child} />)}</ul>}
-    </li>
-  );
-}
-
 function treeItems(node: OwnershipNode, report: Report): TreeItem {
   return { node, country: countryOf(node, report), end: endOf(node), children: node.children.map((c) => treeItems(c, report)) };
 }
@@ -199,14 +146,13 @@ function DataSource({ report }: { report: Report }) {
 
 function Footer({ report }: { report: Report }) {
   return (
-    <footer className="space-y-3 text-sm">
+    <footer className="min-w-0 space-y-3 text-sm [overflow-wrap:anywhere]" data-report-footer>
       <p className="rounded-xl bg-secondary p-4 text-foreground">{DISCLAIMER}</p>
-      <details>
-        <summary className="cursor-pointer font-semibold text-foreground">About this report</summary>
-        <p className="mt-2 text-muted-foreground">Report made {formatDateTime(report.generated_at)}.</p>
+      <Expander label="about this report and its limits">
+        <p className="text-muted-foreground">Report made {formatDateTime(report.generated_at)}.</p>
         <h2 className="mt-3 font-semibold text-foreground">Limitations</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">{report.limitations.map((l) => <li key={l}>{plainWording(l)}</li>)}</ul>
-      </details>
+      </Expander>
     </footer>
   );
 }

@@ -44,7 +44,7 @@ export function WaitlistForm() {
   }
 
   return (
-    <section aria-labelledby="waitlist-title" className="rounded-2xl border bg-card p-5 text-sm shadow-xs sm:p-6 print:hidden" data-waitlist>
+    <section aria-labelledby="waitlist-title" className="min-w-0 rounded-2xl border bg-card p-5 text-sm shadow-xs [overflow-wrap:anywhere] sm:p-6 print:hidden" data-waitlist>
       <h2 id="waitlist-title" className="font-semibold text-foreground">
         Want an email if this company&apos;s directors, owners or status change? Join the waitlist.
       </h2>

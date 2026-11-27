@@ -92,7 +92,8 @@ describe("ownership tree", () => {
   it("is a list on phones and a top-down chart only on wide screens", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     expect(css).toMatch(/@media screen and \(min-width: 768px\) \{\s*\.org-tree \{ display: flex/);
-    expect(css).toMatch(/\.org-tree ul \{ margin-left: 1rem; padding-left: 1rem; border-left/);
+    // the indented list uses the tree's own lists only (not lists inside a box)
+    expect(css).toMatch(/\.org-children \{ margin-left: 1rem; padding-left: 1rem; border-left/);
   });
 
   it("country comes from the filing for overseas owners and is UK for Companies House numbers", () => {

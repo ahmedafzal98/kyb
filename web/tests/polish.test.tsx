@@ -235,9 +235,9 @@ describe("8. control in plain English", () => {
       "owns 75-100% of shares and votes; can appoint the board"],
     [["ownership-of-shares-25-to-50-percent"], "owns 25-50% of shares"],
     [["voting-rights-75-to-100-percent-as-firm", "part-right-to-share-surplus-assets-75-to-100-percent", "right-to-appoint-and-remove-person"],
-      "owns 75-100% of votes (through a firm); has a right to 75-100% of surplus assets (through a firm); can appoint the person who manages it"],
+      "owns 75-100% of votes: in person and through a firm; has a right to 75-100% of surplus assets: in person and through a firm; can appoint the person who manages it"],
     [["right-to-appoint-and-remove-directors", "right-to-appoint-and-remove-directors-as-trust", "right-to-appoint-and-remove-directors-as-firm"],
-      "can appoint the board (also as a trustee, through a firm)"],
+      "can appoint the board: in person, as a trustee and through a firm"],
     [["significant-influence-or-control"], "has significant influence or control"],
   ])("%j", (codes, text) => {
     expect(summariseControl(codes)).toBe(text);
@@ -246,7 +246,7 @@ describe("8. control in plain English", () => {
   it("shows the full list behind a details toggle", () => {
     render(<ReportView report={DISSOLVED} />);
     const people = document.getElementById("people")!;
-    const owner = within(people).getByText("Owns 75-100% of shares and votes; can appoint the board (also as a trustee, through a firm)");
+    const owner = within(people).getByText("Owns 75-100% of shares and votes; can appoint the board: in person, as a trustee and through a firm");
     const details = owner.closest("div")!.querySelector("details")!;
     expect(details).not.toHaveAttribute("open");
     expect(within(details).getAllByRole("listitem")).toHaveLength(5);
@@ -280,7 +280,7 @@ describe("9 to 12. layout", () => {
 
   it("12. limitations are collapsed under 'About this report'; the disclaimer is always visible", () => {
     render(<ReportView report={LOW} />);
-    const about = screen.getByText("About this report").closest("details")!;
+    const about = screen.getByRole("button", { name: "Show about this report and its limits" }).closest("details")!;
     expect(about).not.toHaveAttribute("open");
     expect(within(about).getByText(LOW.limitations[0])).toBeInTheDocument();
     expect(screen.getByText(/It is not legal or compliance advice\./).closest("details")).toBeNull();
