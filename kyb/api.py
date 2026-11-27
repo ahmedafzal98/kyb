@@ -24,6 +24,7 @@ from kyb.waitlist import INTERESTS, MAX_EMAIL, WaitlistStore
 from kyb.client import CompaniesHouseError, RateLimitError
 from kyb.ownership import normalise_number
 from kyb.ratelimit import RateLimiter
+from kyb.search import rank_results
 from kyb.service import build_report, create_client
 from kyb.thresholds import load_thresholds
 
@@ -176,7 +177,7 @@ def create_app(client_factory=create_client, key_store: KeyStore | None = None,
                limit: int = Query(10, ge=1, le=50), key: str = Depends(api_key)):
         def work():
             client = client_factory(use_cache=True)
-            items = client.search_companies(q, limit)
+            items = rank_results(q, client.search_companies(q, limit))
             request.state.log.update(api_calls=getattr(client, "call_count", None),
                                      cache_hits=getattr(client, "cache_hits", None))
             return items

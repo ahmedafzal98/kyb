@@ -1,6 +1,6 @@
 // Full-page screenshots of the website via the Chrome DevTools protocol (Node 22+, no deps).
 // Start Chrome with --remote-debugging-port=9222 and the site running, then:
-// node scripts/screenshots.mjs 9222 <outdir> "<name>|<url>|<width>x<height>|<mobile 0/1>" ...
+// node scripts/screenshots.mjs 9222 <outdir> "<name>|<url>|<width>x<height>|<mobile 0/1>[|<text to type in the search box>]" ...
 import { writeFileSync } from "node:fs";
 
 const [port, outdir, ...jobs] = process.argv.slice(2);
@@ -34,7 +34,7 @@ function connect(wsUrl) {
 }
 
 for (const job of jobs) {
-  const [name, url, size, mobile] = job.split("|");
+  const [name, url, size, mobile, typed] = job.split("|");
   const [width, height] = size.split("x").map(Number);
   const tab = await newTab();
   const cdp = await connect(tab.webSocketDebuggerUrl);
@@ -44,19 +44,36 @@ for (const job of jobs) {
   const loaded = cdp.once("Page.loadEventFired");
   await cdp.send("Page.navigate", { url });
   await loaded;
-  // Wait for the streamed report, then for animations to finish
-  for (let i = 0; i < 60; i++) {
+  // Wait for the streamed report (report pages only), then for animations to finish
+  for (let i = 0; url.includes("/company/") && i < 60; i++) {
     const { result } = await cdp.send("Runtime.evaluate", { expression: "!!document.getElementById('verdict') || !!document.querySelector('[role=alert]')", returnByValue: true });
     if (result.value) break;
     await sleep(1000);
   }
   await sleep(1500);
-  const { result } = await cdp.send("Runtime.evaluate", { expression: "document.documentElement.scrollHeight", returnByValue: true });
-  await cdp.send("Emulation.setDeviceMetricsOverride", { width, height: Math.min(result.value, 16000), deviceScaleFactor: mobile === "1" ? 2 : 1, mobile: mobile === "1" });
-  await sleep(800);
-  const shot = await cdp.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
+  if (typed) {
+    // Type into the first search box and wait for the suggestions list
+    await cdp.send("Runtime.evaluate", { expression: "document.querySelector('[role=combobox]').focus()" });
+    await cdp.send("Input.insertText", { text: typed });
+    for (let i = 0; i < 20; i++) {
+      const { result: open } = await cdp.send("Runtime.evaluate", { expression: "!!document.querySelector('[role=listbox]')", returnByValue: true });
+      if (open.value) break;
+      await sleep(500);
+    }
+    await sleep(500);
+  }
+  // With typed text, capture the window as it is: growing it to the full page restarts the
+  // animations and can draw an open list wrongly
+  let shotHeight = height;
+  if (!typed) {
+    const { result } = await cdp.send("Runtime.evaluate", { expression: "document.documentElement.scrollHeight", returnByValue: true });
+    shotHeight = Math.min(result.value, 16000);
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width, height: shotHeight, deviceScaleFactor: mobile === "1" ? 2 : 1, mobile: mobile === "1" });
+    await sleep(800);
+  }
+  const shot = await cdp.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: !typed });
   writeFileSync(`${outdir}/${name}.png`, Buffer.from(shot.data, "base64"));
-  console.log(`saved ${name}.png (${width}x${result.value})`);
+  console.log(`saved ${name}.png (${width}x${shotHeight})`);
   cdp.close();
   await fetch(`http://127.0.0.1:${port}/json/close/${tab.id}`);
 }

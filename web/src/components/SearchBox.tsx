@@ -82,7 +82,7 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
 
   return (
     <form action="/search" method="get" role="search" aria-label={bar ? "Search companies" : undefined}
-      className={cn("relative flex w-full gap-2", large ? "flex-col sm:flex-row" : "flex-row")}>
+      className={cn("relative flex w-full gap-2", large ? "flex-col sm:flex-row sm:flex-wrap" : "flex-row")}>
       <div className="relative min-w-0 flex-1">
         <label htmlFor={inputId} className="sr-only">Company name or number</label>
         <Search aria-hidden="true" className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
@@ -100,7 +100,7 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
         />
         {showList && (
           <ul id={listId} role="listbox" aria-label="Suggested companies"
-            className="absolute left-0 right-0 top-full z-40 mt-1 max-h-96 overflow-auto rounded-xl border bg-popover p-1 shadow-lg">
+            className="absolute left-0 right-0 top-full z-50 mt-1 max-h-[29.5rem] overflow-auto rounded-xl border border-border bg-white p-1 shadow-xl ring-1 ring-black/5">
             {message && <li role="option" aria-disabled="true" aria-selected="false" className="px-3 py-2 text-sm text-muted-foreground">{message}</li>}
             {results.map((r, i) => (
               <li key={r.company_number} id={`${listId}-${i}`} role="option" aria-selected={i === active}
@@ -124,7 +124,8 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
               : "h-12 bg-primary px-6 text-primary-foreground hover:bg-primary/90")}>
         {buttonLabel}
       </button>
-      {hint && <p id={hintId} className="text-sm text-muted-foreground sm:absolute sm:left-0 sm:top-full sm:mt-2">{hint}</p>}
+      {/* In the normal flow, on its own line: whatever comes next sits below it */}
+      {hint && <p id={hintId} className="basis-full text-sm text-muted-foreground" data-search-hint>{hint}</p>}
     </form>
   );
 }

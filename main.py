@@ -25,6 +25,7 @@ from kyb.apikeys import KeyStore
 from kyb.cache import ResponseCache
 from kyb.feedback import FeedbackStore
 from kyb.waitlist import WaitlistStore
+from kyb.search import rank_results
 from kyb.service import build_report, create_client, fetch_raw
 
 def print_company(c: dict) -> None:
@@ -262,7 +263,7 @@ def main() -> int:
                 print_report(report)
 
         elif args.command == "search":
-            for c in create_client().search_companies(args.query):
+            for c in rank_results(args.query, create_client().search_companies(args.query)):
                 print(f" - {c.get('title')} | {c.get('company_number')} | {c.get('company_status')}")
 
         elif args.command == "golden":

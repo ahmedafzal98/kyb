@@ -46,9 +46,11 @@ function Container({ children, className }: { children: React.ReactNode; classNa
 export default function Home() {
   return (
     <>
-      <section aria-labelledby="hero-title" className="border-b bg-card">
-        <Container className="grid gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_22rem] lg:items-center lg:gap-16">
-          <div className="animate-in fade-in-0 slide-in-from-bottom-2 duration-500 fill-mode-both">
+      <section aria-labelledby="hero-title" className="relative z-20 border-b bg-card" data-hero>
+        {/* 4: side by side from 1280px, with columns that may shrink; below that the example
+            card goes under the search, and phones do not show it */}
+        <Container className="grid gap-10 py-12 sm:py-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:items-center xl:gap-16">
+          <div className="min-w-0 animate-in fade-in-0 slide-in-from-bottom-2 duration-500 fill-mode-both">
             <p className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-foreground">
               <Check aria-hidden="true" className="size-4" /> Free · Companies House + UK Sanctions List
             </p>
@@ -58,12 +60,14 @@ export default function Home() {
             <p className="mt-5 max-w-xl text-lg text-muted-foreground">
               Who runs it, who owns it, what changed recently, and what to look at more closely, in plain English.
             </p>
-            <div className="mt-8 max-w-xl pb-8">
+            <div className="mt-8 max-w-xl">
               <SearchBox size="hero" buttonLabel="Check company" hint="Try a name like “Tesco” or a number like 00445790." />
               <RecentSearches />
             </div>
           </div>
-          <ReportPreview />
+          <div className="hidden w-full max-w-md min-w-0 sm:block xl:max-w-none" data-hero-preview>
+            <ReportPreview />
+          </div>
         </Container>
       </section>
 
