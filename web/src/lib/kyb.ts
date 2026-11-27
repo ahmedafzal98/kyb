@@ -7,10 +7,12 @@ import { cache } from "react";
 import { serverConfig } from "./config";
 import { SlidingWindowLimiter, visitorKey } from "./rateLimit";
 import type { FeedbackAnswer } from "./feedback";
+import type { WaitlistSignup } from "./waitlist";
 import type { ApiFailure, ApiResult, Report, SearchResult } from "./types";
 
 // One limiter per kind, shared by every request this server process handles
-let limiters: { report: SlidingWindowLimiter; search: SlidingWindowLimiter; feedback: SlidingWindowLimiter } | null = null;
+type LimitKind = "report" | "search" | "feedback" | "waitlist";
+let limiters: Record<LimitKind, SlidingWindowLimiter> | null = null;
 
 function getLimiters() {
   if (!limiters) {
@@ -19,6 +21,7 @@ function getLimiters() {
       report: new SlidingWindowLimiter(config.reportsPerMinute, 60_000),
       search: new SlidingWindowLimiter(config.searchesPerMinute, 60_000),
       feedback: new SlidingWindowLimiter(config.feedbackPerMinute, 60_000),
+      waitlist: new SlidingWindowLimiter(config.waitlistPerMinute, 60_000),
     };
   }
   return limiters;
@@ -33,9 +36,9 @@ function failure(status: number, code: string, message: string, retryAfter: numb
   return { ok: false, status, code, message, retryAfter };
 }
 
-const LIMIT_TEXT = { report: "reports", search: "searches", feedback: "answers" };
+const LIMIT_TEXT: Record<LimitKind, string> = { report: "reports", search: "searches", feedback: "answers", waitlist: "sign-ups" };
 
-async function checkVisitorLimit(kind: "report" | "search" | "feedback"): Promise<ApiFailure | null> {
+async function checkVisitorLimit(kind: LimitKind): Promise<ApiFailure | null> {
   const requestHeaders = await headers();
   // Only a real visitor's request counts: never a prerender, which has no visitor and
   // where the current time must not be read
@@ -98,4 +101,11 @@ export async function sendFeedback(answer: FeedbackAnswer): Promise<ApiResult<{ 
   const limited = await checkVisitorLimit("feedback");
   if (limited) return limited;
   return callApi<{ saved: boolean }>("/v1/feedback", answer);
+}
+
+/** A waitlist sign-up, sent on to the API with the key (POST /v1/waitlist). */
+export async function joinWaitlist(signup: WaitlistSignup): Promise<ApiResult<{ saved: boolean }>> {
+  const limited = await checkVisitorLimit("waitlist");
+  if (limited) return limited;
+  return callApi<{ saved: boolean }>("/v1/waitlist", signup);
 }

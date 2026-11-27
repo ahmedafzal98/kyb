@@ -10,6 +10,7 @@ import { StickyHeader } from "./report/StickyHeader";
 import { Term } from "./report/Term";
 import { VerdictCard } from "./report/VerdictCard";
 import { ReportFeedback } from "./report/ReportFeedback";
+import { WaitlistForm } from "./report/WaitlistForm";
 import { RememberCompany } from "./RecentSearches";
 import { StatusChip } from "./StatusChip";
 import { companyTypeName } from "@/lib/companyType";
@@ -245,6 +246,7 @@ export function ReportView({ report }: { report: Report }) {
           <Reveal><Timeline report={report} /></Reveal>
         </div>
         <ReportFeedback companyType={c.type} riskLevel={report.risk.level} />
+        <WaitlistForm />
         <Footer report={report} />
         <RememberCompany name={c.company_name} number={c.company_number} />
       </div>

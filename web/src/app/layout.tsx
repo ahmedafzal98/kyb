@@ -6,7 +6,9 @@ import { Suspense } from "react";
 
 import { AppBar, AppBarShell } from "@/components/AppBar";
 import { MotionProvider } from "@/components/MotionProvider";
+import { OGL } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
@@ -30,9 +32,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <MotionProvider>{children}</MotionProvider>
         </main>
         <footer className="border-t bg-card">
-          <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted-foreground sm:px-6">
-            Built from public data: Companies House and the UK Sanctions List. Not legal or compliance advice.
-          </p>
+          <div className="mx-auto max-w-6xl space-y-2 px-4 py-5 text-sm text-muted-foreground sm:px-6">
+            <p>Built from public data: Companies House and the UK Sanctions List. Not legal or compliance advice.</p>
+            <p>
+              {OGL.before}
+              <a href={OGL.url} target="_blank" rel="noopener noreferrer" className="underline">
+                {OGL.link}<span className="sr-only"> (opens in a new tab)</span>
+              </a>.
+            </p>
+            <nav aria-label="Legal" className="print:hidden">
+              <ul className="flex gap-4">
+                <li><Link href="/terms" className="underline">Terms of use</Link></li>
+                <li><Link href="/privacy" className="underline">Privacy policy</Link></li>
+              </ul>
+            </nav>
+          </div>
         </footer>
       </body>
     </html>

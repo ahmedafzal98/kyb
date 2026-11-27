@@ -101,7 +101,7 @@ export function UsefulQuestion(props: Context) {
 /** Both questions, at the end of the report. Never printed. */
 export function ReportFeedback(props: Context) {
   return (
-    <div className="grid gap-4 md:grid-cols-2 print:hidden" data-feedback>
+    <div className="grid items-start gap-4 md:grid-cols-2 print:hidden" data-feedback>
       <PurposeQuestion {...props} />
       <UsefulQuestion {...props} />
     </div>

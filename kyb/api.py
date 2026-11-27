@@ -20,6 +20,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from kyb import sanctions
 from kyb.apikeys import KeyStore
 from kyb.feedback import ANSWERS, MAX_COMMENT, FeedbackStore
+from kyb.waitlist import INTERESTS, MAX_EMAIL, WaitlistStore
 from kyb.client import CompaniesHouseError, RateLimitError
 from kyb.ownership import normalise_number
 from kyb.ratelimit import RateLimiter
@@ -48,6 +49,18 @@ class Feedback(BaseModel):
     risk_level: str | None = Field(None, max_length=10)
 
 
+# Sign-ups per key per minute on POST /v1/waitlist
+WAITLIST_PER_MINUTE = 10
+
+
+class WaitlistSignup(BaseModel):
+    """An email address, one interest and consent. No company number is accepted."""
+    model_config = ConfigDict(extra="forbid")
+    email: str = Field(max_length=MAX_EMAIL)
+    interest: str = Field(json_schema_extra={"enum": list(INTERESTS)})
+    consent: bool
+
+
 class ApiError(Exception):
     def __init__(self, status: int, code: str, message: str, retry_after: float | None = None):
         self.status, self.code, self.message, self.retry_after = status, code, message, retry_after
@@ -60,10 +73,12 @@ def error_response(status: int, code: str, message: str, retry_after: float | No
 
 def create_app(client_factory=create_client, key_store: KeyStore | None = None,
                settings: dict | None = None, clock=time.monotonic,
-               feedback_store: FeedbackStore | None = None) -> FastAPI:
+               feedback_store: FeedbackStore | None = None,
+               waitlist_store: WaitlistStore | None = None) -> FastAPI:
     settings = settings or load_thresholds()["web_api"]
     keys = key_store or KeyStore()
     feedback = feedback_store or FeedbackStore()
+    waitlist = waitlist_store or WaitlistStore()
     limiters: dict[str, RateLimiter] = {}
 
     app = FastAPI(title="KYB API", version="1",
@@ -130,6 +145,9 @@ def create_app(client_factory=create_client, key_store: KeyStore | None = None,
     def api_key(request: Request, supplied: str | None = Security(API_KEY_HEADER)) -> str:
         return check_key(request, supplied, "engine", settings["requests_per_minute"])
 
+    def waitlist_key(request: Request, supplied: str | None = Security(API_KEY_HEADER)) -> str:
+        return check_key(request, supplied, "waitlist", settings.get("waitlist_per_minute", WAITLIST_PER_MINUTE))
+
     def feedback_key(request: Request, supplied: str | None = Security(API_KEY_HEADER)) -> str:
         return check_key(request, supplied, "feedback", settings.get("feedback_per_minute", FEEDBACK_PER_MINUTE))
 
@@ -194,6 +212,16 @@ def create_app(client_factory=create_client, key_store: KeyStore | None = None,
     def save_feedback(body: Feedback, key: str = Depends(feedback_key)):
         try:
             feedback.add(**body.model_dump())
+        except ValueError as e:
+            raise ApiError(422, "invalid_request", f"Invalid or missing: {e}")
+        return {"saved": True}
+
+    @app.post("/v1/waitlist", status_code=201, summary="Join the waitlist (the email is never logged)")
+    def join_waitlist(body: WaitlistSignup, key: str = Depends(waitlist_key)):
+        if body.consent is not True:
+            raise ApiError(422, "invalid_request", "Invalid or missing: consent")
+        try:
+            waitlist.add(body.email, body.interest)
         except ValueError as e:
             raise ApiError(422, "invalid_request", f"Invalid or missing: {e}")
         return {"saved": True}

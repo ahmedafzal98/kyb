@@ -24,6 +24,7 @@ from kyb import sanctions
 from kyb.apikeys import KeyStore
 from kyb.cache import ResponseCache
 from kyb.feedback import FeedbackStore
+from kyb.waitlist import WaitlistStore
 from kyb.service import build_report, create_client, fetch_raw
 
 def print_company(c: dict) -> None:
@@ -202,11 +203,15 @@ FEEDBACK_TITLES = {"purpose": "Why are you checking this company?",
                    "useful_comment": "Comments (by Yes/No answer)"}
 
 
-def print_feedback_stats(rows: list[dict]) -> None:
+def print_feedback_stats(rows: list[dict], waitlist: dict[str, int] | None = None) -> None:
     for kind, title in FEEDBACK_TITLES.items():
         print(title)
         for row in (r for r in rows if r["kind"] == kind):
             print(f"  {row['answer']:<12} {row['count']:>5}")
+    if waitlist is not None:
+        print(f"Waitlist: {sum(waitlist.values())} email addresses")
+        for interest, count in waitlist.items():
+            print(f"  {interest:<12} {count:>5}")
 
 
 def main() -> int:
@@ -238,6 +243,9 @@ def main() -> int:
     cache.add_argument("action", choices=["clear"], help="clear: delete all cached responses")
     fb = sub.add_parser("feedback", help="Answers from the report page")
     fb.add_argument("action", choices=["stats"], help="stats: counts per answer")
+    wl = sub.add_parser("waitlist", help="Email addresses on the waitlist")
+    wl.add_argument("action", choices=["list", "delete"], help="list, or delete one (for deletion requests)")
+    wl.add_argument("email", nargs="?", help="The address to delete")
     args = parser.parse_args()
 
     try:
@@ -292,7 +300,23 @@ def main() -> int:
             serve_api(args.host, args.port)
 
         elif args.command == "feedback":
-            print_feedback_stats(FeedbackStore().stats())
+            print_feedback_stats(FeedbackStore().stats(), WaitlistStore().counts())
+
+        elif args.command == "waitlist":
+            store = WaitlistStore()
+            if args.action == "list":
+                rows = store.list()
+                for row in rows:
+                    print(f" - {row['email']} | {row['interest']} | {row['date']}")
+                print(f"{len(rows)} on the waitlist")
+            elif not args.email:
+                print("Give the address to delete, for example: waitlist delete name@example.com", file=sys.stderr)
+                return 1
+            elif store.delete(args.email):
+                print("Deleted that address from the waitlist")
+            else:
+                print("That address is not on the waitlist", file=sys.stderr)
+                return 1
 
         elif args.command == "cache":
             print(f"Deleted the cache ({ResponseCache().clear()} responses)")

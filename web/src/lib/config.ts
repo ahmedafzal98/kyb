@@ -13,6 +13,7 @@ export function serverConfig() {
     reportsPerMinute: numberFromEnv("KYB_WEB_REPORTS_PER_MINUTE", 10),
     searchesPerMinute: numberFromEnv("KYB_WEB_SEARCHES_PER_MINUTE", 20),
     feedbackPerMinute: numberFromEnv("KYB_WEB_FEEDBACK_PER_MINUTE", 10),
+    waitlistPerMinute: numberFromEnv("KYB_WEB_WAITLIST_PER_MINUTE", 5),
     trustProxy: process.env.KYB_TRUST_PROXY === "1",
   };
 }
