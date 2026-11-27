@@ -22,9 +22,9 @@ export const SECTIONS = [
 
 /** The company header band at the top of the report: name, chips, actions and section
  * tabs. It stays at the top of the screen while the report scrolls. */
-export function StickyHeader({ name, number, status, type, level, flags, summary, refreshHref, ended }: {
+export function StickyHeader({ name, number, status, type, level, flags, summary, refreshHref, ended, generatedAt }: {
   name: string; number: string; status: string; type: string; level: Level; flags: number; ended?: string | null;
-  summary: string; refreshHref: string;
+  summary: string; refreshHref: string; generatedAt?: string;
 }) {
   const [active, setActive] = useState<string>("verdict");
 
@@ -47,10 +47,14 @@ export function StickyHeader({ name, number, status, type, level, flags, summary
         <div className="flex items-start gap-3 pt-4 md:pt-5">
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl" title={name}>
-              <span className="sm:hidden" aria-hidden="true">{middleTruncate(name, 26)}</span>
-              <span className="sr-only sm:not-sr-only">{name}</span>
+              <span className="sm:hidden print:hidden" aria-hidden="true">{middleTruncate(name, 26)}</span>
+              <span className="sr-only sm:not-sr-only print:not-sr-only">{name}</span>
             </h1>
-            <div className="mt-2 hidden flex-wrap items-center gap-2 text-sm md:flex">
+            {/* Print and PDF only: what, which and when, at the top of page one */}
+            <p className="mt-1 hidden text-sm text-foreground print:block" data-print-heading>
+              Company number {number}{generatedAt && ` · Report made ${generatedAt}`}
+            </p>
+            <div className="mt-2 hidden flex-wrap items-center gap-2 text-sm md:flex print:hidden">
               <span className="text-muted-foreground">Company number {number}</span>
               <StatusChip status={status} />
               {ended && <span className="text-muted-foreground">{ended}</span>}

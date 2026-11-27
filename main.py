@@ -23,6 +23,7 @@ from kyb.profile import format_age
 from kyb import sanctions
 from kyb.apikeys import KeyStore
 from kyb.cache import ResponseCache
+from kyb.feedback import FeedbackStore
 from kyb.service import build_report, create_client, fetch_raw
 
 def print_company(c: dict) -> None:
@@ -196,6 +197,18 @@ def serve_api(host: str, port: int) -> None:
     uvicorn.run(create_app(), host=host, port=port, workers=1, access_log=False)
 
 
+FEEDBACK_TITLES = {"purpose": "Why are you checking this company?",
+                   "useful": "Was this report useful?",
+                   "useful_comment": "Comments (by Yes/No answer)"}
+
+
+def print_feedback_stats(rows: list[dict]) -> None:
+    for kind, title in FEEDBACK_TITLES.items():
+        print(title)
+        for row in (r for r in rows if r["kind"] == kind):
+            print(f"  {row['answer']:<12} {row['count']:>5}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Companies House KYB checker")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -223,6 +236,8 @@ def main() -> int:
     serve.add_argument("--port", type=int, default=8000)
     cache = sub.add_parser("cache", help="Manage the local response cache")
     cache.add_argument("action", choices=["clear"], help="clear: delete all cached responses")
+    fb = sub.add_parser("feedback", help="Answers from the report page")
+    fb.add_argument("action", choices=["stats"], help="stats: counts per answer")
     args = parser.parse_args()
 
     try:
@@ -275,6 +290,9 @@ def main() -> int:
 
         elif args.command == "serve":
             serve_api(args.host, args.port)
+
+        elif args.command == "feedback":
+            print_feedback_stats(FeedbackStore().stats())
 
         elif args.command == "cache":
             print(f"Deleted the cache ({ResponseCache().clear()} responses)")

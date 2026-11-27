@@ -14,10 +14,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from kyb import sanctions
 from kyb.apikeys import KeyStore
+from kyb.feedback import ANSWERS, MAX_COMMENT, FeedbackStore
 from kyb.client import CompaniesHouseError, RateLimitError
 from kyb.ownership import normalise_number
 from kyb.ratelimit import RateLimiter
@@ -32,6 +34,20 @@ API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False,
                               description="Your KYB API key (create one with `main.py apikey create NAME`)")
 
 
+# Answers per key per minute on POST /v1/feedback, apart from the report and search limit
+FEEDBACK_PER_MINUTE = 20
+
+
+class Feedback(BaseModel):
+    """One answer from the report page. Nothing else is accepted (no names, numbers or IPs)."""
+    model_config = ConfigDict(extra="forbid")
+    kind: str = Field(json_schema_extra={"enum": list(ANSWERS)})
+    answer: str = Field(max_length=20)
+    comment: str | None = Field(None, max_length=MAX_COMMENT)
+    company_type: str | None = Field(None, max_length=50)
+    risk_level: str | None = Field(None, max_length=10)
+
+
 class ApiError(Exception):
     def __init__(self, status: int, code: str, message: str, retry_after: float | None = None):
         self.status, self.code, self.message, self.retry_after = status, code, message, retry_after
@@ -43,9 +59,11 @@ def error_response(status: int, code: str, message: str, retry_after: float | No
 
 
 def create_app(client_factory=create_client, key_store: KeyStore | None = None,
-               settings: dict | None = None, clock=time.monotonic) -> FastAPI:
+               settings: dict | None = None, clock=time.monotonic,
+               feedback_store: FeedbackStore | None = None) -> FastAPI:
     settings = settings or load_thresholds()["web_api"]
     keys = key_store or KeyStore()
+    feedback = feedback_store or FeedbackStore()
     limiters: dict[str, RateLimiter] = {}
 
     app = FastAPI(title="KYB API", version="1",
@@ -95,12 +113,12 @@ def create_app(client_factory=create_client, key_store: KeyStore | None = None,
 
     # ---------- Access ----------
 
-    def api_key(request: Request, supplied: str | None = Security(API_KEY_HEADER)) -> str:
+    def check_key(request: Request, supplied: str | None, bucket: str, per_minute: int) -> str:
         name = keys.verify(supplied)
         if not name:
             raise ApiError(401, "unauthorized", "A valid X-API-Key header is required")
         request.state.log["key"] = name
-        limiter = limiters.setdefault(name, RateLimiter(settings["requests_per_minute"], 60, clock))
+        limiter = limiters.setdefault(f"{bucket}:{name}", RateLimiter(per_minute, 60, clock))
         wait = limiter.wait_time()
         if wait > 0:
             raise ApiError(429, "rate_limited",
@@ -108,6 +126,12 @@ def create_app(client_factory=create_client, key_store: KeyStore | None = None,
                            retry_after=wait)
         limiter.record()
         return name
+
+    def api_key(request: Request, supplied: str | None = Security(API_KEY_HEADER)) -> str:
+        return check_key(request, supplied, "engine", settings["requests_per_minute"])
+
+    def feedback_key(request: Request, supplied: str | None = Security(API_KEY_HEADER)) -> str:
+        return check_key(request, supplied, "feedback", settings.get("feedback_per_minute", FEEDBACK_PER_MINUTE))
 
     def call_engine(request: Request, work):
         """Run engine work and turn its errors into API errors."""
@@ -165,5 +189,13 @@ def create_app(client_factory=create_client, key_store: KeyStore | None = None,
         if result is None:
             raise ApiError(404, "company_not_found", f"No company with number {number}")
         return result
+
+    @app.post("/v1/feedback", status_code=201, summary="Save one answer from the report page")
+    def save_feedback(body: Feedback, key: str = Depends(feedback_key)):
+        try:
+            feedback.add(**body.model_dump())
+        except ValueError as e:
+            raise ApiError(422, "invalid_request", f"Invalid or missing: {e}")
+        return {"saved": True}
 
     return app

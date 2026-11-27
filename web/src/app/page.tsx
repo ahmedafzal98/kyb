@@ -6,6 +6,7 @@ import Link from "next/link";
 import { EXAMPLES } from "@/components/examples";
 import { ReportPreview } from "@/components/home/ReportPreview";
 import { Reveal } from "@/components/report/Reveal";
+import { RecentSearches } from "@/components/RecentSearches";
 import { SearchBox } from "@/components/SearchBox";
 import { cn } from "@/lib/utils";
 
@@ -59,6 +60,7 @@ export default function Home() {
             </p>
             <div className="mt-8 max-w-xl pb-8">
               <SearchBox size="hero" buttonLabel="Check company" hint="Try a name like “Tesco” or a number like 00445790." />
+              <RecentSearches />
             </div>
           </div>
           <ReportPreview />

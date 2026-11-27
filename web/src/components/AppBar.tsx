@@ -63,7 +63,7 @@ export function AppBar() {
             </div>
           </>
         ) : (
-          <div className="min-w-0 flex-1 sm:max-w-xl">
+          <div className="min-w-0 flex-1 sm:max-w-xl print:hidden">
             <Suspense fallback={<SearchBox size="bar" />}><BarSearch /></Suspense>
           </div>
         )}

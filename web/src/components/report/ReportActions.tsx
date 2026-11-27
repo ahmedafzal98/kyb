@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Ellipsis, Printer, RefreshCw } from "lucide-react";
+import { Check, Copy, Download, Ellipsis, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,9 @@ export function expandForPrint(): () => void {
   return () => closed.forEach((d) => { d.open = false; });
 }
 
+export const PDF_HINT = "Opens your browser's print window: choose “Save as PDF”";
+export const PDF_HINT_SHORT = "Choose “Save as PDF”";
+
 /** The browser's print (also Save as PDF). beforeprint opens every section. */
 export function printReport() {
   window.print();
@@ -49,7 +52,7 @@ export function usePrintExpansion() {
   }, []);
 }
 
-/** Copy summary, Save as PDF and Refresh: buttons on wider screens, a "More actions"
+/** Copy summary, Download PDF and Refresh: buttons on wider screens, a "More actions"
  * menu on phones. */
 export function ReportActions({ summary, refreshHref }: { summary: string; refreshHref: string }) {
   const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
@@ -62,22 +65,26 @@ export function ReportActions({ summary, refreshHref }: { summary: string; refre
 
   return (
     <div className="flex items-center gap-1 print:hidden">
-      <div className="hidden items-center gap-1 md:flex">
-        <Button variant="outline" size="lg" onClick={onCopy} aria-label="Copy summary">
-          {copied === "done" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          <span className="hidden lg:inline">{copied === "done" ? "Copied" : "Copy summary"}</span>
-        </Button>
-        <Button variant="outline" size="lg" onClick={printReport} aria-label="Print or save as PDF">
-          <Printer aria-hidden="true" />
-          <span className="hidden lg:inline">Save as PDF</span>
-        </Button>
-        <Button size="lg" asChild>
-          {/* A plain link, so the browser does not prefetch fresh data on its own */}
-          <a href={refreshHref} aria-label="Refresh data from Companies House">
-            <RefreshCw aria-hidden="true" />
-            <span className="hidden lg:inline">Refresh data</span>
-          </a>
-        </Button>
+      <div className="hidden flex-col items-end gap-1 md:flex">
+        <div className="flex items-center gap-1">
+          <Button variant="outline" size="lg" onClick={onCopy} aria-label="Copy summary">
+            {copied === "done" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+            <span className="hidden lg:inline">{copied === "done" ? "Copied" : "Copy summary"}</span>
+          </Button>
+          <Button variant="outline" size="lg" onClick={printReport} aria-label="Download PDF"
+            aria-describedby="pdf-hint" title={PDF_HINT}>
+            <Download aria-hidden="true" />
+            <span className="hidden lg:inline">Download PDF</span>
+          </Button>
+          <Button size="lg" asChild>
+            {/* A plain link, so the browser does not prefetch fresh data on its own */}
+            <a href={refreshHref} aria-label="Refresh data from Companies House">
+              <RefreshCw aria-hidden="true" />
+              <span className="hidden lg:inline">Refresh data</span>
+            </a>
+          </Button>
+        </div>
+        <p id="pdf-hint" className="text-xs text-muted-foreground">{PDF_HINT_SHORT} when the print window opens</p>
       </div>
       <div className="md:hidden">
         <DropdownMenu>
@@ -88,7 +95,10 @@ export function ReportActions({ summary, refreshHref }: { summary: string; refre
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={onCopy}><Copy aria-hidden="true" /> Copy summary</DropdownMenuItem>
-            <DropdownMenuItem onSelect={printReport}><Printer aria-hidden="true" /> Save as PDF</DropdownMenuItem>
+            <DropdownMenuItem onSelect={printReport} className="items-start">
+              <Download aria-hidden="true" className="mt-0.5" />
+              <span>Download PDF<span className="block text-xs text-muted-foreground">{PDF_HINT_SHORT}</span></span>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <a href={refreshHref}><RefreshCw aria-hidden="true" /> Refresh data</a>
             </DropdownMenuItem>

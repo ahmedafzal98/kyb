@@ -12,6 +12,7 @@ export function serverConfig() {
     apiKey: process.env.KYB_API_KEY ?? "",
     reportsPerMinute: numberFromEnv("KYB_WEB_REPORTS_PER_MINUTE", 10),
     searchesPerMinute: numberFromEnv("KYB_WEB_SEARCHES_PER_MINUTE", 20),
+    feedbackPerMinute: numberFromEnv("KYB_WEB_FEEDBACK_PER_MINUTE", 10),
     trustProxy: process.env.KYB_TRUST_PROXY === "1",
   };
 }

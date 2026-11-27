@@ -9,6 +9,8 @@ import { Reveal } from "./report/Reveal";
 import { StickyHeader } from "./report/StickyHeader";
 import { Term } from "./report/Term";
 import { VerdictCard } from "./report/VerdictCard";
+import { ReportFeedback } from "./report/ReportFeedback";
+import { RememberCompany } from "./RecentSearches";
 import { StatusChip } from "./StatusChip";
 import { companyTypeName } from "@/lib/companyType";
 import { countryOf, endOf } from "@/lib/ownershipView";
@@ -216,10 +218,10 @@ export function ReportView({ report }: { report: Report }) {
       <StickyHeader name={c.company_name} number={c.company_number} status={c.company_status} type={companyTypeName(c.type)}
         level={report.risk.level} flags={counted} summary={summaryText(report)}
         ended={c.date_of_cessation ? `${ceasedLabel(c.company_status)} ${formatDate(c.date_of_cessation)}` : null}
-        refreshHref={`/company/${c.company_number}?refresh=1`} />
+        refreshHref={`/company/${c.company_number}?refresh=1`} generatedAt={formatDateTime(report.generated_at)} />
       <div className="mx-auto max-w-[1200px] space-y-6 px-4 py-6 sm:px-6">
         {/* On phones the header band is short, so these chips show here */}
-        <div className="flex flex-wrap items-center gap-2 text-sm md:hidden">
+        <div className="flex flex-wrap items-center gap-2 text-sm md:hidden print:hidden">
           <span className="text-muted-foreground">No. {c.company_number}</span>
           <StatusChip status={c.company_status} />
           {c.date_of_cessation && <span className="text-muted-foreground">{ceasedLabel(c.company_status)} {formatDate(c.date_of_cessation)}</span>}
@@ -242,7 +244,9 @@ export function ReportView({ report }: { report: Report }) {
           <Reveal><People report={report} /></Reveal>
           <Reveal><Timeline report={report} /></Reveal>
         </div>
+        <ReportFeedback companyType={c.type} riskLevel={report.risk.level} />
         <Footer report={report} />
+        <RememberCompany name={c.company_name} number={c.company_number} />
       </div>
     </article>
   );

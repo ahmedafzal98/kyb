@@ -2,13 +2,15 @@ import "server-only";
 
 import { headers } from "next/headers";
 import { connection } from "next/server";
+import { cache } from "react";
 
 import { serverConfig } from "./config";
 import { SlidingWindowLimiter, visitorKey } from "./rateLimit";
+import type { FeedbackAnswer } from "./feedback";
 import type { ApiFailure, ApiResult, Report, SearchResult } from "./types";
 
 // One limiter per kind, shared by every request this server process handles
-let limiters: { report: SlidingWindowLimiter; search: SlidingWindowLimiter } | null = null;
+let limiters: { report: SlidingWindowLimiter; search: SlidingWindowLimiter; feedback: SlidingWindowLimiter } | null = null;
 
 function getLimiters() {
   if (!limiters) {
@@ -16,6 +18,7 @@ function getLimiters() {
     limiters = {
       report: new SlidingWindowLimiter(config.reportsPerMinute, 60_000),
       search: new SlidingWindowLimiter(config.searchesPerMinute, 60_000),
+      feedback: new SlidingWindowLimiter(config.feedbackPerMinute, 60_000),
     };
   }
   return limiters;
@@ -30,23 +33,28 @@ function failure(status: number, code: string, message: string, retryAfter: numb
   return { ok: false, status, code, message, retryAfter };
 }
 
-async function checkVisitorLimit(kind: "report" | "search"): Promise<ApiFailure | null> {
+const LIMIT_TEXT = { report: "reports", search: "searches", feedback: "answers" };
+
+async function checkVisitorLimit(kind: "report" | "search" | "feedback"): Promise<ApiFailure | null> {
   const requestHeaders = await headers();
   // Only a real visitor's request counts: never a prerender, which has no visitor and
   // where the current time must not be read
   await connection();
   const wait = getLimiters()[kind].take(visitorKey(requestHeaders, serverConfig().trustProxy));
   if (!wait) return null;
-  return failure(429, "visitor_rate_limited", `Too many ${kind === "report" ? "reports" : "searches"} from your connection`, wait);
+  return failure(429, "visitor_rate_limited", `Too many ${LIMIT_TEXT[kind]} from your connection`, wait);
 }
 
-async function callApi<T>(path: string): Promise<ApiResult<T>> {
+async function callApi<T>(path: string, body?: unknown): Promise<ApiResult<T>> {
   const { apiUrl, apiKey } = serverConfig();
   if (!apiKey) return failure(503, "not_configured", "The website is not configured");
   let response: Response;
   try {
     response = await fetch(`${apiUrl}${path}`, {
-      headers: { "X-API-Key": apiKey, Accept: "application/json" },
+      method: body === undefined ? "GET" : "POST",
+      headers: { "X-API-Key": apiKey, Accept: "application/json",
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+      body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(90_000),
     });
@@ -75,8 +83,19 @@ export async function getReport(companyNumber: string, refresh: boolean): Promis
   return callApi<Report>(`/v1/companies/${encodeURIComponent(companyNumber)}/report${query}`);
 }
 
+/** The report once per request: the page and its link-preview metadata share one call
+ * (and one count towards the visitor limit). */
+export const getReportOnce = cache(getReport);
+
 export async function searchCompanies(query: string): Promise<ApiResult<{ results: SearchResult[] }>> {
   const limited = await checkVisitorLimit("search");
   if (limited) return limited;
   return callApi<{ results: SearchResult[] }>(`/v1/search?q=${encodeURIComponent(query)}&limit=20`);
+}
+
+/** One answer from the report page, sent on to the API with the key (POST /v1/feedback). */
+export async function sendFeedback(answer: FeedbackAnswer): Promise<ApiResult<{ saved: boolean }>> {
+  const limited = await checkVisitorLimit("feedback");
+  if (limited) return limited;
+  return callApi<{ saved: boolean }>("/v1/feedback", answer);
 }

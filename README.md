@@ -52,6 +52,7 @@ the project load mismatched packages and can stop the web server from starting.
 .venv/bin/python main.py search tesco
 .venv/bin/python main.py golden                    # the regression set (live API calls)
 .venv/bin/python main.py cache clear               # delete cached Companies House data
+.venv/bin/python main.py feedback stats            # counts of the report-page answers
 ```
 
 ## Web API
@@ -97,7 +98,16 @@ curl -H "X-API-Key: $KYB_KEY" http://127.0.0.1:8000/v1/companies/00445790/report
 
 # Full report with fresh data (skips the cache)
 curl -H "X-API-Key: $KYB_KEY" "http://127.0.0.1:8000/v1/companies/00445790/report?refresh=true"
+
+# One answer from the report page (the website sends these; 20 a minute per key)
+curl -X POST -H "X-API-Key: $KYB_KEY" -H "Content-Type: application/json" \
+  -d '{"kind": "useful", "answer": "yes", "company_type": "ltd", "risk_level": "Low"}' \
+  http://127.0.0.1:8000/v1/feedback
 ```
+
+Feedback is saved in `.data/feedback.sqlite3`: only the kind (`purpose`, `useful` or
+`useful_comment`), the answer, the comment, the company type, the risk level and the date.
+No IP address, company number or name is accepted or stored.
 
 ### Errors
 

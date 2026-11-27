@@ -61,7 +61,7 @@ describe("mobile top bar", () => {
     await act(async () => { fireEvent.keyDown(more, { key: "Enter" }); });
     const menu = await screen.findByRole("menu");
     expect(within(menu).getAllByRole("menuitem").map((i) => i.textContent?.trim())).toEqual(
-      ["Copy summary", "Save as PDF", "Refresh data"]);
+      ["Copy summary", "Download PDFChoose “Save as PDF”", "Refresh data"]);
     await act(async () => { fireEvent.click(within(menu).getByRole("menuitem", { name: "Copy summary" })); });
     expect(write).toHaveBeenCalledWith(summaryText(LOW));
   });

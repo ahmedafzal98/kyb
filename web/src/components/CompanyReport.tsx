@@ -2,7 +2,11 @@ import { ErrorPanel } from "./ErrorPanel";
 import { Page } from "./Page";
 import { ReportView } from "./ReportView";
 import { normaliseCompanyNumber } from "@/lib/companyNumber";
-import { getReport } from "@/lib/kyb";
+import { getReportOnce } from "@/lib/kyb";
+
+export function isRefresh(value: string | string[] | undefined): boolean {
+  return value === "1" || value === "true";
+}
 
 export async function CompanyReport({
   params,
@@ -21,7 +25,7 @@ export async function CompanyReport({
     );
   }
   const refresh = (await searchParams).refresh;
-  const result = await getReport(number, refresh === "1" || refresh === "true");
+  const result = await getReportOnce(number, isRefresh(refresh));
   if (!result.ok) return <Page><ErrorPanel error={result} companyNumber={number} /></Page>;
   return <ReportView report={result.data} />;
 }

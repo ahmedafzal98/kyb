@@ -45,7 +45,7 @@ describe("print / save as PDF", () => {
     const print = vi.fn();
     vi.stubGlobal("print", print);
     render(<ReportView report={MEDIUM} />);
-    fireEvent.click(screen.getByRole("button", { name: "Print or save as PDF" }));
+    fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
     expect(print).toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
@@ -87,7 +87,7 @@ describe("top bar actions", () => {
     render(<ReportView report={LOW} />);
     const bar = screen.getByRole("navigation", { name: "Report sections" }).closest(".sticky") as HTMLElement;
     expect(within(bar).getByRole("button", { name: "Copy summary" })).toBeInTheDocument();
-    expect(within(bar).getByRole("button", { name: "Print or save as PDF" })).toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: "Download PDF" })).toBeInTheDocument();
     expect(within(bar).getByRole("link", { name: "Refresh data from Companies House" })).toHaveAttribute("href", "/company/00445790?refresh=1");
   });
 
