@@ -80,6 +80,8 @@ function ownershipLines(flag: Flag, v: Values): EvidenceLine[] {
       return [{ text: `${where} lists ${owner} as an owner, with company number ${str(v.registration_number)}. Companies House has no company with that number.`, link }];
     case "CIRCULAR_OWNERSHIP":
       return [{ text: `${where} lists ${owner} (${str(v.registration_number)}) as an owner, but that company is already in its own ownership chain.`, link }];
+    case "IDV_INCOMPLETE":
+      return [{ text: `${owner}, an owner of ${where}: identity verification was due by ${formatDate(str(v.due_on))} and is not complete.` }];
     case "STATE_OWNER":
       return [{ text: `${owner}, an owner of ${where}, is a state or government body.` }, ...ownerFacts(v)];
     default: {
@@ -113,6 +115,8 @@ function officerLines(flag: Flag, v: Values): EvidenceLine[] {
       }];
     case "IDV_INCOMPLETE":
       return [{ text: `${who}: identity verification was due by ${formatDate(str(v.due_on))} and is not complete.` }];
+    case "DIRECTOR_LIVES_HIGH_RISK":
+      return [{ text: `${who}, lives in ${has(v.jurisdiction) ? str(v.jurisdiction) : tidyTitle(str(v.country_of_residence))}, a high-risk or secrecy jurisdiction.` }];
     case "ALL_DIRECTORS_OVERSEAS":
       return [{ text: `${who}, lives in ${has(v.country_of_residence) ? tidyTitle(str(v.country_of_residence)) : "a country outside the UK"}.` }];
     default:

@@ -9,6 +9,7 @@ const BADGE: Record<string, string> = {
   CORPORATE_DIRECTOR: "A company, not a person",
   IDV_INCOMPLETE: "Identity verification overdue",
   ALL_DIRECTORS_OVERSEAS: "Lives outside the UK",
+  DIRECTOR_LIVES_HIGH_RISK: "Lives in a high-risk or secrecy jurisdiction",
   HIGH_RISK_JURISDICTION_PSC: "Secrecy or high-risk jurisdiction",
   NON_UK_PSC: "Registered outside the UK",
   OWNER_LIVES_OVERSEAS: "Lives outside the UK",

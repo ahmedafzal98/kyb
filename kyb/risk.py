@@ -155,6 +155,33 @@ def _parent(flag: dict) -> str:
             f"has status '{values[0]['company_status']}'")
 
 
+
+def _idv(flag: dict) -> str:
+    """'a director's identity verification is past its due date', or for owners (PSCs)
+    'an owner's ...', or 'identity verification of 2 directors and an owner is ...'."""
+    officers = [e["value"] for e in flag["evidence"] if e["field"] == "officer"]
+    owners = [e["value"] for e in flag["evidence"] if e["field"] == "ownership"]
+    member = bool(officers) and all("llp" in (v.get("role") or "") for v in officers)
+    one, many = ("a member", "members") if member else ("a director", "directors")
+    if len(officers) + len(owners) == 1:
+        who = f"{one}'s" if officers else "an owner's"
+        return f"{who} identity verification is past its due date"
+    parts = []
+    if officers:
+        parts.append(one if len(officers) == 1 else f"{len(officers)} {many}")
+    if owners:
+        parts.append("an owner" if len(owners) == 1 else f"{len(owners)} owners")
+    return f"identity verification of {join(parts)} is past its due date"
+
+
+def _director_high_risk(flag: dict) -> str:
+    values = _values(flag)
+    places = join(sorted({_place(v["jurisdiction"]) for v in values}))
+    if len(values) == 1:
+        return f"{_person(values[0])} lives in a high-risk or secrecy jurisdiction ({places})"
+    who = "members" if _directors(flag) == "members" else "directors"
+    return f"{len(values)} {who} live in high-risk or secrecy jurisdictions ({places})"
+
 # A short clause for each flag code. Codes without one use the flag's own reason.
 CLAUSES = {
     "NOT_ACTIVE": lambda f: f"its status is '{_values(f)[0]}'",
@@ -196,9 +223,8 @@ CLAUSES = {
         f, "an officer is a company", "{} officers are companies"),
     "ALL_DIRECTORS_OVERSEAS": lambda f: f"all its {_directors(f)} live outside the UK",
     "OWNER_LIVES_OVERSEAS": _registered_in,
-    "IDV_INCOMPLETE": lambda f: _owners(
-        f, f"{'a member' if _directors(f) == 'members' else 'a director'}'s identity verification is",
-        "identity verification of {} " + _directors(f) + " is") + " past its due date",
+    "IDV_INCOMPLETE": _idv,
+    "DIRECTOR_LIVES_HIGH_RISK": _director_high_risk,
 }
 
 

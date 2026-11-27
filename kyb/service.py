@@ -202,7 +202,7 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
                         and any(e["value"].get("owner_kind") != "person" for e in f["evidence"])
                         for f in tree.flags)
     checks = OfficerChecks(client, company, active_officers, company_numbers(tree.root), today,
-                           foreign_owner=foreign_owner)
+                           foreign_owner=foreign_owner, pscs=active_pscs)
 
     summary = build_company_summary(company, company_number, today)
     summary["dissolution"] = dissolution_details(client, {**company, "company_number": summary["company_number"]})

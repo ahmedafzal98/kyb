@@ -17,6 +17,16 @@ OUT = Path(__file__).resolve().parent.parent / "web" / "tests" / "fixtures" / "a
 TODAY = date(2026, 11, 27)
 
 
+def idv_flag(person: dict, co: dict) -> dict:
+    """IDV_INCOMPLETE for a director and an owner (PSC), merged into one flag."""
+    owner = {"name": "Mr Omar Example", "kind": "individual-person-with-significant-control",
+             "identity_verification_details": {"appointment_verification_statement_due_on": "2026-02-01"}}
+    flags: list[dict] = []
+    rules.add_flag(flags, rules.idv_incomplete(person, TODAY))
+    rules.add_flag(flags, rules.owner_idv_incomplete(co, owner, TODAY))
+    return flags[0]
+
+
 def build() -> list[dict]:
     limits = load_thresholds()
     co = {"company_number": "00000001", "company_name": "EXAMPLE TRADING LTD", "depth": 0}
@@ -67,7 +77,8 @@ def build() -> list[dict]:
         rules.many_directorships(person, summary, limits["min_current_companies"]),
         rules.many_new_appointments(person, summary, limits["min_new_companies"]),
         rules.corporate_director(corporate),
-        rules.idv_incomplete(person, TODAY),
+        idv_flag(person, co),
+        rules.director_lives_high_risk({**person, "name": "KARIMI, Reza", "country_of_residence": "Iran"}),
         rules.all_directors_overseas([person]),
         rules.rapid_changes(events, date(2010, 1, 1), limits["rapid_changes"]),
         rules.sanctions_flag("match", {**sanction_case, "dob_comparison": "match"}),

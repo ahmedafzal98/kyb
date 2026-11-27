@@ -51,8 +51,10 @@ class OfficerChecks:
     """Builds `summaries` (one per active officer, None if not available), `notes` and `flags`."""
 
     def __init__(self, client, company: dict, officers: list[dict], group_numbers: set,
-                 today: date, thresholds: dict | None = None, foreign_owner: bool = False):
+                 today: date, thresholds: dict | None = None, foreign_owner: bool = False,
+                 pscs: list[dict] = ()):
         self.client, self.company, self.today = client, company, today
+        self.pscs = [p for p in pscs if not p.get("ceased") and not p.get("ceased_on")]
         self.foreign_owner = foreign_owner
         self.group_numbers = group_numbers
         self.limits = thresholds or load_thresholds()
@@ -162,9 +164,24 @@ class OfficerChecks:
                 rules.many_new_appointments(officer, summary, self.limits["min_new_companies"]),
                 rules.corporate_director(officer),
                 rules.idv_incomplete(officer, self.today) if company_ok else None,
+                rules.director_lives_high_risk(officer),
             ):
                 if flag:
                     rules.add_flag(self.flags, flag)
+        if company_ok:
+            self._owner_idv(officers)
         overseas = rules.all_directors_overseas(officers, self.foreign_owner)
         if overseas:
             self.flags.append(overseas)
+
+    def _owner_idv(self, officers: list[dict]) -> None:
+        """Individual owners with overdue identity verification. A person who is also an
+        officer and is already flagged as one counts once."""
+        flagged = [o for o in officers
+                   if rules.is_director(o) and rules.idv_status(o, self.today)[0] == "overdue"]
+        for psc in self.pscs:
+            if any(rules.same_person(psc, o) for o in flagged):
+                continue
+            flag = rules.owner_idv_incomplete(self.company, psc, self.today)
+            if flag:
+                rules.add_flag(self.flags, flag)

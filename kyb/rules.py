@@ -3,10 +3,11 @@ one flag dict, or None if the rule does not apply. No API calls happen here.
 
 To add a profile rule: write a function and add it to PROFILE_RULES.
 """
+import re
 from datetime import date
 
 from kyb import sic
-from kyb.jurisdictions import UK, find_jurisdictions
+from kyb.jurisdictions import UK, find_jurisdictions, is_high_risk, residence
 from kyb.profile import accounts_overdue, age_in_months, format_address, format_age, parse_date, section, within_months
 from kyb.thresholds import load_thresholds
 
@@ -592,6 +593,65 @@ def idv_incomplete(officer: dict, today: date) -> dict | None:
         "IDV_INCOMPLETE", "medium", 8,
         f"Identity verification of {officer.get('name')} is not complete (was due by {due})",
         [_officer_case(officer, due_on=due)],
+    )
+
+
+TITLES = {"mr", "mrs", "ms", "miss", "mx", "dr", "sir", "dame", "lord", "lady", "prof",
+          "professor", "rev", "revd"}
+
+
+def person_name_key(name) -> str:
+    """A name in one form for comparing people: "SMITH, John, Mr" (officers) and
+    "Mr John Smith" (owners) both become "john smith"."""
+    text = str(name or "").strip()
+    if "," in text:
+        surname, forenames, *rest = [p.strip() for p in text.split(",")] + [""]
+        text = " ".join([forenames, surname, *rest])
+    words = [w for w in re.sub(r"[^\w\s'-]", " ", text.lower()).split() if w not in TITLES]
+    return " ".join(words)
+
+
+def same_person(a: dict, b: dict) -> bool:
+    """Same name, and the same month and year of birth when both records give one."""
+    if not person_name_key(a.get("name")) or person_name_key(a.get("name")) != person_name_key(b.get("name")):
+        return False
+    born_a, born_b = section(a, "date_of_birth"), section(b, "date_of_birth")
+    if born_a.get("year") and born_b.get("year"):
+        return (born_a.get("year"), born_a.get("month")) == (born_b.get("year"), born_b.get("month"))
+    return True
+
+
+def owner_idv_incomplete(company: dict, psc: dict, today: date) -> dict | None:
+    """An active individual owner (PSC) of the company being checked whose identity
+    verification is past its due date. Same logic as for officers."""
+    if not (psc.get("kind") or "").startswith("individual-"):
+        return None
+    status, due = idv_status(psc, today)
+    if status != "overdue":
+        return None
+    name = psc.get("name")
+    return make_flag(
+        "IDV_INCOMPLETE", "medium", 8,
+        f"Identity verification of {name}, an owner, is not complete (was due by {due})",
+        [("ownership", {"company_number": company.get("company_number"),
+                        "company_name": company.get("company_name"), "depth": 0,
+                        "owner_name": name, "owner_kind": "person", "due_on": due})],
+    )
+
+
+def director_lives_high_risk(officer: dict) -> dict | None:
+    """A director or LLP member whose country of residence (never nationality) is on the
+    high-risk list. A blank or unknown country raises nothing."""
+    if not is_director(officer) or is_corporate(officer):
+        return None
+    country = officer.get("country_of_residence")
+    place = residence(country)
+    if not place or not is_high_risk(place):
+        return None
+    return make_flag(
+        "DIRECTOR_LIVES_HIGH_RISK", "medium", 15,
+        f"{officer.get('name')} lives in a high-risk or secrecy jurisdiction ({place})",
+        [_officer_case(officer, country_of_residence=country, jurisdiction=place)],
     )
 
 

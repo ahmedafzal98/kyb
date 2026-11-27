@@ -85,6 +85,11 @@ const SHORT: Record<string, (f: Flag) => string> = {
   MANY_NEW_APPOINTMENTS: () => "Many new appointments in 12 months",
   CORPORATE_DIRECTOR: () => "An officer is a company",
   IDV_INCOMPLETE: () => "Identity verification overdue",
+  DIRECTOR_LIVES_HIGH_RISK: (f) => {
+    const who = values(f).every((v) => LLP_ROLE.test(String(v.role ?? ""))) ? "member" : "director";
+    const n = f.evidence.length;
+    return n === 1 ? `A ${who} lives in ${placesOf(f)}` : `${n} ${who}s live in ${placesOf(f)}`;
+  },
   ALL_DIRECTORS_OVERSEAS: (f) => values(f).every((v) => LLP_ROLE.test(String(v.role ?? "")))
     ? "All members live outside the UK" : "All directors live outside the UK",
   RAPID_CHANGES: (f) => `${f.evidence.length} changes within 90 days`,
@@ -150,7 +155,7 @@ export function keyFindings(report: Report): Finding[] {
       ["HIGH_RISK_JURISDICTION_PSC", "NON_UK_PSC", "OWNER_LIVES_OVERSEAS"], "No owners outside the UK", "secrecyJurisdiction"),
     line("directors", llp ? "Members' history" : "Directors' history", "people",
       ["NOMINEE_DIRECTOR_PATTERN", "MANY_DIRECTORSHIPS", "MANY_NEW_APPOINTMENTS", "CORPORATE_DIRECTOR", "IDV_INCOMPLETE",
-        "ALL_DIRECTORS_OVERSEAS"],
+        "DIRECTOR_LIVES_HIGH_RISK", "ALL_DIRECTORS_OVERSEAS"],
       isLimitedPartnership(c) && !report.active_officers.length ? "No directors: normal for a partnership" : "No unusual patterns"),
     line("changes", "Recent changes", "timeline", ["RAPID_CHANGES"], changesPass),
   ];

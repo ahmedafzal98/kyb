@@ -94,9 +94,20 @@ const HEADLINES: Record<string, (f: Flag) => string> = {
     "{} directors started several other appointments in the last 12 months"),
   CORPORATE_DIRECTOR: (f) => count(f.evidence.length, "An officer is a company, not a person", "{} officers are companies, not people"),
   IDV_INCOMPLETE: (f) => {
+    const officers = f.evidence.filter((e) => e.field === "officer").length;
+    const owners = f.evidence.filter((e) => e.field === "ownership").length;
+    const who = membersOrDirectors({ ...f, evidence: f.evidence.filter((e) => e.field === "officer") });
+    if (officers + owners === 1) return `${officers ? `A ${who.one}` : "An owner"}'s identity verification is past its due date`;
+    const parts = [
+      officers && (officers === 1 ? `a ${who.one}` : `${officers} ${who.many}`),
+      owners && (owners === 1 ? "an owner" : `${owners} owners`),
+    ].filter(Boolean);
+    return `Identity verification of ${parts.join(" and ")} is past its due date`;
+  },
+  DIRECTOR_LIVES_HIGH_RISK: (f) => {
     const who = membersOrDirectors(f);
-    return count(f.evidence.length, `A ${who.one}'s identity verification is past its due date`,
-      `{} ${who.many}' identity verification is past its due date`);
+    return count(f.evidence.length, `A ${who.one} lives in a high-risk or secrecy jurisdiction (${places(f)})`,
+      `{} ${who.many} live in high-risk or secrecy jurisdictions (${places(f)})`);
   },
   ALL_DIRECTORS_OVERSEAS: (f) => `All the ${membersOrDirectors(f).many} live outside the UK`,
   RAPID_CHANGES: (f) => `${f.evidence.length} significant changes within 90 days${f.severity === "info" ? " (listed group)" : ""}`,

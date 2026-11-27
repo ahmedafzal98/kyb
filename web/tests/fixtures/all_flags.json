@@ -497,7 +497,7 @@
   "code": "IDV_INCOMPLETE",
   "severity": "medium",
   "points": 8,
-  "reason": "Identity verification of SMITH, Jane Anne, Mrs is not complete (was due by 2026-01-15)",
+  "reason": "Identity verification of SMITH, Jane Anne, Mrs is not complete (was due by 2026-01-15); Identity verification of Mr Omar Example, an owner, is not complete (was due by 2026-02-01)",
   "evidence": [
    {
     "field": "officer",
@@ -505,6 +505,34 @@
      "name": "SMITH, Jane Anne, Mrs",
      "role": "director",
      "due_on": "2026-01-15"
+    }
+   },
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "Mr Omar Example",
+     "owner_kind": "person",
+     "due_on": "2026-02-01"
+    }
+   }
+  ]
+ },
+ {
+  "code": "DIRECTOR_LIVES_HIGH_RISK",
+  "severity": "medium",
+  "points": 15,
+  "reason": "KARIMI, Reza lives in a high-risk or secrecy jurisdiction (Iran)",
+  "evidence": [
+   {
+    "field": "officer",
+    "value": {
+     "name": "KARIMI, Reza",
+     "role": "director",
+     "country_of_residence": "Iran",
+     "jurisdiction": "Iran"
     }
    }
   ]
