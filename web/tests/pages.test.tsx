@@ -14,7 +14,7 @@ import { apiError, mockApi } from "./helpers";
 const redirect = vi.fn((url: string) => {
   throw new Error(`REDIRECT ${url}`);
 });
-vi.mock("next/navigation", () => ({ redirect: (url: string) => redirect(url) }));
+vi.mock("next/navigation", () => ({ redirect: (url: string) => redirect(url), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "203.0.113.9" }) }));
 
@@ -65,7 +65,7 @@ describe("search", () => {
     expect(calls[0].url).toBe("http://api.test/v1/search?q=tesco&limit=20");
     const link = screen.getByRole("link", { name: /TESCO PLC/ });
     expect(link).toHaveAttribute("href", "/company/00445790");
-    expect(link).toHaveTextContent("00445790 · created 27 Nov 1947");
+    expect(link).toHaveTextContent("00445790Created 27 Nov 1947");
     expect(link).toHaveTextContent("Tesco House, Welwyn Garden City");
     expect(link).toHaveTextContent("active");
   });
@@ -112,7 +112,7 @@ describe("report", () => {
     expect(screen.getByText(/^No red flags. We checked/)).toHaveTextContent("14 names against the UK Sanctions List");
     expect(screen.getByText("47110 Retail sale in non-specialised stores")).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: /^Ownership chain/ })).getByText("Listed company")).toBeInTheDocument();
-    expect(screen.getByText("2 other companies (2 active), 2 in the same group")).toBeInTheDocument();
+    expect(screen.getByText("2 other companies: 2 in the same group (Tesco)")).toBeInTheDocument();
     expect(screen.getByText(/Director appointed: Example Person/)).toBeInTheDocument();
     expect(screen.getByText("No matches among 14 names checked against the UK Sanctions List published on 26 Nov 2026.")).toBeInTheDocument();
     expect(screen.getByText(DISCLAIMER)).toBeInTheDocument();
@@ -144,7 +144,7 @@ describe("report", () => {
     expect(screen.getByRole("img", { name: /^Score 15 of 100.*Hard stop: always High/ })).toBeInTheDocument();
     const flags = screen.getAllByRole("listitem").filter((li) => li.textContent?.includes("points"));
     expect(flags[0]).toHaveTextContent("Hard stop");
-    expect(screen.getByText(/Possible match for a director: a person must confirm/)).toBeInTheDocument();
+    expect(screen.getByText(/^Possible match: needs a person to confirm$/)).toBeInTheDocument();
   });
 
   it.each([LOW, MEDIUM, HIGH_HARD_STOP])("never says sanctioned or fraudulent", async (report) => {

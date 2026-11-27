@@ -39,26 +39,56 @@ function Badges({ badges }: { badges: PersonBadge[] }) {
   );
 }
 
-/** Other companies as a small stacked bar (active, dissolved, other), with the numbers in words. */
-export function OtherCompaniesBar({ a }: { a: Appointments | null }) {
+/** "TESCO PLC" -> "Tesco": a short name for the company's group. */
+export function groupLabel(companyName: string): string {
+  const words = companyName.split(/\s+/).filter((w) => !/^the$/i.test(w));
+  const first = words[0] ?? "";
+  return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+}
+
+/** Other companies as a stacked bar: the same group (calm), then companies outside the
+ * group, where only dissolved ones use a warning colour. The numbers are also in words. */
+export function OtherCompaniesBar({ a, group }: { a: Appointments | null; group: string }) {
   if (!a) return <p className="mt-3 text-xs text-muted-foreground">Other companies: not checked</p>;
-  const parts = [
-    { key: "active", n: a.active, colour: "var(--primary)" },
-    { key: "dissolved", n: a.dissolved, colour: "#94a3b8" },
-    { key: "other", n: a.other, colour: "#cbd5e1" },
-  ];
-  const text = `${a.total} other ${a.total === 1 ? "company" : "companies"}` +
-    (a.total ? ` (${parts.filter((p) => p.n).map((p) => `${p.n} ${p.key}`).join(", ")})` : "") +
-    (a.same_group ? `, ${a.same_group} in the same group` : "");
+  const out = a.outside_group;
+  // Older reports may lack the outside-group split: then everything counts as outside
+  const outActive = out.active ?? a.active;
+  const outDissolved = out.dissolved ?? a.dissolved;
+  const outOther = out.other ?? a.other;
+  const outTotal = out.total ?? a.total;
+  const outParts = [[outActive, "active"], [outDissolved, "dissolved"], [outOther, "other"]].filter(([n]) => n) as [number, string][];
+  const outText = outParts.map(([n, w]) => `${n} ${w}`).join(", ");
+  const total = `${a.total} other ${a.total === 1 ? "company" : "companies"}`;
+  const text = !a.total ? "No other companies"
+    : a.same_group
+      ? `${total}: ${a.same_group} in the same group (${group})` + (outTotal ? `, ${outTotal} outside it (${outText})` : "")
+      : `${total} (${outText})`;
+  // "outside" only means something when some companies are in the same group
+  const outside = a.same_group ? "outside, " : "";
+  const segments = [
+    { key: "group", n: a.same_group, colour: "var(--info-border)", label: `same group (${group})` },
+    { key: "active", n: outActive, colour: "#94a3b8", label: `${outside}active` },
+    { key: "dissolved", n: outDissolved, colour: "var(--medium)", label: `${outside}dissolved` },
+    { key: "other", n: outOther, colour: "#cbd5e1", label: `${outside}other` },
+  ].filter((s) => s.n > 0);
   return (
     <div className="mt-3">
-      <p className="text-xs text-foreground">{sentenceCase(text)}</p>
+      <p className="text-xs text-foreground">{text}</p>
       {a.total > 0 && (
-        <div className="mt-1 flex h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
-          {parts.map((p) => p.n > 0 && (
-            <span key={p.key} style={{ width: `${(p.n / a.total) * 100}%`, background: p.colour }} />
-          ))}
-        </div>
+        <>
+          <div className="mt-1 flex h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true" data-testid="companies-bar">
+            {segments.map((s) => (
+              <span key={s.key} data-segment={s.key} style={{ width: `${(s.n / a.total) * 100}%`, background: s.colour }} />
+            ))}
+          </div>
+          <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-muted-foreground" aria-hidden="true">
+            {segments.map((s) => (
+              <span key={s.key} className="inline-flex items-center gap-1">
+                <span className="inline-block size-2 rounded-full" style={{ background: s.colour }} />{s.label}
+              </span>
+            ))}
+          </p>
+        </>
       )}
     </div>
   );
@@ -115,7 +145,7 @@ export function PeopleCards({ report }: { report: Report }) {
                   {due && <p className="mt-1 text-xs text-muted-foreground">Identity verification due by {formatDate(due)}</p>}
                 </div>
               </div>
-              <OtherCompaniesBar a={appointments} />
+              <OtherCompaniesBar a={appointments} group={groupLabel(report.company.company_name)} />
               <Badges badges={badges} />
             </li>
           );

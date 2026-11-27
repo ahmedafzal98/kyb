@@ -3,6 +3,8 @@ import { FlagGroups } from "./report/FlagGroups";
 import { KeyFindings } from "./report/KeyFindings";
 import { OwnershipTree, type TreeItem } from "./report/OwnershipTree";
 import { PeopleCards } from "./report/PeopleCards";
+import { SanctionsPanel } from "./report/SanctionsPanel";
+import { TimelineView } from "./report/TimelineView";
 import { Reveal } from "./report/Reveal";
 import { StickyHeader } from "./report/StickyHeader";
 import { Term } from "./report/Term";
@@ -15,7 +17,7 @@ import {
   ceasedLabel, checkedSummary, plainWording, companyUrl, controlText, formatAge, formatDate, formatDateTime,
   formatTimeRange, isLimitedPartnership, sentenceCase, sortFlags, words,
 } from "@/lib/format";
-import { displayPersonName, nameMap, withDisplayNames } from "@/lib/people";
+import { displayPersonName, nameMap } from "@/lib/people";
 import type { OwnershipNode, Report } from "@/lib/types";
 
 export { DISCLAIMER } from "@/lib/summary";
@@ -155,73 +157,18 @@ function People({ report }: { report: Report }) {
   );
 }
 
-/** Filings name people in several formats; show them like everywhere else. */
-function eventText(e: { kind: string; description: string }): string {
-  const [label, detail] = e.description.split(/: ([\s\S]*)/);
-  const aboutPerson = /^(director|secretary|officer)_/.test(e.kind) || /\(individual\)$/.test(label);
-  if (!detail || !aboutPerson) return e.description;
-  if (e.kind.endsWith("_replaced")) {
-    return `${label}: ${detail.replace(/(.+?) (left|joined)/g, (_, n: string, w: string) => `${displayPersonName(n)} ${w}`)}`;
-  }
-  return `${label}: ${displayPersonName(detail)}`;
-}
-
 function Timeline({ report }: { report: Report }) {
-  const events = report.timeline.events;
   return (
     <Section id="timeline" title={`Changes in the last ${report.timeline.months} months`}>
-      {events.length === 0 ? (
-        <p className="text-slate-800">No significant changes (officers, owners, address or name).</p>
-      ) : (
-        <ol className="space-y-1">
-          {events.map((e, i) => (
-            <li key={i} className="sm:grid sm:grid-cols-[8rem_1fr] sm:gap-4">
-              <time dateTime={e.date} className="font-medium text-slate-700">{formatDate(e.date)}</time>
-              <span className="text-slate-900">
-                {eventText(e)}{" "}
-                <a href={e.link} className="text-sm underline" target="_blank" rel="noopener noreferrer">
-                  filing<span className="sr-only"> on Companies House (opens in a new tab)</span>
-                </a>
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {report.timeline.capped && <p className="mt-2 text-sm text-slate-700">Only the most recent filings were read; older changes may be missing.</p>}
+      <TimelineView report={report} />
     </Section>
   );
 }
 
-const DOB_TEXT: Record<string, string> = {
-  match: "month and year agree", year_only: "only the year agrees", not_available: "no date of birth to compare",
-  not_applicable: "not applicable (a company)",
-};
-
 function Sanctions({ report }: { report: Report }) {
-  const s = report.sanctions;
-  const names = nameMap(report);
   return (
     <Section id="sanctions" title="Sanctions">
-      <p className="text-slate-900">{plainWording(s.summary)}</p>
-      {s.matches.length > 0 && (
-        <ul className="mt-3 space-y-2">
-          {s.matches.map((m, i) => (
-            <li key={i} className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
-              <p className="font-semibold text-slate-900">
-                {m.result === "match" ? "Strong possible match" : "Possible match"} for {m.who}: a person must confirm
-              </p>
-              <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3">
-                <dt className="text-slate-600">Name checked</dt><dd>{withDisplayNames(m.subject_name, names)}</dd>
-                <dt className="text-slate-600">List entry</dt><dd>{m.list_name} ({m.list_entry_id})</dd>
-                <dt className="text-slate-600">Regime</dt><dd>{m.regime}</dd>
-                <dt className="text-slate-600">Matched on</dt>
-                <dd>{m.matched_on === "company_number" ? "company number" : `name, ${m.similarity}% similar`}</dd>
-                <dt className="text-slate-600">Date of birth</dt><dd>{DOB_TEXT[m.dob_comparison] ?? words(m.dob_comparison)}</dd>
-              </dl>
-            </li>
-          ))}
-        </ul>
-      )}
+      <SanctionsPanel report={report} names={nameMap(report)} />
     </Section>
   );
 }

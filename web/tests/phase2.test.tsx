@@ -127,16 +127,17 @@ describe("people cards", () => {
   });
 
   it("the other-companies bar matches its words", () => {
-    const a = { total: 12, active: 8, dissolved: 4, other: 0, same_group: 3, short_appointments: 0,
-      outside_group: { new_last_12_months: 0, total: 9 } };
-    const { container } = render(<OtherCompaniesBar a={a} />);
-    expect(container).toHaveTextContent("12 other companies (8 active, 4 dissolved), 3 in the same group");
-    const segments = container.querySelectorAll("[aria-hidden=true] > span");
-    expect([...segments].map((s) => (s as HTMLElement).style.width)).toEqual(["66.66666666666666%", "33.33333333333333%"]);
+    const a = { total: 12, active: 8, dissolved: 4, other: 0, same_group: 0, short_appointments: 0,
+      outside_group: { new_last_12_months: 0, total: 12, active: 8, dissolved: 4, other: 0 } };
+    const { container } = render(<OtherCompaniesBar a={a} group="Example" />);
+    expect(container).toHaveTextContent("12 other companies (8 active, 4 dissolved)");
+    const segments = [...container.querySelectorAll("[data-segment]")] as HTMLElement[];
+    expect(segments.map((s) => [s.dataset.segment, s.style.width])).toEqual([
+      ["active", "66.66666666666666%"], ["dissolved", "33.33333333333333%"]]);
   });
 
   it("no appointments data says so", () => {
-    const { container } = render(<OtherCompaniesBar a={null} />);
+    const { container } = render(<OtherCompaniesBar a={null} group="Example" />);
     expect(container).toHaveTextContent("Other companies: not checked");
   });
 

@@ -34,7 +34,7 @@ export interface Appointments {
   other: number;
   same_group: number;
   short_appointments: number;
-  outside_group: { new_last_12_months: number; total: number };
+  outside_group: { new_last_12_months: number; total: number; active?: number; dissolved?: number; other?: number };
 }
 
 export interface BirthDate {
@@ -86,6 +86,7 @@ export interface SanctionsMatch {
   list_name: string | null;
   list_entry_id: string;
   regime: string | null;
+  designated_on?: string | null;
   similarity: number;
   dob_comparison: string;
   matched_on: string;
