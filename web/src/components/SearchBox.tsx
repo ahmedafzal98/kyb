@@ -15,7 +15,15 @@ export const MIN_CHARS = 3;
 /** A search form with suggestions. Without JavaScript it is a plain form that goes to
  * /search. Suggestions wait 400 ms after typing stops, need 3 characters, and go through
  * this website's server, which applies the per-visitor limit. */
-export function SearchBox({ defaultValue = "", large = false }: { defaultValue?: string; large?: boolean }) {
+export type SearchBoxSize = "hero" | "bar" | "page";
+
+export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Search", hint }: {
+  defaultValue?: string; size?: SearchBoxSize; buttonLabel?: string; hint?: string;
+}) {
+  const large = size === "hero";
+  const bar = size === "bar";
+  const inputId = useId();
+  const hintId = useId();
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState(defaultValue);
@@ -23,11 +31,13 @@ export function SearchBox({ defaultValue = "", large = false }: { defaultValue?:
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [message, setMessage] = useState("");
+  // Suggestions only after the person types: not for words already in the box on page load
+  const [typed, setTyped] = useState(false);
   const aborter = useRef<AbortController | null>(null);
 
   const q = query.trim();
   // Suggestions only for names of 3 or more characters (a number goes straight to its report)
-  const eligible = q.length >= MIN_CHARS && !looksLikeCompanyNumber(q);
+  const eligible = typed && q.length >= MIN_CHARS && !looksLikeCompanyNumber(q);
 
   useEffect(() => {
     if (!eligible) return;
@@ -71,19 +81,22 @@ export function SearchBox({ defaultValue = "", large = false }: { defaultValue?:
   }
 
   return (
-    <form action="/search" method="get" role="search" className="relative flex w-full flex-col gap-2 sm:flex-row">
-      <div className="relative flex-1">
-        <label htmlFor="q" className="sr-only">Company name or number</label>
-        <Search aria-hidden="true" className={cn("pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground", large ? "size-6" : "size-5")} />
+    <form action="/search" method="get" role="search" aria-label={bar ? "Search companies" : undefined}
+      className={cn("relative flex w-full gap-2", large ? "flex-col sm:flex-row" : "flex-row")}>
+      <div className="relative min-w-0 flex-1">
+        <label htmlFor={inputId} className="sr-only">Company name or number</label>
+        <Search aria-hidden="true" className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
+          large ? "left-4 size-5" : "left-3 size-4")} />
         <input
-          id="q" name="q" type="search" required minLength={2} maxLength={100}
-          value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown}
+          id={inputId} name="q" type="search" required minLength={2} maxLength={100}
+          aria-describedby={hint ? hintId : undefined}
+          value={query} onChange={(e) => { setQuery(e.target.value); setTyped(true); }} onKeyDown={onKeyDown}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
-          placeholder="Company name or number" autoComplete="off"
+          placeholder={bar ? "Search a company name or number" : "Company name or number"} autoComplete="off"
           role="combobox" aria-expanded={Boolean(showList)} aria-controls={listId} aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-          className={cn("w-full rounded-xl border border-input bg-card pl-11 pr-4 text-foreground shadow-xs placeholder:text-muted-foreground",
-            large ? "py-4 text-xl" : "py-2.5 text-base")}
+          className={cn("w-full rounded-xl border border-input bg-card text-foreground shadow-xs placeholder:text-muted-foreground",
+            large ? "h-14 pl-12 pr-4 text-lg" : bar ? "h-11 pl-10 pr-3 text-sm" : "h-12 pl-11 pr-4 text-base")}
         />
         {showList && (
           <ul id={listId} role="listbox" aria-label="Suggested companies"
@@ -103,10 +116,15 @@ export function SearchBox({ defaultValue = "", large = false }: { defaultValue?:
           </ul>
         )}
       </div>
+      {/* The label never wraps, at any width */}
       <button type="submit"
-        className={cn("rounded-xl bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90", large ? "py-4 text-xl" : "py-2.5")}>
-        Search
+        className={cn("shrink-0 whitespace-nowrap rounded-xl font-semibold",
+          large ? "h-14 bg-primary px-7 text-lg text-primary-foreground hover:bg-primary/90"
+            : bar ? "h-11 bg-foreground px-4 text-sm text-background hover:bg-foreground/90"
+              : "h-12 bg-primary px-6 text-primary-foreground hover:bg-primary/90")}>
+        {buttonLabel}
       </button>
+      {hint && <p id={hintId} className="text-sm text-muted-foreground sm:absolute sm:left-0 sm:top-full sm:mt-2">{hint}</p>}
     </form>
   );
 }

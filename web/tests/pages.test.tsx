@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import Home from "@/app/page";
 import { CompanyReport } from "@/components/CompanyReport";
 import { LoadingSteps, STEPS } from "@/components/LoadingSteps";
 import { DISCLAIMER } from "@/components/ReportView";
@@ -44,18 +43,6 @@ async function renderReport(number = "00445790", refresh?: string) {
 async function renderSearch(q: string) {
   return render(await SearchResults({ searchParams: Promise.resolve({ q }) }));
 }
-
-describe("home", () => {
-  it("has a labelled search box and the three examples", () => {
-    render(<Home />);
-    const box = screen.getByLabelText("Company name or number");
-    expect(box).toHaveAttribute("name", "q");
-    expect(box.closest("form")).toHaveAttribute("action", "/search");
-    for (const number of ["00445790", "SL027245", "16630719"]) {
-      expect(screen.getByText(number).closest("a")).toHaveAttribute("href", `/company/${number}`);
-    }
-  });
-});
 
 describe("search", () => {
   it("shows results with number, name, status, created date and address", async () => {

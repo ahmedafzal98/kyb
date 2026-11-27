@@ -1,18 +1,16 @@
 import { Suspense } from "react";
 
-import { SearchBox } from "@/components/SearchBox";
+import { Page } from "@/components/Page";
 import { SearchSkeleton } from "@/components/Skeletons";
 import { SearchResults } from "@/components/SearchResults";
 
+/** The search field is in the top bar on this page. */
 export default function SearchPage(props: PageProps<"/search">) {
   return (
-    <div>
-      <div className="mb-8">
-        <SearchBox />
-      </div>
+    <Page>
       <Suspense fallback={<SearchSkeleton />}>
         <SearchResults searchParams={props.searchParams} />
       </Suspense>
-    </div>
+    </Page>
   );
 }

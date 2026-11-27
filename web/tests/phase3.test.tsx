@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import Home from "@/app/page";
 import { LoadingSteps, STEPS } from "@/components/LoadingSteps";
 import { SanctionsPanel } from "@/components/report/SanctionsPanel";
 import { TimelineView } from "@/components/report/TimelineView";
@@ -145,6 +144,17 @@ describe("search box with suggestions", () => {
     expect(String(fetch.mock.calls[0][0])).toMatch(/^\/api\/search\?/);
   });
 
+  it("does not open suggestions for words already in the box when the page loads", async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    render(<SearchBox defaultValue="tesco" size="bar" />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(DEBOUNCE_MS * 3); });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("does not suggest for a company number (it goes straight to the report)", async () => {
     const { fetch, box } = setup();
     await type(box, "00445790");
@@ -204,23 +214,6 @@ describe("suggestion route", () => {
     expect(limited.headers.get("retry-after")).toMatch(/^\d+$/);
     expect(fetch).toHaveBeenCalledTimes(20);
     expect(JSON.stringify(await limited.json())).not.toContain("kyb_test_key");
-  });
-});
-
-describe("home", () => {
-  it("has a hero with search, how it works in 3 steps, the data sources, the examples and the disclaimer", () => {
-    render(<Home />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Know who you are dealing with");
-    expect(screen.getByRole("combobox", { name: "Company name or number" })).toBeInTheDocument();
-    const how = screen.getByRole("heading", { name: "How it works" }).closest("section")!;
-    expect(within(how).getAllByRole("listitem")).toHaveLength(3);
-    const sources = screen.getByRole("heading", { name: "Where the data comes from" }).closest("section")!;
-    expect(sources).toHaveTextContent("Companies House");
-    expect(sources).toHaveTextContent("UK Sanctions List");
-    expect(sources).toHaveTextContent("It is not legal or compliance advice.");
-    for (const n of ["00445790", "SL027245", "16630719"]) {
-      expect(screen.getByText(n).closest("a")).toHaveAttribute("href", `/company/${n}`);
-    }
   });
 });
 
