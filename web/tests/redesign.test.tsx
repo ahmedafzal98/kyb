@@ -122,7 +122,7 @@ describe("red flags", () => {
     expect(within(card).getByText(/Why this matters:/)).toBeInTheDocument();
     const button = within(card).getByRole("button", { name: /details and evidence/ });
     expect(button).toHaveAttribute("aria-expanded", "false");
-    const onScreen = () => within(card).queryAllByText("owner name").filter((el) => !el.closest("[data-print-details]"));
+    const onScreen = () => within(card).queryAllByText(/is an owner of .*The owner is a company\./).filter((el) => !el.closest("[data-print-details]"));
     expect(onScreen()).toHaveLength(0);
     fireEvent.click(button);
     expect(button).toHaveAttribute("aria-expanded", "true");

@@ -1,3 +1,6 @@
+import { membersOrDirectors } from "./headlines";
+import type { Flag } from "./types";
+
 /** One plain-English line per flag: why an analyst should care. No jargon, no accusation. */
 export const WHY_IT_MATTERS: Record<string, string> = {
   NOT_ACTIVE: "A company that is dissolved or in an insolvency process cannot enter into a normal business relationship.",
@@ -14,6 +17,8 @@ export const WHY_IT_MATTERS: Record<string, string> = {
   NO_PSC_UNEXPLAINED: "Every company must say who controls it, or why it cannot; without this we do not know who is behind it.",
   NON_UK_PSC: "An owner abroad is often normal for international groups, but its records are harder for us to check.",
   HIGH_RISK_JURISDICTION_PSC: "Owners in secrecy or high-risk jurisdictions can make it hard to find the real people in control.",
+  OWNER_LIVES_OVERSEAS: "An owner who lives abroad is often normal, but their identity and money are harder for us to check.",
+  STATE_OWNER: "A state or government owner is shown for information; check whether the state is subject to sanctions or other restrictions.",
   UK_PSC_NO_NUMBER: "Without a company number we cannot look up the UK owner and follow the ownership further.",
   JURISDICTION_UNCLEAR: "If we cannot tell where an owner is registered, we cannot check it.",
   PSC_NAME_MISMATCH: "The owner's name does not match the company with the number given, so the ownership record may be wrong.",
@@ -29,6 +34,17 @@ export const WHY_IT_MATTERS: Record<string, string> = {
   IDV_INCOMPLETE: "Directors must verify their identity with Companies House; until they do, we cannot rely on who they are.",
   ALL_DIRECTORS_OVERSEAS: "With no director in the UK, the company is harder to contact and to hold to account.",
   RAPID_CHANGES: "Many changes to directors, owners, address or name in a short time can be a sign of a takeover or of hiding something.",
-  SANCTIONS_MATCH: "Dealing with someone on the UK Sanctions List is against the law; a person must confirm whether it is really them.",
+  SANCTIONS_MATCH: "Dealing with someone on the UK Sanctions List can be against the law; a person must confirm whether the entry is really about them.",
   SANCTIONS_POSSIBLE_MATCH: "A similar name is on the UK Sanctions List; a person must check whether it is the same person or company.",
 };
+
+
+/** The flag's "why it matters" line, worded for LLP members when the flag is about them. */
+export function whyItMatters(flag: Flag): string | undefined {
+  if (flag.code === "OVERDUE_FILINGS" && flag.severity === "info") {
+    return "Accounts are not usually filed while a company is in an insolvency process, so this is shown for information.";
+  }
+  const text = WHY_IT_MATTERS[flag.code];
+  if (!text || membersOrDirectors(flag).one !== "member") return text;
+  return text.replace(/\bDirectors\b/g, "Members").replace(/\bdirectors\b/g, "members").replace(/\bdirector\b/g, "member");
+}

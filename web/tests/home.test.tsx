@@ -173,7 +173,7 @@ describe("search results", () => {
     expect(card).toHaveTextContent("No. 00445790");
     expect(card).toHaveTextContent("Created 27 Nov 1947");
     expect(card).toHaveTextContent("Tesco House");
-    expect(within(card).getByText("active")).toBeInTheDocument();
+    expect(within(card).getByText("Active")).toBeInTheDocument();
   });
 
   it("has a clear empty state", async () => {

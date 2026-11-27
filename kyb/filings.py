@@ -91,6 +91,21 @@ def to_event(item: dict, company_number: str) -> dict | None:
     }
 
 
+def merge_duplicates(events: list[dict]) -> list[dict]:
+    """The same change (same date, kind and person or detail) filed more than once is one
+    event. `filings` says how many filings were found, and `links` lists them all."""
+    merged: dict[tuple, dict] = {}
+    for e in events:
+        key = (e["date"], e["kind"], e["description"])
+        if key not in merged:
+            merged[key] = e
+            continue
+        first = merged[key]
+        first["filings"] = first.get("filings", 1) + 1
+        first["links"] = first.get("links", [first["link"]]) + [e["link"]]
+    return list(merged.values())
+
+
 ADDED = {"director_appointed": "director", "secretary_appointed": "secretary", "owner_added": "owner"}
 REMOVED = {"director_left": "director", "secretary_left": "secretary", "owner_removed": "owner"}
 REPLACED_TEXT = {"director": "Director replaced", "secretary": "Secretary replaced",
@@ -156,7 +171,7 @@ def build_timeline(client, company: dict, today: date, limits: dict) -> dict:
             capped = True
             break
 
-    events = pair_replacements([e for e in (to_event(i, number) for i in items) if e])
+    events = pair_replacements(merge_duplicates([e for e in (to_event(i, number) for i in items) if e]))
     events = [e for e in events if within_months(date.fromisoformat(e["date"]), today, months)
               and date.fromisoformat(e["date"]) <= today]
     events.sort(key=lambda e: e["date"], reverse=True)

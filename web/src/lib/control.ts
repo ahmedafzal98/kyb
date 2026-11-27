@@ -17,8 +17,9 @@ export function summariseControl(codes: string[]): string {
     parts.set(key, part);
   };
   for (const code of codes) {
-    const how = /-as-(trust|firm)$/.exec(code)?.[1];
-    const base = code.replace(/-as-(trust|firm)$/, "");
+    const plain = code.replace(/-(limited-liability-partnership|registered-overseas-entity)$/, "");
+    const how = /-as-(trust|firm)(?:-|$)/.exec(plain)?.[1];
+    const base = plain.replace(/-as-(trust|firm)/, "");
     const range = /(\d+)-to-(\d+)-percent/.exec(base);
     const span = range ? `${range[1]}-${range[2]}%` : "";
     if (base.startsWith("ownership-of-shares") || base.startsWith("right-to-share-surplus-assets") ||
@@ -30,7 +31,7 @@ export function summariseControl(codes: string[]): string {
     else if (base === "right-to-appoint-and-remove-members") add("members", "can appoint the members", how);
     else if (base === "right-to-appoint-and-remove-person") add("person", "can appoint the person who manages it", how);
     else if (base === "significant-influence-or-control") add("influence", "has significant influence or control", how);
-    else add(base, base.replace(/-/g, " "), how);
+    else add(base, base.replace(/-/g, " ").replace(/(\d+) to (\d+) percent/, "$1-$2%"), how);
   }
   const out: string[] = [];
   for (const [span, kinds] of Object.entries(ranges)) {

@@ -14,8 +14,17 @@ const ICON: Record<string, typeof UserPlus> = {
   address_changed: MapPin, name_changed: PenLine,
 };
 
+/** "Usually a stable company" is only true of an active company with nothing wrong. */
+export function quietTimelineText(report: Report): string {
+  const active = ["active", "open", "registered"].includes(report.company.company_status);
+  const troubled = !active || report.red_flags.some((f) => f.severity === "hard_stop") ||
+    report.red_flags.some((f) => f.code === "OVERDUE_FILINGS");
+  return troubled ? "No changes were filed in this period." : "None were filed in this period, which usually means a stable company.";
+}
+
 export function TimelineView({ report }: { report: Report }) {
   const { events, months, capped } = report.timeline;
+  const members = report.active_officers.length > 0 && report.active_officers.every((o) => /^(corporate-)?llp-/.test(o.role ?? ""));
   if (!events.length) {
     return (
       <div className="flex items-start gap-4 rounded-xl border bg-card p-5">
@@ -25,8 +34,8 @@ export function TimelineView({ report }: { report: Report }) {
         <div>
           <p className="font-semibold text-foreground">No significant changes in the last {months} months</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            We look for new or departed directors and owners, a new registered address and a new company name.
-            None were filed in this period, which usually means a stable company.
+            We look for new or departed {members ? "members" : "directors"} and owners, a new registered address and a new company name.
+            {" "}{quietTimelineText(report)}
           </p>
         </div>
       </div>
@@ -51,9 +60,14 @@ export function TimelineView({ report }: { report: Report }) {
                   </span>
                 </p>
                 <p className="mt-1 text-foreground">{eventText(e)}</p>
-                <a href={e.link} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-primary underline">
-                  View the filing<span className="sr-only"> on Companies House (opens in a new tab)</span>
-                </a>
+                {(e.filings ?? 1) > 1 && (
+                  <p className="mt-1 text-sm text-muted-foreground">{e.filings} filings were found for this change; it is counted once.</p>
+                )}
+                {(e.links?.length ? e.links : [e.link]).map((link, j, all) => (
+                  <a key={j} href={link} target="_blank" rel="noopener noreferrer" className="mr-3 mt-1 inline-block text-sm text-primary underline">
+                    View the filing{all.length > 1 ? ` ${j + 1}` : ""}<span className="sr-only"> on Companies House (opens in a new tab)</span>
+                  </a>
+                ))}
               </div>
             </li>
           );

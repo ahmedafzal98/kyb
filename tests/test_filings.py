@@ -122,7 +122,9 @@ def test_empty_history_and_404(data):
 
 
 def recent_page(start, count=100):
-    return page([filing("AP01", "2026-06-01", tx=f"t{start + i}") for i in range(count)], 1000)
+    # A different director each time: identical filings would be merged into one event
+    return page([filing("AP01", "2026-06-01", tx=f"t{start + i}", officer_name=f"Director {start + i}")
+                 for i in range(count)], 1000)
 
 
 def test_page_cap():

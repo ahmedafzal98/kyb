@@ -51,7 +51,9 @@ def build() -> list[dict]:
     flags = rules.find_red_flags(profile, TODAY)
     flags += [rules.status_unknown({}, TODAY)]
     flags += [
-        rules.no_psc_unexplained(co), rules.non_uk_psc(co, {**owner, "detail": "France"}, ident, "France"),
+        rules.no_psc_unexplained(co, "plc"), rules.non_uk_psc(co, {**owner, "detail": "France"}, ident, "France"),
+        rules.owner_lives_overseas(co, {"company_name": "Jane Anne Smith"}, "Russia", "Russia"),
+        rules.state_owner(co, {"company_name": "Government Of Example"}, "National Government"),
         rules.high_risk_jurisdiction_psc(co, owner, ident, "Belize"), rules.uk_psc_no_number(co, owner, ident),
         rules.jurisdiction_unclear(co, owner, ident),
         rules.psc_name_mismatch(co, {"company_name": "Filed Name Ltd", "company_number": "00000005"}, "OTHER LTD"),

@@ -24,6 +24,8 @@ export interface OwnershipNode {
   control: string[];
   end: string | null;
   detail: string | null;
+  jurisdiction?: string | null;
+  state_owner?: boolean;
   children: OwnershipNode[];
 }
 
@@ -63,6 +65,7 @@ export interface Psc {
   nationality: string | null;
   country_of_residence: string | null;
   natures_of_control: string[];
+  state_owner?: boolean;
   identification?: {
     legal_form: string | null;
     legal_authority: string | null;
@@ -77,6 +80,9 @@ export interface TimelineEvent {
   kind: string;
   description: string;
   link: string;
+  /** Set when the same change was filed more than once: shown once, counted once */
+  filings?: number;
+  links?: string[];
 }
 
 export interface SanctionsMatch {

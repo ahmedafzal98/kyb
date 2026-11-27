@@ -1,6 +1,6 @@
 import { CircleCheck, CircleMinus, TriangleAlert } from "lucide-react";
 
-import { words } from "@/lib/format";
+import { statusLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const INSOLVENCY = ["liquidation", "administration", "receivership", "insolvency-proceedings", "voluntary-arrangement"];
@@ -12,10 +12,10 @@ export function StatusChip({ status, className }: { status: string | null; class
   const insolvent = INSOLVENCY.includes(s);
   const Icon = active ? CircleCheck : insolvent ? TriangleAlert : CircleMinus;
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize",
+    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
       active ? "bg-low-soft text-low-text" : insolvent ? "bg-medium-soft text-medium-text" : "bg-muted text-foreground", className)}>
       <Icon aria-hidden="true" className="size-3.5" />
-      {words(s) || "status unknown"}
+      {s ? statusLabel(s) : "Status unknown"}
     </span>
   );
 }

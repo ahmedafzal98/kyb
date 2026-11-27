@@ -291,7 +291,9 @@ def screen(subjects: list[dict], limits: dict, today: date, directory: Path | No
     age = (today - date.fromisoformat(published)).days if published else None
     count = len(subjects)
     if matches:
-        summary = (f"{len(matches)} possible {'match' if len(matches) == 1 else 'matches'} among "
+        # One list entry can match on several things (number, name, previous name): count entries
+        entries = len({m["list_entry_id"] for m in matches})
+        summary = (f"{entries} possible {'match' if entries == 1 else 'matches'} among "
                    f"{count} names checked against the UK Sanctions List published on {published}; "
                    "a person must confirm each one.")
     else:

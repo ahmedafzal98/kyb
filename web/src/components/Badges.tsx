@@ -1,5 +1,5 @@
 import type { Level } from "@/lib/types";
-import { words } from "@/lib/format";
+import { statusLabel } from "@/lib/format";
 
 const RISK_STYLE: Record<Level, string> = {
   Low: "bg-green-700 text-white",
@@ -17,10 +17,10 @@ export function RiskBadge({ level }: { level: Level }) {
 
 export function StatusBadge({ status }: { status: string | null }) {
   const active = status === "active";
-  const label = status ? words(status) : "status unknown";
+  const label = statusLabel(status);
   return (
     <span
-      className={`inline-block rounded-full px-3 py-0.5 text-sm font-medium capitalize ${
+      className={`inline-block rounded-full px-3 py-0.5 text-sm font-medium ${
         active ? "bg-green-100 text-green-900" : "bg-slate-200 text-slate-900"
       }`}
     >

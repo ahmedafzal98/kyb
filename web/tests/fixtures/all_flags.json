@@ -180,7 +180,8 @@
     "value": {
      "company_number": "00000001",
      "company_name": "EXAMPLE TRADING LTD",
-     "depth": 0
+     "depth": 0,
+     "note": "Companies traded on a regulated market (such as the Main Market of the London Stock Exchange) are exempt from the PSC rules; check whether this company is or was listed"
     }
    }
   ]
@@ -198,11 +199,50 @@
      "company_name": "EXAMPLE TRADING LTD",
      "depth": 0,
      "owner_name": "Offshore Example Ltd",
+     "owner_kind": "company",
      "country_registered": "Belize",
      "place_registered": "Belize",
      "legal_authority": "IBC Act",
      "registration_number": "123456",
      "jurisdiction": "France"
+    }
+   }
+  ]
+ },
+ {
+  "code": "OWNER_LIVES_OVERSEAS",
+  "severity": "low",
+  "points": 5,
+  "reason": "Jane Anne Smith, an owner of EXAMPLE TRADING LTD (00000001), lives outside the UK (Russia)",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "Jane Anne Smith",
+     "owner_kind": "person",
+     "country_of_residence": "Russia",
+     "jurisdiction": "Russia"
+    }
+   }
+  ]
+ },
+ {
+  "code": "STATE_OWNER",
+  "severity": "info",
+  "points": 0,
+  "reason": "Government Of Example, an owner of EXAMPLE TRADING LTD (00000001), is a state or government body",
+  "evidence": [
+   {
+    "field": "ownership",
+    "value": {
+     "company_number": "00000001",
+     "company_name": "EXAMPLE TRADING LTD",
+     "depth": 0,
+     "owner_name": "Government Of Example",
+     "legal_form": "National Government"
     }
    }
   ]
@@ -220,6 +260,7 @@
      "company_name": "EXAMPLE TRADING LTD",
      "depth": 0,
      "owner_name": "Offshore Example Ltd",
+     "owner_kind": "company",
      "country_registered": "Belize",
      "place_registered": "Belize",
      "legal_authority": "IBC Act",
@@ -242,6 +283,7 @@
      "company_name": "EXAMPLE TRADING LTD",
      "depth": 0,
      "owner_name": "Offshore Example Ltd",
+     "owner_kind": "company",
      "country_registered": "Belize",
      "place_registered": "Belize",
      "legal_authority": "IBC Act",
@@ -263,6 +305,7 @@
      "company_name": "EXAMPLE TRADING LTD",
      "depth": 0,
      "owner_name": "Offshore Example Ltd",
+     "owner_kind": "company",
      "country_registered": "Belize",
      "place_registered": "Belize",
      "legal_authority": "IBC Act",

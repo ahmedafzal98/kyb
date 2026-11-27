@@ -68,8 +68,32 @@ def _place(name: str) -> str:
 
 
 def _registered_in(flag: dict) -> str:
-    places = join(sorted({_place(v["jurisdiction"]) for v in _values(flag)}))
-    return _owners(flag, "an owner is", "{} owners are") + f" registered in {places}"
+    """'an owner is registered in Belize', 'an owner lives in Russia', or both."""
+    values = _values(flag)
+    people = [v for v in values if v.get("owner_kind") == "person"]
+    others = [v for v in values if v.get("owner_kind") != "person"]
+    parts = []
+    if others:
+        places = join(sorted({_place(v["jurisdiction"]) for v in others}))
+        legal = all(v.get("owner_kind") == "legal_person" for v in others)
+        verb = "governed by law in" if legal else "registered in"
+        parts.append((f"an owner is {verb}" if len(others) == 1 else f"{len(others)} owners are {verb}")
+                     + f" {places}")
+    if people:
+        places = join(sorted({_place(v["jurisdiction"]) for v in people}))
+        parts.append(("an owner lives" if len(people) == 1 else f"{len(people)} owners live")
+                     + f" in {places}")
+    return join(parts)
+
+
+def _sanctions_match(flag: dict) -> str:
+    by_number = [v for v in _values(flag) if v["matched_on"] == "company_number"]
+    if by_number:
+        whose = "its company number" if by_number[0]["who"] == "the company" \
+            else "the company number of " + by_number[0]["who"]
+        return (f"the UK Sanctions List gives {whose} (entry {by_number[0]['list_entry_id']}), "
+                "which a person must confirm")
+    return "there is a strong possible match on the UK Sanctions List, which a person must confirm"
 
 
 def _address(flag: dict) -> str:
@@ -92,6 +116,12 @@ def _no_psc(flag: dict) -> str:
 
 def _person(value: dict) -> str:
     return "an LLP member" if "llp" in (value["role"] or "") else "a director"
+
+
+def _directors(flag: dict) -> str:
+    """'members' when every person in the evidence is an LLP member."""
+    roles = [v.get("role") or "" for v in _values(flag)]
+    return "members" if roles and all("llp" in r for r in roles) else "directors"
 
 
 def _nominee(flag: dict) -> str:
@@ -154,8 +184,7 @@ CLAUSES = {
     "CIRCULAR_OWNERSHIP": lambda f: "its ownership chain contains a loop" + (
         ", although a real owner was still found" if f["severity"] == "low" else ""),
     "NOMINEE_DIRECTOR_PATTERN": _nominee,
-    "SANCTIONS_MATCH": lambda f: "there is a strong possible match on the UK Sanctions List, "
-                                 "which a person must confirm",
+    "SANCTIONS_MATCH": _sanctions_match,
     "SANCTIONS_POSSIBLE_MATCH": lambda f: _owners(
         f, "there is a possible match", "there are {} possible matches")
         + " on the UK Sanctions List, which a person must confirm",
@@ -165,10 +194,11 @@ CLAUSES = {
     "MANY_NEW_APPOINTMENTS": _many_new,
     "CORPORATE_DIRECTOR": lambda f: _owners(
         f, "an officer is a company", "{} officers are companies"),
-    "ALL_DIRECTORS_OVERSEAS": lambda f: "all its directors live outside the UK",
+    "ALL_DIRECTORS_OVERSEAS": lambda f: f"all its {_directors(f)} live outside the UK",
+    "OWNER_LIVES_OVERSEAS": _registered_in,
     "IDV_INCOMPLETE": lambda f: _owners(
-        f, "a director's identity verification is", "identity verification of {} directors is")
-        + " past its due date",
+        f, f"{'a member' if _directors(f) == 'members' else 'a director'}'s identity verification is",
+        "identity verification of {} " + _directors(f) + " is") + " past its due date",
 }
 
 

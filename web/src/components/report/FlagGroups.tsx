@@ -5,11 +5,12 @@ import { useState } from "react";
 
 import { EvidenceItems } from "@/components/Evidence";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { isSanctionsFlag } from "@/lib/evidenceText";
 import { hasLongerReason, headline } from "@/lib/headlines";
 import { plainWording } from "@/lib/format";
 import { withDisplayNames } from "@/lib/people";
-import type { Flag, Severity } from "@/lib/types";
-import { WHY_IT_MATTERS } from "@/lib/whyItMatters";
+import type { Flag, Report, Severity } from "@/lib/types";
+import { whyItMatters } from "@/lib/whyItMatters";
 import { cn } from "@/lib/utils";
 
 const GROUPS: { severity: Severity; title: string; Icon: typeof Info; tone: string; chip: string }[] = [
@@ -20,16 +21,18 @@ const GROUPS: { severity: Severity; title: string; Icon: typeof Info; tone: stri
   { severity: "info", title: "Notes", Icon: Info, tone: "border-info-border", chip: "bg-info-soft text-info-text" },
 ];
 
-function FlagCard({ flag, names, Icon, chip, tone, label }: {
+function FlagCard({ flag, names, Icon, chip, tone, label, company }: {
   flag: Flag; names: Map<string, string>; Icon: typeof Info; chip: string; tone: string; label: string;
+  company?: Report["company"];
 }) {
   const [open, setOpen] = useState(false);
-  const why = WHY_IT_MATTERS[flag.code];
-  const hasDetails = flag.evidence.length > 0 || hasLongerReason(flag);
+  const why = whyItMatters(flag);
+  const sanctions = isSanctionsFlag(flag);
+  const hasDetails = !sanctions && (flag.evidence.length > 0 || hasLongerReason(flag));
   const details = (
     <div className="pt-3">
       {hasLongerReason(flag) && <p className="text-sm text-foreground">{withDisplayNames(plainWording(flag.reason), names)}</p>}
-      <EvidenceItems evidence={flag.evidence} names={names} />
+      <EvidenceItems flag={flag} company={company} names={names} />
     </div>
   );
   return (
@@ -45,6 +48,11 @@ function FlagCard({ flag, names, Icon, chip, tone, label }: {
       <p className="mt-2 font-semibold text-foreground">{withDisplayNames(headline(flag), names)}</p>
       {why && (
         <p className="mt-1 text-sm text-muted-foreground"><span className="font-medium text-foreground">Why this matters: </span>{why}</p>
+      )}
+      {sanctions && (
+        <p className="mt-3 text-sm">
+          <a href="#sanctions" className="font-medium text-primary underline">See the sanctions matches</a>
+        </p>
       )}
       {hasDetails && (
         <Collapsible open={open} onOpenChange={setOpen} className="mt-3">
@@ -63,7 +71,9 @@ function FlagCard({ flag, names, Icon, chip, tone, label }: {
   );
 }
 
-export function FlagGroups({ flags, names: nameList, checked }: { flags: Flag[]; names: [string, string][]; checked: string }) {
+export function FlagGroups({ flags, names: nameList, checked, company }: {
+  flags: Flag[]; names: [string, string][]; checked: string; company?: Report["company"];
+}) {
   const names = new Map(nameList);
   const counted = flags.filter((f) => f.severity !== "info");
   return (
@@ -80,7 +90,7 @@ export function FlagGroups({ flags, names: nameList, checked }: { flags: Flag[];
               </h3>
               <ul className="space-y-3">
                 {group.map((flag) => (
-                  <FlagCard key={flag.code} flag={flag} names={names} Icon={Icon} chip={chip} tone={tone}
+                  <FlagCard key={flag.code} flag={flag} names={names} company={company} Icon={Icon} chip={chip} tone={tone}
                     label={severity === "hard_stop" ? "Hard stop" : severity === "info" ? "Note" : title} />
                 ))}
               </ul>

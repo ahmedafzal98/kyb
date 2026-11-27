@@ -75,7 +75,7 @@ describe("sanctions panel", () => {
     expect(card).toHaveTextContent("Possible match: needs a person to confirm");
     expect(within(card).getByText("Our record").parentElement).toHaveTextContent("Jane SmithA director");
     expect(within(card).getByText("UK Sanctions List entry").parentElement).toHaveTextContent("Jane SMYTHEEntry RUS0001 · designated 1 Mar 2022");
-    expect(card).toHaveTextContent("Name, 91% similar");
+    expect(card).toHaveTextContent("The name of a director (Jane Smith, 91% similar)");
     expect(card).toHaveTextContent("No date of birth to compare");
     expect(card).toHaveTextContent("The Russia (Sanctions) (EU Exit) Regulations 2019");
     expect(card.textContent).not.toMatch(/is sanctioned|fraudulent/i);
@@ -84,8 +84,9 @@ describe("sanctions panel", () => {
   it("a strong match by company number is worded as such", () => {
     render(<SanctionsPanel report={withMatches([{ ...MATCH, result: "match", who: "the company", matched_on: "company_number", dob_comparison: "not_applicable" }])} names={new Map()} />);
     expect(screen.getByText(/^Strong possible match: needs a person to confirm$/)).toBeInTheDocument();
-    expect(screen.getByText("The company number is given in the list entry")).toBeInTheDocument();
-    expect(screen.getByText("Not applicable: this is a company")).toBeInTheDocument();
+    expect(screen.getByText("Company number")).toBeInTheDocument();
+    // A company has no date of birth to compare, so that row is left out
+    expect(screen.queryByText("Date of birth")).not.toBeInTheDocument();
   });
 
   it("links to the official search on GOV.UK", () => {
@@ -96,7 +97,7 @@ describe("sanctions panel", () => {
 });
 
 describe("status chips", () => {
-  it.each([["active", "active"], ["dissolved", "dissolved"], ["liquidation", "liquidation"], [null, "status unknown"]])(
+  it.each([["active", "Active"], ["dissolved", "Dissolved"], ["liquidation", "In liquidation"], [null, "Status unknown"]])(
     "%s has an icon and words", (status, text) => {
       const { container } = render(<StatusChip status={status} />);
       expect(container).toHaveTextContent(text);

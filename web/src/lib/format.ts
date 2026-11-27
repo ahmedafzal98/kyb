@@ -22,13 +22,14 @@ const DATE_TIME = new Intl.DateTimeFormat("en-GB", {
 export function formatDate(value: string | null | undefined): string {
   if (!value) return "not available";
   const date = new Date(value.length === 10 ? `${value}T00:00:00Z` : value);
-  return Number.isNaN(date.getTime()) ? value : DATE.format(date);
+  // Newer ICU data writes "Sept"; keep three letters like the other months
+  return Number.isNaN(date.getTime()) ? value : DATE.format(date).replace("Sept", "Sep");
 }
 
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return "not available";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : DATE_TIME.format(date);
+  return Number.isNaN(date.getTime()) ? value : DATE_TIME.format(date).replace("Sept", "Sep");
 }
 
 export function formatAge(months: number | null): string {
@@ -40,9 +41,32 @@ export function formatAge(months: number | null): string {
   return rest ? `${part(years, "year")} ${part(rest, "month")}` : part(years, "year");
 }
 
-/** "ownership-of-shares-75-to-100-percent" -> "ownership of shares 75-100%" */
+const CONTROL_HOW: Record<string, string> = { trust: " (as a trustee)", firm: " (through a firm)" };
+
+/** One Companies House nature of control as a sentence:
+ * "part-right-to-share-surplus-assets-25-to-50-percent" -> "Has a right to 25-50% of the surplus assets". */
+export function controlSentence(code: string): string {
+  const base0 = code.replace(/-(limited-liability-partnership|registered-overseas-entity)$/, "");
+  const how = /-as-(trust|firm)(?:-|$)/.exec(base0)?.[1];
+  const base = base0.replace(/-as-(trust|firm)/, "").replace(/-(limited-liability-partnership|registered-overseas-entity)$/, "");
+  const range = /(\d+)-to-(\d+)-percent/.exec(base);
+  const span = range ? `${range[1]}-${range[2]}%` : "more than 25%";
+  let text: string;
+  if (base.startsWith("ownership-of-shares")) text = `Owns ${span} of the shares`;
+  else if (base.startsWith("voting-rights")) text = `Holds ${span} of the votes`;
+  else if (base.startsWith("right-to-share-surplus-assets") || base.startsWith("part-right-to-share-surplus-assets")) {
+    text = `Has a right to ${span} of the surplus assets if the partnership is wound up`;
+  } else if (base === "right-to-appoint-and-remove-directors") text = "Can appoint and remove the directors";
+  else if (base === "right-to-appoint-and-remove-members") text = "Can appoint and remove the members";
+  else if (base === "right-to-appoint-and-remove-person") text = "Can appoint and remove the person who manages it";
+  else if (base === "significant-influence-or-control") text = "Has significant influence or control";
+  else text = sentenceCase(words(base).replace(/(\d+) to (\d+) percent/, "$1-$2%"));
+  return text + (how ? CONTROL_HOW[how] : "");
+}
+
+/** Several natures of control as sentences, joined. */
 export function controlText(control: string[]): string {
-  return control.map((c) => words(c).replace(/(\d+) to (\d+) percent/, "$1-$2%")).join(", ");
+  return control.map(controlSentence).join("; ");
 }
 
 const STATUS_PHRASE: Record<string, string> = {
@@ -62,6 +86,65 @@ export function statusPhrase(status: string): string {
   return STATUS_PHRASE[status] ?? (status === "active" ? "is active" : `has the status "${words(status)}"`);
 }
 
+const STATUS_LABEL: Record<string, string> = {
+  active: "Active",
+  dissolved: "Dissolved",
+  liquidation: "In liquidation",
+  administration: "In administration",
+  receivership: "In receivership",
+  "insolvency-proceedings": "In insolvency proceedings",
+  "voluntary-arrangement": "Voluntary arrangement",
+  closed: "Closed",
+  "converted-closed": "Converted or closed",
+  removed: "Removed from the register",
+  open: "Open",
+  registered: "Registered",
+};
+
+/** "liquidation" -> "In liquidation", "active" -> "Active" */
+export function statusLabel(status: string | null | undefined): string {
+  if (!status) return "Status unknown";
+  return STATUS_LABEL[status] ?? sentenceCase(words(status));
+}
+
+const ROLE_NAME: Record<string, string> = {
+  director: "director",
+  secretary: "secretary",
+  "llp-designated-member": "LLP designated member",
+  "llp-member": "LLP member",
+  "corporate-director": "director (a company)",
+  "corporate-secretary": "secretary (a company)",
+  "corporate-llp-designated-member": "LLP designated member (a company)",
+  "corporate-llp-member": "LLP member (a company)",
+  "nominee-director": "nominee director",
+  "nominee-secretary": "nominee secretary",
+  "general-partner-in-a-limited-partnership": "general partner",
+  "limited-partner-in-a-limited-partnership": "limited partner",
+  "member-of-a-management-organ": "member of a management body",
+  "member-of-an-administrative-organ": "member of an administrative body",
+  "member-of-a-supervisory-organ": "member of a supervisory body",
+  "managing-officer": "managing officer",
+};
+
+/** "llp-designated-member" -> "LLP designated member" */
+export function roleName(role: string | null | undefined): string {
+  if (!role) return "officer";
+  return ROLE_NAME[role] ?? words(role).replace(/\bllp\b/g, "LLP");
+}
+
+const SMALL_WORDS = new Set(["of", "the", "and", "in", "for", "on", "a", "an"]);
+const ACRONYMS: Record<string, string> = { usa: "USA", uk: "UK", uae: "UAE", ussr: "USSR", bvi: "BVI", eu: "EU" };
+
+/** Companies House Title Cases free text: "Citizen Of Usa" -> "Citizen of USA". */
+export function tidyTitle(text: string | null | undefined): string {
+  return (text ?? "").split(/(\s+)/).map((w, i) => {
+    const lower = w.toLowerCase();
+    if (ACRONYMS[lower]) return ACRONYMS[lower];
+    if (i > 0 && SMALL_WORDS.has(lower) && /^[A-Z][a-z]*$/.test(w)) return lower;
+    return w;
+  }).join("");
+}
+
 /** Engine wording ("its status is 'dissolved'") in plain English for the website. */
 export function plainWording(text: string): string {
   return text
@@ -69,6 +152,8 @@ export function plainWording(text: string): string {
     .replace(/\bits status is '([a-z-]+)'/g, (_, s: string) => `it ${statusPhrase(s)}`)
     .replace(/\bhas status '([a-z-]+)'/g, (_, s: string) => statusPhrase(s))
     .replace(/'([a-z]+(?:[-_][a-z]+)+)'/g, (_, code: string) => words(code))
+    .replace(/\b(?:corporate-)?(?:llp-designated-member|llp-member|nominee-director|nominee-secretary|general-partner-in-a-limited-partnership|limited-partner-in-a-limited-partnership|managing-officer|member-of-an?-[a-z]+-organ)\b|\bcorporate-(?:director|secretary)\b/g,
+      (role: string) => roleName(role))
     .replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (date: string) => formatDate(date));
 }
 
@@ -89,6 +174,12 @@ export function hardStopText(flag: Flag, company?: Report["company"]): string {
     return `Hard stop: the company ${STATUS_PHRASE[status] ?? `has status "${words(status)}"`}`;
   }
   if (flag.code === "SANCTIONS_MATCH") {
+    const byNumber = flag.evidence.map((e) => e.value as Record<string, unknown> | null)
+      .find((v) => v && typeof v === "object" && v.matched_on === "company_number");
+    if (byNumber) {
+      const whose = byNumber.who === "the company" ? "this company's number" : `the company number of ${String(byNumber.who)}`;
+      return `Hard stop: the UK Sanctions List gives ${whose} (entry ${String(byNumber.list_entry_id)}); a person must confirm`;
+    }
     return "Hard stop: strong possible match on the UK Sanctions List; a person must confirm";
   }
   return `Hard stop: ${flag.reason}`;

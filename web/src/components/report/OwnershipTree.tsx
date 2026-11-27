@@ -3,13 +3,14 @@
 import { Building2, ChevronDown, CircleHelp, Globe, Landmark, Repeat, ShieldAlert, UserRound } from "lucide-react";
 import { useState } from "react";
 
-import { companyUrl, sentenceCase } from "@/lib/format";
+import { companyUrl, statusLabel } from "@/lib/format";
 import { type EndTone, countNodes } from "@/lib/ownershipView";
 import { displayPersonName } from "@/lib/people";
 import type { OwnershipNode } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { ControlSummary } from "./ControlSummary";
+import { StateOwnerBadge } from "./StateOwnerBadge";
 
 export interface TreeItem {
   node: OwnershipNode;
@@ -79,12 +80,13 @@ function Box({ item, open, onToggle }: { item: TreeItem; open: boolean; onToggle
               </span>
             )}
             {node.status && node.status !== "active" && (
-              <span className="rounded bg-muted px-1.5 py-px font-medium text-foreground">{sentenceCase(node.status.replace(/-/g, " "))}</span>
+              <span className="rounded bg-muted px-1.5 py-px font-medium text-foreground">{statusLabel(node.status)}</span>
             )}
           </p>
         </div>
       </div>
       <ControlSummary codes={node.control} className="mt-2 text-xs" />
+      {node.state_owner && <StateOwnerBadge className="mt-2" />}
       {end && tone && (
         <p className={cn("mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold", tone.chip)}>
           <tone.Icon aria-hidden="true" className="size-3.5" />

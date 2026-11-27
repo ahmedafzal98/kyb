@@ -21,12 +21,21 @@ export const END: Record<string, { label: string; tone: EndTone }> = {
   other: { label: "Other kind of owner", tone: "neutral" },
 };
 
+const LEGAL_PERSON: Record<string, { label: string; tone: EndTone }> = {
+  high_risk: { label: "Legal person in a secrecy or high-risk jurisdiction", tone: "secrecy" },
+  non_uk: { label: "Legal person outside the UK", tone: "overseas" },
+  unclear: { label: "Legal person: country not given", tone: "unexplained" },
+};
+
 export function endOf(node: OwnershipNode) {
+  if (node.end === "legal_person" && node.jurisdiction && LEGAL_PERSON[node.jurisdiction]) return LEGAL_PERSON[node.jurisdiction];
   return node.end ? END[node.end] ?? { label: node.end.replace(/_/g, " "), tone: "neutral" as const } : null;
 }
 
 /** "Belize", "UK", "United States" ... or null when we do not know. */
 export function countryOf(node: OwnershipNode, report: Report): string | null {
+  if (node.end === "legal_person" && (node.jurisdiction === "non_uk" || node.jurisdiction === "high_risk")) return node.detail;
+  if (node.end === "legal_person" && node.jurisdiction === "uk") return "UK";
   if (node.end === "non_uk" || node.end === "high_risk_jurisdiction") {
     const place = node.detail ?? "";
     return place.includes(",") ? place.split(",").at(-1)!.trim() : place || null;

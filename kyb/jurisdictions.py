@@ -80,3 +80,32 @@ def classify(identification: dict) -> tuple[str, str | None]:
     if country or place or law:
         return "uk", UK
     return "unclear", None
+
+
+def is_high_risk(name: str | None) -> bool:
+    _, high_risk, _ = _config()
+    return name in high_risk
+
+
+def residence(value) -> str | None:
+    """The non-UK country in a person's country of residence, or None (UK or not known).
+
+    A high-risk country wins if several are named. Nationality is never used.
+    """
+    places = [name for name in find_jurisdictions(value) if name != UK]
+    if not places:
+        return None
+    return next((name for name in places if is_high_risk(name)), places[0])
+
+
+# Words that clearly say an owner is a state or a government body. Kept narrow on purpose:
+# "State of" and "Republic of" count only for legal persons, never for companies.
+STATE_WORDS = re.compile(
+    r"\b(government|ministry|secretary of state|sovereign wealth|state owned|"
+    r"hm treasury|his majestys treasury|her majestys treasury|local authority|municipality)\b")
+STATE_WORDS_LEGAL_PERSON = re.compile(r"\b(state of|republic of|kingdom of|the crown|crown estate)\b")
+
+
+def is_state_owner(name, legal_form, legal_person: bool) -> bool:
+    text = f"{normalise_text(name)} | {normalise_text(legal_form)}"
+    return bool(STATE_WORDS.search(text) or (legal_person and STATE_WORDS_LEGAL_PERSON.search(text)))

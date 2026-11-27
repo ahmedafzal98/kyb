@@ -13,6 +13,8 @@ from kyb.thresholds import load_thresholds
 
 OK_STATUSES = ("active", "open", "registered")
 DEFAULT_ADDRESS = "COMPANIES HOUSE DEFAULT ADDRESS"
+# Statuses in which accounts are not usually filed: overdue filings are only a note
+FILING_PAUSE_STATUSES = ("liquidation", "administration", "receivership", "insolvency-proceedings")
 INSOLVENCY_STATUSES = (
     "liquidation", "administration", "receivership", "insolvency-proceedings",
     "voluntary-arrangement",
@@ -86,10 +88,15 @@ def overdue_filings(company: dict, today: date) -> dict | None:
         return None
     subject = " and ".join(text for _, text in found)
     verb = "is" if subject == "confirmation statement" else "are"
-    return make_flag(
-        "OVERDUE_FILINGS", "medium", 15, f"{subject.capitalize()} {verb} overdue",
-        [(field, True) for field, _ in found],
-    )
+    reason, evidence = f"{subject.capitalize()} {verb} overdue", [(field, True) for field, _ in found]
+    status = company.get("company_status")
+    if status in FILING_PAUSE_STATUSES:
+        # An insolvency practitioner runs the company: late filings are expected, not a warning
+        return make_flag("OVERDUE_FILINGS", "info", 0,
+                         f"{reason}; accounts are not usually filed during insolvency "
+                         f"(the company is in {status.replace('-', ' ')})",
+                         evidence + [("company_status", status)])
+    return make_flag("OVERDUE_FILINGS", "medium", 15, reason, evidence)
 
 
 def address_issue(company: dict, today: date) -> dict | None:
@@ -223,29 +230,62 @@ def _ownership_flag(code, severity, points, reason, found_at: dict, **details) -
     return make_flag(code, severity, points, reason, [("ownership", {**case, **details})])
 
 
-def _owner_flag(code, severity, points, problem, company, owner, identification, **details) -> dict:
-    """A flag about a corporate owner that cannot be followed."""
-    filed = {
-        key: identification.get(key)
-        for key in ("country_registered", "place_registered", "legal_authority",
-                    "registration_number")
-    }
+# Owner kinds in the evidence: "company" (corporate PSC), "legal_person" (such as a
+# government or a trust body) and "person" (an individual)
+COMPANY_FIELDS = ("country_registered", "place_registered", "legal_authority", "registration_number")
+LEGAL_PERSON_FIELDS = ("legal_form", "legal_authority")
+
+
+def _owner_flag(code, severity, points, problem, company, owner, identification,
+                owner_kind="company", **details) -> dict:
+    """A flag about a company or legal-person owner that cannot be followed."""
+    fields = LEGAL_PERSON_FIELDS if owner_kind == "legal_person" else COMPANY_FIELDS
+    filed = {key: identification.get(key) for key in fields}
     return _ownership_flag(
         code, severity, points,
         f"{owner['company_name']}, an owner of {_label(company)}, {problem}",
-        company, owner_name=owner["company_name"], **filed, **details,
+        company, owner_name=owner["company_name"], owner_kind=owner_kind, **filed, **details,
     )
 
 
-def non_uk_psc(company: dict, owner: dict, identification: dict, place: str) -> dict:
-    return _owner_flag("NON_UK_PSC", "medium", 15, f"is registered outside the UK ({owner['detail']})",
-                       company, owner, identification, jurisdiction=place)
+def _where(owner_kind: str) -> str:
+    return "is governed by law" if owner_kind == "legal_person" else "is registered"
 
 
-def high_risk_jurisdiction_psc(company: dict, owner: dict, identification: dict, place: str) -> dict:
+ADDRESS_SOURCE = "country taken from the owner's address"
+
+
+def _from_address(where: str, details: dict) -> str:
+    """When the country came from the owner's address rather than its identification,
+    say so in the reason and the evidence."""
+    if "address_country" not in details:
+        return where
+    details["country_source"] = ADDRESS_SOURCE
+    return f"{where}; {ADDRESS_SOURCE}"
+
+
+def _where_text(owner_kind: str, details: dict) -> str:
+    if owner_kind == "legal_person" and "address_country" in details:
+        return "is based"
+    return _where(owner_kind)
+
+
+def non_uk_psc(company: dict, owner: dict, identification: dict, place: str,
+               owner_kind: str = "company", **details) -> dict:
+    where = owner["detail"] if owner_kind == "company" else place
+    verb = _where_text(owner_kind, details)
+    where = _from_address(where, details)
+    return _owner_flag("NON_UK_PSC", "medium", 15, f"{verb} outside the UK ({where})",
+                       company, owner, identification, owner_kind, jurisdiction=place, **details)
+
+
+def high_risk_jurisdiction_psc(company: dict, owner: dict, identification: dict, place: str,
+                               owner_kind: str = "company", **details) -> dict:
+    verb = _where_text(owner_kind, details)
+    where = _from_address(place, details)
     return _owner_flag("HIGH_RISK_JURISDICTION_PSC", "high", 30,
-                       f"is registered in a high-risk or secrecy jurisdiction ({place})",
-                       company, owner, identification, jurisdiction=place)
+                       f"{verb} in a high-risk or secrecy jurisdiction ({where})",
+                       company, owner, identification, owner_kind, jurisdiction=place, **details)
 
 
 def uk_psc_no_number(company: dict, owner: dict, identification: dict) -> dict:
@@ -254,9 +294,40 @@ def uk_psc_no_number(company: dict, owner: dict, identification: dict) -> dict:
                        company, owner, identification)
 
 
-def jurisdiction_unclear(company: dict, owner: dict, identification: dict) -> dict:
-    return _owner_flag("JURISDICTION_UNCLEAR", "low", 5, "has an unclear place of registration",
-                       company, owner, identification)
+def jurisdiction_unclear(company: dict, owner: dict, identification: dict,
+                         owner_kind: str = "company", **details) -> dict:
+    problem = ("does not say under which country's law it is governed"
+               if owner_kind == "legal_person" else "has an unclear place of registration")
+    return _owner_flag("JURISDICTION_UNCLEAR", "low", 5, problem,
+                       company, owner, identification, owner_kind, **details)
+
+
+def _person_case(company: dict, owner: dict, country: str, place: str) -> dict:
+    return {"owner_name": owner["company_name"], "owner_kind": "person",
+            "country_of_residence": country, "jurisdiction": place}
+
+
+def owner_lives_overseas(company: dict, owner: dict, country: str, place: str) -> dict:
+    """An individual owner whose country of residence (not nationality) is outside the UK."""
+    return _ownership_flag(
+        "OWNER_LIVES_OVERSEAS", "low", 5,
+        f"{owner['company_name']}, an owner of {_label(company)}, lives outside the UK ({place})",
+        company, **_person_case(company, owner, country, place))
+
+
+def owner_lives_high_risk(company: dict, owner: dict, country: str, place: str) -> dict:
+    return _ownership_flag(
+        "HIGH_RISK_JURISDICTION_PSC", "high", 30,
+        f"{owner['company_name']}, an owner of {_label(company)}, lives in a high-risk or "
+        f"secrecy jurisdiction ({place})",
+        company, **_person_case(company, owner, country, place))
+
+
+def state_owner(company: dict, owner: dict, legal_form: str | None) -> dict:
+    return _ownership_flag(
+        "STATE_OWNER", "info", 0,
+        f"{owner['company_name']}, an owner of {_label(company)}, is a state or government body",
+        company, owner_name=owner["company_name"], legal_form=legal_form)
 
 
 def psc_name_mismatch(company: dict, owner: dict, actual_name: str) -> dict:
@@ -321,10 +392,17 @@ def ownership_depth_limit(node: dict) -> dict:
     )
 
 
-def no_psc_unexplained(node: dict) -> dict:
+LISTED_EXEMPTION_NOTE = ("Companies traded on a regulated market (such as the Main Market of the "
+                         "London Stock Exchange) are exempt from the PSC rules; check whether this "
+                         "company is or was listed")
+
+
+def no_psc_unexplained(node: dict, company_type: str | None = None) -> dict:
+    details = {"note": LISTED_EXEMPTION_NOTE} if company_type == "plc" else {}
     return _ownership_flag(
         "NO_PSC_UNEXPLAINED", "high", 25,
         f"{_label(node)} has no PSC, statement, or exemption: ownership is unknown", node,
+        **details,
     )
 
 
@@ -335,14 +413,19 @@ def sanctions_flag(result: str, case: dict) -> dict:
     who = f"{case['who']} ({case['subject_name']})"
     entry = f"list entry '{case['list_name']}' ({case['list_entry_id']}, {case['regime']})"
     if case["matched_on"] == "company_number":
-        basis = f"the company number of {who} is given in {entry}"
-    else:
-        basis = f"the name of {who} is {case['similarity']}% similar to {entry}"
-        if case["dob_comparison"] in ("match", "year_only"):
-            basis += ", and the date of birth " + (
-                "agrees" if case["dob_comparison"] == "match" else "year agrees")
-        elif case["dob_comparison"] == "not_available":
-            basis += "; no date of birth to compare"
+        # Not a name comparison: the list entry itself gives the number
+        whose = "this company's number" if case["who"] == "the company" \
+            else f"the company number of {who}"
+        return make_flag(
+            "SANCTIONS_MATCH", "hard_stop", 0,
+            f"The UK Sanctions List gives {whose} (entry {case['list_entry_id']}, "
+            f"{case['regime']}); a person must confirm", [("sanctions", case)])
+    basis = f"the name of {who} is {case['similarity']}% similar to {entry}"
+    if case["dob_comparison"] in ("match", "year_only"):
+        basis += ", and the date of birth " + (
+            "agrees" if case["dob_comparison"] == "match" else "year agrees")
+    elif case["dob_comparison"] == "not_available":
+        basis += "; no date of birth to compare"
     if result == "match":
         return make_flag("SANCTIONS_MATCH", "hard_stop", 0,
                          f"Strong possible match on the UK Sanctions List: {basis}; "
@@ -393,7 +476,9 @@ def rapid_changes(events: list[dict], created: date | None, limits: dict,
     return make_flag(
         "RAPID_CHANGES", "info" if listed_group else "medium", 0 if listed_group else limits["points"],
         reason,
-        [("event", {k: e[k] for k in ("date", "kind", "description", "link")}) for e in best],
+        [("event", {**{k: e[k] for k in ("date", "kind", "description", "link")},
+                    **({"filings": e["filings"]} if e.get("filings", 1) > 1 else {})})
+         for e in best],
     )
 
 
@@ -407,6 +492,10 @@ def is_director(officer: dict) -> bool:
     """Directors and their equivalents (such as LLP members), but not secretaries."""
     role = officer.get("officer_role") or ""
     return any(word in role for word in DIRECTOR_ROLE_WORDS)
+
+
+def is_llp_member(officer: dict) -> bool:
+    return (officer.get("officer_role") or "").startswith(("llp-", "corporate-llp-"))
 
 
 def is_corporate(officer: dict) -> bool:
@@ -521,9 +610,10 @@ def all_directors_overseas(officers: list[dict], foreign_owner: bool = False) ->
         places = find_jurisdictions(officer.get("country_of_residence"))
         if not any(place != UK for place in places):
             return None  # in the UK, or not known
+    who = "members" if all(is_llp_member(o) for o in people) else "directors"
     return make_flag(
         "ALL_DIRECTORS_OVERSEAS", "low", 5,
-        f"All active directors ({len(people)}) live outside the UK",
+        f"All active {who} ({len(people)}) live outside the UK",
         [_officer_case(o, country_of_residence=o.get("country_of_residence")) for o in people],
     )
 

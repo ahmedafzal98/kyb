@@ -313,11 +313,8 @@ def test_statement_ends_the_chain_and_ceased_statement_does_not():
 
 
 @pytest.mark.parametrize("kind, end", [
-    ("legal-person-person-with-significant-control", "legal_person"),
-    ("legal-person-with-significant-control", "legal_person"),
     ("super-secure-person-with-significant-control", "protected"),
     ("individual-beneficial-owner", "person"),
-    ("legal-person-beneficial-owner", "legal_person"),
     ("super-secure-beneficial-owner", "protected"),
     ("something-new", "other"),
 ])

@@ -8,7 +8,7 @@ from kyb.cache import ResponseCache
 from kyb.client import CompaniesHouseClient, api_settings
 from kyb.config import load_settings
 from kyb.filings import build_timeline, dissolution_details
-from kyb.jurisdictions import classify, list_version
+from kyb.jurisdictions import classify, is_state_owner, list_version
 from kyb.officers import OfficerChecks
 from kyb.ownership import (
     OwnershipTree, active_exemptions, company_numbers, is_active, ownership_summary, walk,
@@ -59,12 +59,21 @@ def psc_summary(psc: dict) -> dict:
         **_person(psc, "kind", "notified_on", "ceased_on"),
         "kind": psc.get("kind"),
         "natures_of_control": psc.get("natures_of_control") or [],
+        "state_owner": kind_is_state_owner(psc),
         "identification": {
             key: identification.get(key)
             for key in ("legal_form", "legal_authority", "country_registered",
                         "place_registered", "registration_number")
         } if identification else None,
     }
+
+
+def kind_is_state_owner(psc: dict) -> bool:
+    kind = psc.get("kind") or ""
+    if not kind.startswith(("legal-person-", "corporate-entity-")):
+        return False
+    return is_state_owner(psc.get("name"), section(psc, "identification").get("legal_form"),
+                          legal_person=kind.startswith("legal-person-"))
 
 
 def statement_summary(statement: dict) -> dict:
@@ -187,7 +196,11 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
     active_statements = [s for s in raw["psc_statements"] if is_active(s)]
     tree = OwnershipTree(client, company_number)
     active_officers = [o for o in raw["officers"] if not o.get("resigned_on")]
-    foreign_owner = any(f["code"] in FOREIGN_OWNER_FLAGS for f in tree.flags)
+    # Only company and legal-person owners: an individual owner living abroad is flagged on
+    # its own (OWNER_LIVES_OVERSEAS) and does not explain overseas directors away
+    foreign_owner = any(f["code"] in FOREIGN_OWNER_FLAGS
+                        and any(e["value"].get("owner_kind") != "person" for e in f["evidence"])
+                        for f in tree.flags)
     checks = OfficerChecks(client, company, active_officers, company_numbers(tree.root), today,
                            foreign_owner=foreign_owner)
 

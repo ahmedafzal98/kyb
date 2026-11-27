@@ -8,7 +8,7 @@ import re
 from rapidfuzz import fuzz
 
 from kyb import rules
-from kyb.jurisdictions import classify, normalise_text
+from kyb.jurisdictions import classify, is_high_risk, is_state_owner, normalise_text, residence
 from kyb.profile import section
 
 MAX_DEPTH = 5
@@ -150,7 +150,7 @@ class OwnershipTree:
         if pscs:
             node["children"] = [self._psc(p, node, path) for p in pscs]
         else:
-            self._end_without_psc(number, node)
+            self._end_without_psc(number, node, company.get("type"))
         return node
 
     def _psc(self, psc: dict, parent: dict, path: tuple) -> dict:
@@ -161,8 +161,12 @@ class OwnershipTree:
         # Kinds end in "-person-with-significant-control" or "-beneficial-owner"
         if kind.startswith("individual-"):
             leaf["end"] = "person"
+            self._residence(psc, parent, leaf)
         elif kind.startswith("corporate-entity-"):
             identification = section(psc, "identification")
+            if is_state_owner(psc.get("name"), identification.get("legal_form"), legal_person=False):
+                leaf["state_owner"] = True
+                self._flag(rules.state_owner(parent, leaf, identification.get("legal_form")))
             jurisdiction, place = classify(identification)
             number = normalise_number(identification.get("registration_number"))
             if jurisdiction == "uk" and number:
@@ -184,13 +188,54 @@ class OwnershipTree:
                 self._flag(rules.non_uk_psc(parent, leaf, identification, place))
         elif kind.startswith("legal-person-"):
             leaf["end"] = "legal_person"
+            self._legal_person(psc, parent, leaf)
         elif kind.startswith("super-secure-"):
             leaf["end"], leaf["company_name"] = "protected", psc.get("name") or "Details protected"
         else:
             leaf["end"], leaf["detail"] = "other", kind
         return leaf
 
-    def _end_without_psc(self, number: str, node: dict) -> None:
+    def _residence(self, psc: dict, parent: dict, leaf: dict) -> None:
+        """An individual owner: only the country of residence counts, never nationality.
+        A missing or unknown country raises nothing."""
+        country = psc.get("country_of_residence")
+        place = residence(country)
+        if not place:
+            return
+        leaf["detail"] = f"lives in {place}"
+        if is_high_risk(place):
+            self._flag(rules.owner_lives_high_risk(parent, leaf, country, place))
+        else:
+            self._flag(rules.owner_lives_overseas(parent, leaf, country, place))
+
+    def _legal_person(self, psc: dict, parent: dict, leaf: dict) -> None:
+        """A legal person (such as a government or a body set up by law) has no company
+        number to follow. Its identification gives a legal form and the law that governs
+        it; the country of its address is used only if that law names no country. The
+        name alone is never used to find a country."""
+        identification = section(psc, "identification")
+        legal_form = identification.get("legal_form")
+        if is_state_owner(psc.get("name"), legal_form, legal_person=True):
+            leaf["state_owner"] = True
+            self._flag(rules.state_owner(parent, leaf, legal_form))
+        jurisdiction, place = classify({"legal_authority": identification.get("legal_authority")})
+        extra = {}
+        if jurisdiction == "unclear":
+            country = section(psc, "address").get("country")
+            jurisdiction, place = classify({"country_registered": country})
+            extra = {"address_country": country} if jurisdiction != "unclear" else {}
+        leaf["jurisdiction"] = jurisdiction
+        if jurisdiction == "uk":
+            return
+        if jurisdiction == "unclear":
+            leaf["detail"] = "country not given"
+            self._flag(rules.jurisdiction_unclear(parent, leaf, identification, "legal_person"))
+            return
+        leaf["detail"] = place
+        make = rules.high_risk_jurisdiction_psc if jurisdiction == "high_risk" else rules.non_uk_psc
+        self._flag(make(parent, leaf, identification, place, "legal_person", **extra))
+
+    def _end_without_psc(self, number: str, node: dict, company_type: str | None = None) -> None:
         exemptions = active_exemptions(self.client.get_exemptions(number))
         if exemptions:
             node["end"], node["detail"] = "exemption", ", ".join(e["type"] for e in exemptions)
@@ -202,7 +247,7 @@ class OwnershipTree:
             return
         node["end"] = "unexplained"
         node["detail"] = "no PSC, statement or exemption"
-        self._flag(rules.no_psc_unexplained(node))
+        self._flag(rules.no_psc_unexplained(node, company_type))
 
 
 END_TEXT = {

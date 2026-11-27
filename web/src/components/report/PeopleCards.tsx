@@ -2,7 +2,8 @@ import { Building2, Globe, MapPin, OctagonX, TriangleAlert } from "lucide-react"
 
 import { Term } from "./Term";
 import { ControlSummary } from "./ControlSummary";
-import { formatDate, isLimitedPartnership, officersHeading, ownersHeading, sentenceCase, words } from "@/lib/format";
+import { StateOwnerBadge } from "./StateOwnerBadge";
+import { formatDate, isLimitedPartnership, officersHeading, ownersHeading, roleName, sentenceCase, tidyTitle, words } from "@/lib/format";
 import { type PersonBadge, badgesFor, initials } from "@/lib/personFlags";
 import { groupOfficers, isCompanyRole, isIndividualKind, ownerFor, ownerRole, pscName } from "@/lib/people";
 import type { Appointments, Report } from "@/lib/types";
@@ -46,6 +47,15 @@ export function groupLabel(companyName: string): string {
   return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
 }
 
+/** Companies that are neither active nor dissolved: closed, or in liquidation,
+ * administration or another insolvency process. */
+export const OTHER_STATUS = "closed or in insolvency";
+
+/** "LLP designated member since 1 Jan 2020" */
+export function roleSince(role: string | null, appointed: string | null): string {
+  return `${sentenceCase(roleName(role).replace(/ \(a company\)$/, ""))} since ${formatDate(appointed)}`;
+}
+
 /** Other companies as a stacked bar: the same group (calm), then companies outside the
  * group, where only dissolved ones use a warning colour. The numbers are also in words. */
 export function OtherCompaniesBar({ a, group }: { a: Appointments | null; group: string }) {
@@ -56,7 +66,7 @@ export function OtherCompaniesBar({ a, group }: { a: Appointments | null; group:
   const outDissolved = out.dissolved ?? a.dissolved;
   const outOther = out.other ?? a.other;
   const outTotal = out.total ?? a.total;
-  const outParts = [[outActive, "active"], [outDissolved, "dissolved"], [outOther, "other"]].filter(([n]) => n) as [number, string][];
+  const outParts = [[outActive, "active"], [outDissolved, "dissolved"], [outOther, OTHER_STATUS]].filter(([n]) => n) as [number, string][];
   const outText = outParts.map(([n, w]) => `${n} ${w}`).join(", ");
   const total = `${a.total} other ${a.total === 1 ? "company" : "companies"}`;
   const text = !a.total ? "No other companies"
@@ -69,7 +79,7 @@ export function OtherCompaniesBar({ a, group }: { a: Appointments | null; group:
     { key: "group", n: a.same_group, colour: "var(--info-border)", label: `same group (${group})` },
     { key: "active", n: outActive, colour: "#94a3b8", label: `${outside}active` },
     { key: "dissolved", n: outDissolved, colour: "var(--medium)", label: `${outside}dissolved` },
-    { key: "other", n: outOther, colour: "#cbd5e1", label: `${outside}other` },
+    { key: "other", n: outOther, colour: "#cbd5e1", label: `${outside}${OTHER_STATUS}` },
   ].filter((s) => s.n > 0);
   return (
     <div className="mt-3">
@@ -98,8 +108,8 @@ function Place({ nationality, residence }: { nationality?: string | null; reside
   if (!nationality && !residence) return null;
   return (
     <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-      {nationality && <span className="inline-flex items-center gap-1"><Globe aria-hidden="true" className="size-3.5" />{nationality.split(/\s*,\s*/).join(", ")}</span>}
-      {residence && <span className="inline-flex items-center gap-1"><MapPin aria-hidden="true" className="size-3.5" />Lives in {residence}</span>}
+      {nationality && <span className="inline-flex items-center gap-1"><Globe aria-hidden="true" className="size-3.5" />{nationality.split(/\s*,\s*/).map(tidyTitle).join(", ")}</span>}
+      {residence && <span className="inline-flex items-center gap-1"><MapPin aria-hidden="true" className="size-3.5" />Lives in {tidyTitle(residence)}</span>}
     </p>
   );
 }
@@ -108,10 +118,12 @@ export function PeopleCards({ report }: { report: Report }) {
   const status = report.company.company_status;
   const cards = groupOfficers(report.active_officers);
   const partnership = isLimitedPartnership(report.company);
+  const members = report.active_officers.length > 0 && report.active_officers.every((o) => /^(corporate-)?llp-/.test(o.role ?? ""));
+  const heading = members ? officersHeading(status).replace("Officers", "Members").replace("officers", "members") : officersHeading(status);
   return (
     <>
       <h3 className="mb-3 font-semibold text-foreground">
-        {partnership && cards.length === 0 ? "Partners" : `${officersHeading(status)} (${cards.length})`}
+        {partnership && cards.length === 0 ? "Partners" : `${heading} (${cards.length})`}
       </h3>
       {cards.length === 0 && (
         <p className="text-foreground">
@@ -145,7 +157,7 @@ export function PeopleCards({ report }: { report: Report }) {
                   </div>
                   <Place nationality={nationality} residence={residence} />
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {card.officers.map((o) => `${sentenceCase(words(o.role).replace(/^corporate /, ""))} since ${formatDate(o.appointed_on)}`).join(" · ")}
+                    {card.officers.map((o) => roleSince(o.role, o.appointed_on)).join(" · ")}
                   </p>
                   {due && <p className="mt-1 text-xs text-muted-foreground">Identity verification due by {formatDate(due)}</p>}
                   {owner && <ControlSummary codes={owner.natures_of_control} className="mt-2 text-sm" />}
@@ -190,6 +202,7 @@ export function PeopleCards({ report }: { report: Report }) {
           const name = pscName(p);
           const kind = individual ? "Individual" : (p.kind ?? "").startsWith("legal-person") ? "Legal person" : "Company";
           const registered = p.identification?.country_registered;
+          const law = (p.kind ?? "").startsWith("legal-person") ? p.identification?.legal_authority : null;
           return (
             <li key={i} className="rounded-xl border bg-card p-4 shadow-xs print:break-inside-avoid print:shadow-none">
               <div className="flex gap-3">
@@ -202,7 +215,9 @@ export function PeopleCards({ report }: { report: Report }) {
                   </div>
                   {individual
                     ? <Place nationality={p.nationality} residence={p.country_of_residence} />
-                    : registered && <p className="mt-1 text-xs text-muted-foreground">Registered in {registered}</p>}
+                    : registered ? <p className="mt-1 text-xs text-muted-foreground">Registered in {tidyTitle(registered)}</p>
+                      : law && <p className="mt-1 text-xs text-muted-foreground">Governed by: {tidyTitle(law)}</p>}
+                  {p.state_owner && <StateOwnerBadge className="mt-2" />}
                   <ControlSummary codes={p.natures_of_control} className="mt-2 text-sm" />
                 </div>
               </div>

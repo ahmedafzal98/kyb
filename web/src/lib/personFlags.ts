@@ -11,6 +11,7 @@ const BADGE: Record<string, string> = {
   ALL_DIRECTORS_OVERSEAS: "Lives outside the UK",
   HIGH_RISK_JURISDICTION_PSC: "Secrecy or high-risk jurisdiction",
   NON_UK_PSC: "Registered outside the UK",
+  OWNER_LIVES_OVERSEAS: "Lives outside the UK",
   SANCTIONS_MATCH: "Strong possible sanctions match",
   SANCTIONS_POSSIBLE_MATCH: "Possible sanctions match",
 };

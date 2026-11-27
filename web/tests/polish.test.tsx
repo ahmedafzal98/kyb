@@ -84,24 +84,20 @@ function fact(label: string): HTMLElement {
 
 describe("1. every flag's evidence renders", () => {
   it.each(ALL_FLAGS.map((f) => [f.code, f] as const))("%s has no empty evidence item", (_, flag) => {
-    const { container } = render(<EvidenceList evidence={flag.evidence} fullReason={flag.reason} />);
+    const { container } = render(<EvidenceList flag={flag} fullReason={flag.reason} />);
     const items = container.querySelectorAll("li");
-    expect(items.length).toBe(flag.evidence.filter((e) => e.value !== null && e.value !== "").length);
     for (const item of items) {
       const lines = (item.textContent ?? "").trim();
       expect(lines).not.toMatch(/:\s*$/);                   // no label without a value
       expect(lines.length).toBeGreaterThan(3);
-      for (const dd of item.querySelectorAll("dd")) expect(dd.textContent?.trim()).not.toBe("");
     }
   });
 
-  it("ALL_DIRECTORS_OVERSEAS shows the director as a group of facts, not a bare label", () => {
+  it("ALL_DIRECTORS_OVERSEAS names the director and where they live in one sentence", () => {
     const flag = DISSOLVED.red_flags[1];
-    const { container } = render(<EvidenceList evidence={flag.evidence} names={new Map([["SMITH, Jane Anne, Mrs.", "Jane Anne Smith"]])} />);
+    const { container } = render(<EvidenceList flag={flag} names={new Map([["SMITH, Jane Anne, Mrs.", "Jane Anne Smith"]])} />);
     const item = container.querySelector("li")!;
-    expect(item).toHaveTextContent("officer");
-    expect(item).toHaveTextContent("nameJane Anne Smith");
-    expect(item).toHaveTextContent("country of residencePakistan");
+    expect(item).toHaveTextContent("Jane Anne Smith, director, lives in Pakistan.");
   });
 });
 

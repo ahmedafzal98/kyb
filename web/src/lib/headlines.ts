@@ -11,16 +11,62 @@ function count(n: number, one: string, many: string): string {
   return n === 1 ? one : many.replace("{}", String(n));
 }
 
+/** LLP members are not directors: word the flag for who they are. */
+export function membersOrDirectors(flag: Flag): { one: string; many: string } {
+  const roles = values(flag).map((v) => String(v.role ?? ""));
+  return roles.length && roles.every((r) => /^(corporate-)?llp-/.test(r))
+    ? { one: "member", many: "members" } : { one: "director", many: "directors" };
+}
+
 function places(flag: Flag): string {
   const list = [...new Set(values(flag).map((v) => String(v.jurisdiction ?? "")).filter(Boolean))];
   return list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0] ?? "another country";
 }
 
+type OwnerKind = "company" | "person" | "legal_person";
+
+function kinds(flag: Flag): Set<OwnerKind> {
+  return new Set(values(flag).map((v) => (v.owner_kind as OwnerKind) ?? "company"));
+}
+
+/** "is registered in", "lives in" or "is governed by law in", by the kind of owner. */
+function ownerVerb(flag: Flag, many: boolean): string | null {
+  const all = kinds(flag);
+  if (all.size !== 1) return null;
+  const kind = [...all][0];
+  if (kind === "person") return many ? "live in" : "lives in";
+  if (kind === "legal_person") {
+    const fromAddress = values(flag).every((v) => v.country_source);
+    return fromAddress ? (many ? "are based in" : "is based in") : (many ? "are governed by law in" : "is governed by law in");
+  }
+  return many ? "are registered in" : "is registered in";
+}
+
+function ownerSubject(flag: Flag): string {
+  return count(flag.evidence.length, "An owner", "{} owners");
+}
+
+/** The UK Sanctions List gives a company number: worded as a fact about the list. */
+export function companyNumberSanctions(flag: Flag): Values | undefined {
+  return values(flag).find((v) => v.matched_on === "company_number");
+}
+
 const HEADLINES: Record<string, (f: Flag) => string> = {
   NOT_ACTIVE: (f) => plainWording(f.reason),
-  HIGH_RISK_JURISDICTION_PSC: (f) =>
-    `${count(f.evidence.length, "An owner is", "{} owners are")} registered in ${places(f)}, a high-risk or secrecy jurisdiction`,
-  NON_UK_PSC: (f) => `${count(f.evidence.length, "An owner is", "{} owners are")} registered outside the UK (${places(f)})`,
+  HIGH_RISK_JURISDICTION_PSC: (f) => {
+    const many = f.evidence.length > 1;
+    const verb = ownerVerb(f, many);
+    if (!verb) return `${ownerSubject(f)} are linked to high-risk or secrecy jurisdictions (${places(f)})`;
+    return `${ownerSubject(f)} ${verb} ${places(f)}, ${many && places(f).includes(" and ") ? "high-risk or secrecy jurisdictions" : "a high-risk or secrecy jurisdiction"}`;
+  },
+  NON_UK_PSC: (f) => {
+    const many = f.evidence.length > 1;
+    const verb = ownerVerb(f, many);
+    const outside = verb ? verb.replace(/ in$/, "") : "are linked to countries";
+    return `${ownerSubject(f)} ${outside} outside the UK (${places(f)})`;
+  },
+  OWNER_LIVES_OVERSEAS: (f) => `${count(f.evidence.length, "An owner lives", "{} owners live")} outside the UK (${places(f)})`,
+  STATE_OWNER: (f) => `${count(f.evidence.length, "An owner is a state or government body", "{} owners are state or government bodies")}`,
   UK_PSC_NO_NUMBER: (f) => `${count(f.evidence.length, "A UK owner has", "{} UK owners have")} no usable company number`,
   JURISDICTION_UNCLEAR: (f) => `${count(f.evidence.length, "An owner's", "{} owners'")} place of registration is unclear`,
   PSC_NAME_MISMATCH: (f) => `${count(f.evidence.length, "An owner's name does", "{} owners' names do")} not match the company number given`,
@@ -47,11 +93,19 @@ const HEADLINES: Record<string, (f: Flag) => string> = {
   MANY_NEW_APPOINTMENTS: (f) => count(f.evidence.length, `A director started ${values(f)[0]?.new_last_12_months} other appointments in the last 12 months`,
     "{} directors started several other appointments in the last 12 months"),
   CORPORATE_DIRECTOR: (f) => count(f.evidence.length, "An officer is a company, not a person", "{} officers are companies, not people"),
-  IDV_INCOMPLETE: (f) => count(f.evidence.length, "A director's identity verification is past its due date",
-    "{} directors' identity verification is past its due date"),
-  ALL_DIRECTORS_OVERSEAS: () => "All the directors live outside the UK",
+  IDV_INCOMPLETE: (f) => {
+    const who = membersOrDirectors(f);
+    return count(f.evidence.length, `A ${who.one}'s identity verification is past its due date`,
+      `{} ${who.many}' identity verification is past its due date`);
+  },
+  ALL_DIRECTORS_OVERSEAS: (f) => `All the ${membersOrDirectors(f).many} live outside the UK`,
   RAPID_CHANGES: (f) => `${f.evidence.length} significant changes within 90 days${f.severity === "info" ? " (listed group)" : ""}`,
-  SANCTIONS_MATCH: () => "Strong possible match on the UK Sanctions List; a person must confirm",
+  SANCTIONS_MATCH: (f) => {
+    const byNumber = companyNumberSanctions(f);
+    if (!byNumber) return "Strong possible match on the UK Sanctions List; a person must confirm";
+    const whose = byNumber.who === "the company" ? "this company's number" : `the company number of ${byNumber.who}`;
+    return `The UK Sanctions List gives ${whose} (entry ${byNumber.list_entry_id}); a person must confirm`;
+  },
   SANCTIONS_POSSIBLE_MATCH: (f) => `${count(f.evidence.length, "A possible match", "{} possible matches")} on the UK Sanctions List; a person must confirm`,
   REGULATED_SIC: () => "It lists a financial services activity",
   HIGH_RISK_ACTIVITY: () => "It lists a higher-risk activity",

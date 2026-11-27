@@ -34,7 +34,7 @@ describe("other companies: same group first", () => {
   it("without same-group companies the legend just says active and dissolved", () => {
     const a = { ...TESCO_LIKE, same_group: 0, outside_group: { new_last_12_months: 0, total: 117, active: 61, dissolved: 52, other: 4 } };
     const { container } = render(<OtherCompaniesBar a={a} group="Tesco" />);
-    expect(container).toHaveTextContent("117 other companies (61 active, 52 dissolved, 4 other)");
+    expect(container).toHaveTextContent("117 other companies (61 active, 52 dissolved, 4 closed or in insolvency)");
     expect(container).not.toHaveTextContent("outside");
   });
 

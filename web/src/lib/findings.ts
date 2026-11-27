@@ -1,5 +1,6 @@
 import { companyTypeName } from "./companyType";
-import { formatAge, formatDate, isLimitedPartnership, sentenceCase, words } from "./format";
+import { formatAge, formatDate, isLimitedPartnership, statusLabel, statusPhrase } from "./format";
+import { companyNumberSanctions } from "./headlines";
 import type { GlossaryKey } from "./glossary";
 import type { Flag, Report } from "./types";
 
@@ -31,6 +32,25 @@ function countText(n: number, one: string, many: string) {
   return n === 1 ? `1 ${one}` : `${n} ${many}`;
 }
 
+function placesOf(f: Flag): string {
+  const list = [...new Set(values(f).map((v) => String(v.jurisdiction ?? "")))].filter(Boolean);
+  return list.join(" and ");
+}
+
+/** "Owner lives in Russia", "1 company in Belize", "Owner governed by law in Iran" */
+function ownerShort(f: Flag, fallback: string): string {
+  const all = new Set(values(f).map((v) => String(v.owner_kind ?? "company")));
+  const n = f.evidence.length;
+  const where = placesOf(f) || fallback;
+  if (all.size > 1) return `${countText(n, "owner", "owners")} linked to ${where}`;
+  const kind = [...all][0];
+  if (kind === "person") return n === 1 ? `Owner lives in ${where}` : `${n} owners live in ${where}`;
+  if (kind === "legal_person") return n === 1 ? `Owner governed by law in ${where}` : `${n} owners governed by law in ${where}`;
+  return `${countText(n, "company", "companies")} in ${where}`;
+}
+
+const LLP_ROLE = /^(corporate-)?llp-/;
+
 /** Short words for each flag, for the key findings cards. */
 const SHORT: Record<string, (f: Flag) => string> = {
   INSOLVENCY_HISTORY: () => "Insolvency on record",
@@ -56,22 +76,20 @@ const SHORT: Record<string, (f: Flag) => string> = {
   PSC_NAME_MISMATCH: () => "An owner's name and number do not match",
   OWNER_NOT_FOUND: () => "An owner's company number was not found",
   PARENT_NOT_ACTIVE: () => "A parent company is not active",
-  HIGH_RISK_JURISDICTION_PSC: (f) => {
-    const places = [...new Set(values(f).map((v) => String(v.jurisdiction ?? "")))].filter(Boolean);
-    return `${countText(f.evidence.length, "company", "companies")} in ${places.join(" and ") || "a secrecy jurisdiction"}`;
-  },
-  NON_UK_PSC: (f) => {
-    const places = [...new Set(values(f).map((v) => String(v.jurisdiction ?? "")))].filter(Boolean);
-    return `${countText(f.evidence.length, "owner", "owners")} outside the UK (${places.join(", ")})`;
-  },
+  HIGH_RISK_JURISDICTION_PSC: (f) => ownerShort(f, "a secrecy jurisdiction"),
+  NON_UK_PSC: (f) => ownerShort(f, "another country"),
+  OWNER_LIVES_OVERSEAS: (f) => ownerShort(f, "another country"),
   NOMINEE_DIRECTOR_PATTERN: () => "Many short, dissolved appointments",
-  MANY_DIRECTORSHIPS: () => "A director has many other companies",
+  MANY_DIRECTORSHIPS: (f) => values(f).every((v) => LLP_ROLE.test(String(v.role ?? "")))
+    ? "A member has many other companies" : "A director has many other companies",
   MANY_NEW_APPOINTMENTS: () => "Many new appointments in 12 months",
   CORPORATE_DIRECTOR: () => "An officer is a company",
   IDV_INCOMPLETE: () => "Identity verification overdue",
-  ALL_DIRECTORS_OVERSEAS: () => "All directors live outside the UK",
+  ALL_DIRECTORS_OVERSEAS: (f) => values(f).every((v) => LLP_ROLE.test(String(v.role ?? "")))
+    ? "All members live outside the UK" : "All directors live outside the UK",
   RAPID_CHANGES: (f) => `${f.evidence.length} changes within 90 days`,
-  SANCTIONS_MATCH: () => "Strong possible match: a person must confirm",
+  SANCTIONS_MATCH: (f) => companyNumberSanctions(f)
+    ? "Company number on the list: a person must confirm" : "Strong possible match: a person must confirm",
   SANCTIONS_POSSIBLE_MATCH: () => "Possible match: a person must confirm",
 };
 
@@ -104,6 +122,11 @@ export function keyFindings(report: Report): Finding[] {
   const ends = new Set<string>();
   const walk = (n: Report["ownership"]) => { if (n.end) ends.add(n.end); n.children.forEach(walk); };
   walk(report.ownership);
+  const llp = report.active_officers.length > 0 && report.active_officers.every((o) => LLP_ROLE.test(o.role ?? ""));
+  const changeCount = report.timeline.events.length;
+  const changesPass = changeCount
+    ? `${countText(changeCount, "change", "changes")}, none unusual`
+    : `No changes in the last ${report.timeline.months} months`;
   const ownershipPass = ends.has("exemption") ? "Ends at a listed company"
     : ends.size === 1 && ends.has("person") ? "Ends at named people"
       : `${countText(report.active_pscs.length, "owner", "owners")} on record`;
@@ -112,7 +135,7 @@ export function keyFindings(report: Report): Finding[] {
     { id: "status", label: "Company status", section: "summary",
       status: active ? (about("STATUS_UNKNOWN").length ? "warn" : "pass") : "fail",
       detail: active ? `Active · ${companyTypeName(c.type)}`.slice(0, MAX_DETAIL)
-        : DISSOLVED_HOW[c.dissolution?.kind ?? ""] ?? `${sentenceCase(words(status)) || "Status unknown"}` },
+        : DISSOLVED_HOW[c.dissolution?.kind ?? ""] ?? statusLabel(status) },
     line("insolvency", "Insolvency", "summary", ["INSOLVENCY_HISTORY"], "No insolvency on record"),
     line("age", "Age", "summary", ["YOUNG_COMPANY"],
       c.age_months === null ? "Not known" : `${formatAge(c.age_months)} old · since ${formatDate(c.date_of_creation)}`),
@@ -124,12 +147,12 @@ export function keyFindings(report: Report): Finding[] {
       ["NO_PSC_UNEXPLAINED", "CIRCULAR_OWNERSHIP", "UK_PSC_NO_NUMBER", "JURISDICTION_UNCLEAR", "PSC_NAME_MISMATCH",
         "OWNER_NOT_FOUND", "PARENT_NOT_ACTIVE"], ownershipPass, "psc"),
     line("overseas", "Overseas or secrecy-jurisdiction owners", "ownership",
-      ["HIGH_RISK_JURISDICTION_PSC", "NON_UK_PSC"], "No overseas company owners", "secrecyJurisdiction"),
-    line("directors", "Directors' history", "people",
+      ["HIGH_RISK_JURISDICTION_PSC", "NON_UK_PSC", "OWNER_LIVES_OVERSEAS"], "No owners outside the UK", "secrecyJurisdiction"),
+    line("directors", llp ? "Members' history" : "Directors' history", "people",
       ["NOMINEE_DIRECTOR_PATTERN", "MANY_DIRECTORSHIPS", "MANY_NEW_APPOINTMENTS", "CORPORATE_DIRECTOR", "IDV_INCOMPLETE",
         "ALL_DIRECTORS_OVERSEAS"],
       isLimitedPartnership(c) && !report.active_officers.length ? "No directors: normal for a partnership" : "No unusual patterns"),
-    line("changes", "Recent changes", "timeline", ["RAPID_CHANGES"], `None unusual in the last ${report.timeline.months} months`),
+    line("changes", "Recent changes", "timeline", ["RAPID_CHANGES"], changesPass),
   ];
   const sanctions = line("sanctions", "UK Sanctions List", "sanctions", ["SANCTIONS_MATCH", "SANCTIONS_POSSIBLE_MATCH"],
     `No matches (${countText(report.sanctions.names_checked, "name", "names")} checked)`);
@@ -140,9 +163,17 @@ export function keyFindings(report: Report): Finding[] {
   findings.push(sanctions);
   // A company that has ended has no filings due: "on time" would be misleading
   const filings = findings.find((f) => f.id === "filings")!;
+  const pausedOverdue = flags.some((f) => f.code === "OVERDUE_FILINGS" && f.severity === "info");
   if (!active && filings.status === "pass") {
     filings.status = "na";
-    filings.detail = `None due: the company is ${words(status) || "not active"}`;
+    filings.detail = pausedOverdue ? "Overdue: not usually filed during insolvency"
+      : `None due: the company ${status ? statusPhrase(status) : "is not active"}`;
+  }
+  // A partnership does not have to give a business activity
+  const activity = findings.find((f) => f.id === "activity")!;
+  if (isLimitedPartnership(c) && !c.sic_descriptions.length && activity.status === "pass") {
+    activity.status = "na";
+    activity.detail = "Not required for a partnership";
   }
   return findings;
 }

@@ -17,7 +17,7 @@ import { Fact, Section } from "./Section";
 import { summariseControl } from "@/lib/control";
 import {
   ceasedLabel, checkedSummary, plainWording, companyUrl, controlText, formatAge, formatDate, formatDateTime,
-  formatTimeRange, isLimitedPartnership, sentenceCase, sortFlags, words,
+  formatTimeRange, isLimitedPartnership, sentenceCase, sortFlags, statusLabel, words,
 } from "@/lib/format";
 import { displayPersonName, nameMap } from "@/lib/people";
 import type { OwnershipNode, Report } from "@/lib/types";
@@ -29,7 +29,7 @@ function Flags({ report }: { report: Report }) {
   const counted = report.red_flags.filter((f) => f.severity !== "info");
   return (
     <Section id="flags" title={`Red flags (${counted.length})`}>
-      <FlagGroups flags={sortFlags(report.red_flags)} names={[...nameMap(report)]} checked={checkedSummary(report)} />
+      <FlagGroups flags={sortFlags(report.red_flags)} names={[...nameMap(report)]} checked={checkedSummary(report)} company={report.company} />
     </Section>
   );
 }
@@ -45,7 +45,7 @@ function Summary({ report }: { report: Report }) {
   return (
     <Section id="summary" title="Company summary">
       <dl>
-        <Fact label="Status"><span className="capitalize">{words(c.company_status) || "not available"}</span></Fact>
+        <Fact label="Status">{c.company_status ? statusLabel(c.company_status) : "not available"}</Fact>
         <Fact label="Type">{companyTypeName(c.type)}</Fact>
         <Fact label="Created">{formatDate(c.date_of_creation)} ({formatAge(c.age_months)} old)</Fact>
         {c.date_of_cessation && <Fact label={ceasedLabel(c.company_status)}>{formatDate(c.date_of_cessation)}</Fact>}

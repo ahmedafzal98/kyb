@@ -1,6 +1,6 @@
 import { ExternalLink, OctagonX, ShieldCheck, ShieldQuestion, TriangleAlert } from "lucide-react";
 
-import { formatDate, plainWording, words } from "@/lib/format";
+import { formatDate, plainWording, sentenceCase, words } from "@/lib/format";
 import { displayPersonName, withDisplayNames } from "@/lib/people";
 import type { Report, SanctionsMatch } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -20,8 +20,32 @@ function listDate(value?: string | null): string {
   return m ? formatDate(`${m[3]}-${m[2]}-${m[1]}`) : value || "not given";
 }
 
-function MatchCard({ m, names }: { m: SanctionsMatch; names: Map<string, string> }) {
-  const strong = m.result === "match";
+/** One list entry can match on several things: the company number, the name, a previous name. */
+export function groupByEntry(matches: SanctionsMatch[]): SanctionsMatch[][] {
+  const groups = new Map<string, SanctionsMatch[]>();
+  for (const m of matches) groups.set(m.list_entry_id, [...(groups.get(m.list_entry_id) ?? []), m]);
+  return [...groups.values()];
+}
+
+/** "company number", "a previous name (MELLI IRAN PLC)", "the name of a director (Jane Smith, 91% similar)" */
+export function matchedOnText(m: SanctionsMatch, names: Map<string, string> = new Map()): string {
+  if (m.matched_on === "company_number") return m.who === "the company" ? "company number" : `the company number of ${m.who} (${m.subject_name})`;
+  const name = withDisplayNames(m.subject_name, names) + (m.similarity < 100 ? `, ${m.similarity}% similar` : "");
+  if (m.who === "a previous name of the company") return `a previous name (${name})`;
+  if (m.who === "the company") return `the company name (${name})`;
+  return `the name of ${m.who} (${name})`;
+}
+
+function joinAnd(parts: string[]): string {
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] ?? "";
+}
+
+function MatchCard({ group, names }: { group: SanctionsMatch[]; names: Map<string, string> }) {
+  const strong = group.some((m) => m.result === "match");
+  const first = group[0];
+  const records = [...new Map(group.map((m) => [`${m.who}|${m.subject_name}`, m])).values()];
+  const people = group.filter((m) => m.dob_comparison !== "not_applicable" && m.matched_on !== "company_number");
+  const listNames = [...new Set(group.map((m) => m.list_name).filter(Boolean))];
   return (
     <li className={cn("rounded-xl border p-4 print:break-inside-avoid", strong ? "border-high-border bg-high-soft" : "border-medium-border bg-medium-soft")}>
       <p className={cn("flex items-center gap-2 font-semibold", strong ? "text-high-text" : "text-medium-text")}>
@@ -31,22 +55,30 @@ function MatchCard({ m, names }: { m: SanctionsMatch; names: Map<string, string>
       <div className="mt-3 grid gap-3 @lg:grid-cols-2">
         <div className="rounded-lg border bg-card p-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Our record</p>
-          <p className="mt-1 font-semibold text-foreground">{withDisplayNames(m.subject_name, names)}</p>
-          <p className="text-sm text-muted-foreground">{words(m.who).replace(/^./, (c) => c.toUpperCase())}</p>
+          {records.map((m, i) => (
+            <div key={i} className={cn(i > 0 && "mt-2")}>
+              <p className="mt-1 font-semibold text-foreground">{withDisplayNames(m.subject_name, names)}</p>
+              <p className="text-sm text-muted-foreground">{sentenceCase(m.who)}</p>
+            </div>
+          ))}
         </div>
         <div className="rounded-lg border bg-card p-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">UK Sanctions List entry</p>
-          <p className="mt-1 font-semibold text-foreground">{m.list_name ?? "Name not given"}</p>
-          <p className="text-sm text-muted-foreground">Entry {m.list_entry_id}{m.designated_on && ` · designated ${listDate(m.designated_on)}`}</p>
+          <p className="mt-1 font-semibold text-foreground">{listNames.join(" / ") || "Name not given"}</p>
+          <p className="text-sm text-muted-foreground">Entry {first.list_entry_id}{first.designated_on && ` · designated ${listDate(first.designated_on)}`}</p>
         </div>
       </div>
       <dl className="mt-3 grid gap-x-4 gap-y-1 text-sm @lg:grid-cols-[10rem_1fr]">
         <dt className="font-medium text-foreground">Matched on</dt>
-        <dd>{m.matched_on === "company_number" ? "The company number is given in the list entry" : `Name, ${m.similarity}% similar`}</dd>
-        <dt className="font-medium text-foreground">Date of birth</dt>
-        <dd>{DOB_TEXT[m.dob_comparison] ?? words(m.dob_comparison)}</dd>
+        <dd>{sentenceCase(joinAnd(group.map((m) => matchedOnText(m, names))))}</dd>
+        {people.length > 0 && (
+          <>
+            <dt className="font-medium text-foreground">Date of birth</dt>
+            <dd>{DOB_TEXT[people[0].dob_comparison] ?? words(people[0].dob_comparison)}</dd>
+          </>
+        )}
         <dt className="font-medium text-foreground">Regime</dt>
-        <dd>{m.regime ?? "not given"}</dd>
+        <dd>{first.regime ?? "not given"}</dd>
       </dl>
     </li>
   );
@@ -55,11 +87,12 @@ function MatchCard({ m, names }: { m: SanctionsMatch; names: Map<string, string>
 export function SanctionsPanel({ report, names }: { report: Report; names: Map<string, string> }) {
   const s = report.sanctions;
   const strong = s.matches.some((m) => m.result === "match");
+  const groups = groupByEntry(s.matches);
   const tone = !s.checked ? "medium" : s.matches.length ? (strong ? "high" : "medium") : "low";
   const Icon = !s.checked ? ShieldQuestion : s.matches.length ? (strong ? OctagonX : TriangleAlert) : ShieldCheck;
   const title = !s.checked ? "Sanctions not checked"
     : !s.matches.length ? "No matches on the UK Sanctions List"
-      : `${s.matches.length === 1 ? "A possible match" : `${s.matches.length} possible matches`}: needs a person to confirm`;
+      : `${groups.length === 1 ? "A possible match" : `${groups.length} possible matches`}: needs a person to confirm`;
   return (
     <div className="@container">
       <div role="status" className={cn("flex items-start gap-3 rounded-xl border p-4",
@@ -86,7 +119,7 @@ export function SanctionsPanel({ report, names }: { report: Report; names: Map<s
         </div>
       )}
       {s.matches.length > 0 && (
-        <ul className="mt-4 space-y-3">{s.matches.map((m, i) => <MatchCard key={i} m={m} names={names} />)}</ul>
+        <ul className="mt-4 space-y-3">{groups.map((g) => <MatchCard key={g[0].list_entry_id} group={g} names={names} />)}</ul>
       )}
       <p className="mt-3 text-sm">
         <a href={SEARCH_TOOL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline">

@@ -141,7 +141,8 @@ def test_report_keeps_only_allowed_personal_fields():
         {**allowed, **extra, "officer_id": None, "role": "director", "appointed_on": "2020-01-01"}]
     assert report["active_pscs"] == [
         {**allowed, "role": PSC["kind"], "appointed_on": "2021-01-01", "kind": PSC["kind"],
-         "natures_of_control": ["voting-rights-75-to-100-percent"], "identification": None}]
+         "natures_of_control": ["voting-rights-75-to-100-percent"], "identification": None,
+         "state_owner": False}]
     assert "SECRET" not in json.dumps(report)
 
 

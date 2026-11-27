@@ -203,7 +203,9 @@ def test_company_number_match_is_the_strongest_evidence(listdir):
     assert codes(result) == ["SANCTIONS_MATCH"]
     case = result["flags"][0]["evidence"][0]["value"]
     assert (case["matched_on"], case["list_entry_id"]) == ("company_number", "RUS0004")
-    assert "company number" in result["flags"][0]["reason"]
+    assert result["flags"][0]["reason"].startswith(
+        "The UK Sanctions List gives this company's number (entry RUS0004")
+    assert "strong possible match" not in result["flags"][0]["reason"].lower()
 
 
 def test_number_and_name_on_the_same_entry_give_one_result(listdir):

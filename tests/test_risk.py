@@ -142,7 +142,7 @@ def test_every_counted_flag_code_has_wording():
     source = open(rules.__file__, encoding="utf-8").read()
     # These are info flags
     found = set(re.findall(r'"([A-Z]+(?:_[A-Z]+)+)"', source)) - {
-        "STATUS_UNKNOWN", "PSC_NAME_NEAR_MATCH", "OWNERSHIP_DEPTH_LIMIT", "MANY_SIC_CODES"}
+        "STATUS_UNKNOWN", "PSC_NAME_NEAR_MATCH", "OWNERSHIP_DEPTH_LIMIT", "MANY_SIC_CODES", "STATE_OWNER"}
     assert found == set(risk.CLAUSES)
 
 

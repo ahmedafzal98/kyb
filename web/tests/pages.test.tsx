@@ -54,7 +54,7 @@ describe("search", () => {
     expect(link).toHaveAttribute("href", "/company/00445790");
     expect(link).toHaveTextContent("00445790Created 27 Nov 1947");
     expect(link).toHaveTextContent("Tesco House, Welwyn Garden City");
-    expect(link).toHaveTextContent("active");
+    expect(link).toHaveTextContent("Active");
   });
 
   it.each([["00445790", "/company/00445790"], ["445790", "/company/00445790"], ["sc123456", "/company/SC123456"]])(
