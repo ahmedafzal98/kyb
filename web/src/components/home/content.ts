@@ -22,11 +22,12 @@ export const SCAN_ROWS: { text: string; tone: Tone }[] = [
 /** Seconds: the first row, the gap between rows, and the badge after the last row. */
 export const SCAN_TIMING = { first: 0.4, step: 0.35, badgeAfter: 0.3 };
 
-/** "Try:" chips: each fills the search box with a real search. */
+/** "Try:" chips: each fills the search box with a real search. A chip that fills in a
+ * company number also says which company that is (`hint`), as its report shows today. */
 export const TRIES = [
   { label: "Tesco PLC", query: "Tesco PLC" },
-  { label: "Owned from Belize", query: "SL027245" },
-  { label: "A dissolved company", query: "16630719" },
+  { label: "Owned from Belize", query: "SL027245", hint: "A partnership with owners in Belize (SL027245)" },
+  { label: "A dissolved company", query: "16630719", hint: "A company struck off the register (16630719)" },
 ];
 
 export const QUIZ = {

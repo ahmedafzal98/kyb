@@ -14,9 +14,9 @@ const RETRY = "We could not add you just now. Please try again in a minute.";
  * the chosen interest and consent are sent: never the company being viewed. */
 export const WAITLIST_TITLE = "Want an email if this company's directors, owners or status change? Join the waitlist.";
 
-export function WaitlistForm({ title = WAITLIST_TITLE }: { title?: string }) {
+export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "" }: { title?: string; initialInterest?: string }) {
   const [email, setEmail] = useState("");
-  const [interest, setInterest] = useState("");
+  const [interest, setInterest] = useState(initialInterest);
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<State>({ kind: "idle" });
 

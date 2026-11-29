@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { Page } from "@/components/Page";
 import { WaitlistForm } from "@/components/report/WaitlistForm";
 import { SITE } from "@/lib/site";
+import { PresetWaitlistForm, WAITLIST_PAGE_TITLE } from "@/components/WaitlistPreset";
 
 export const metadata: Metadata = { title: `Join the waitlist · ${SITE.name}` };
 
 /** The waitlist on its own page, for the home page's "Coming soon" band and the footer. The
  * same form as on a report page. */
-export default function WaitlistPage() {
+export default function WaitlistPage({ searchParams }: PageProps<"/waitlist">) {
   return (
     <Page>
       <div className="mx-auto max-w-2xl">
@@ -17,7 +19,9 @@ export default function WaitlistPage() {
           An email when a company&apos;s owners, directors or status change. Join the waitlist to get it first.
         </p>
         <div className="mt-6">
-          <WaitlistForm title="Join the waitlist" />
+          <Suspense fallback={<WaitlistForm title={WAITLIST_PAGE_TITLE} />}>
+            <PresetWaitlistForm searchParams={searchParams} />
+          </Suspense>
         </div>
       </div>
     </Page>

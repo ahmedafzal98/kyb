@@ -6,16 +6,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import WaitlistPage from "@/app/waitlist/page";
 import { EXAMPLES } from "@/components/examples";
-import { CHECKS, FAQS, INVENTED_COMPANY, QUIZ, SCAN_ROWS } from "@/components/home/content";
+import { CHECKS, FAQS, INVENTED_COMPANY, QUIZ, SCAN_ROWS, TRIES } from "@/components/home/content";
 import { ExampleReports, Faq, WhatWeCheck } from "@/components/home/Expanders";
 import { Quiz } from "@/components/home/Quiz";
 import { ScanCard } from "@/components/home/ScanCard";
+import { SearchBox } from "@/components/SearchBox";
 import { FOOTER_COLUMNS } from "@/components/SiteFooter";
+import { PresetWaitlistForm } from "@/components/WaitlistPreset";
 import { keyFindings } from "@/lib/findings";
 import { FOOTER_DISCLAIMER, SITE } from "@/lib/site";
 import { sanctionsListDate, shortListDate } from "@/lib/status";
 import type { Report } from "@/lib/types";
 import { verdict } from "@/lib/verdict";
+import { presetInterest } from "@/lib/waitlist";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn() }),
@@ -228,6 +231,13 @@ describe("“Checking now” scan card", () => {
     expect(badge).toHaveTextContent("High risk");
   });
 
+  it("the quiz uses the same checked invented name, not the mockup's real one", () => {
+    expect(QUIZ.company.toUpperCase()).toBe(`${INVENTED_COMPANY} (AN INVENTED COMPANY)`);
+    render(<Quiz />);
+    expect(screen.getByText("Quillmere Trading Ltd (an invented company)")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/harbourline/i);
+  });
+
   it("is about an invented company, says so, and that name is none of the real examples", () => {
     render(<ScanCard />);
     expect(screen.getByRole("figure", { name: INVENTED_COMPANY })).toHaveTextContent("An invented company, to show how a check unfolds.");
@@ -392,12 +402,65 @@ describe("“What we check” and the FAQ", () => {
 });
 
 describe("waitlist", () => {
-  it("the “Coming soon” band links to the waitlist page, which has the form", () => {
+  async function renderWaitlist(query: Record<string, string> = {}) {
+    render(<WaitlistPage params={Promise.resolve({})} searchParams={Promise.resolve(query)} />);
+    return screen.findByRole("heading", { name: "Join the waitlist" });
+  }
+
+  it("the “Coming soon” band links to the waitlist page, which has the form", async () => {
     expect(source("src/app/page.tsx")).toMatch(/<Link href="\/waitlist"[^>]*>\s*Join the waitlist/);
-    render(<WaitlistPage />);
+    await renderWaitlist();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Coming soon: watch a company");
-    expect(screen.getByRole("heading", { name: "Join the waitlist" })).toBeInTheDocument();
     expect(screen.getByLabelText("Email address")).toBeInTheDocument();
+    for (const radio of screen.getAllByRole("radio")) expect(radio).not.toBeChecked();
+  });
+
+  it("the footer's “API access” opens the waitlist with “API access” already chosen", async () => {
+    const api = FOOTER_COLUMNS.flatMap((c) => c.links).find((l) => l.text === "API access");
+    expect(api?.href).toBe("/waitlist?interest=api");
+    render(await PresetWaitlistForm({ searchParams: Promise.resolve({ interest: "api" }) }));
+    expect(screen.getByRole("radio", { name: "API access" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Monitoring alerts" })).not.toBeChecked();
+  });
+
+  it("an unknown choice in the link is ignored", () => {
+    expect(presetInterest("api")).toBe("api");
+    for (const bad of ["", "API", "<script>", undefined, ["api"]]) expect(presetInterest(bad)).toBe("");
+  });
+});
+
+describe("“Try:” chips with a company number", () => {
+  it("show what the number is under the box, and the line goes when the person types", () => {
+    render(<SearchBox size="hero" buttonLabel="Check company" tries={TRIES} />);
+    const box = screen.getByRole("combobox", { name: "Company name or number" });
+    const line = document.querySelector("[data-chip-hint]")!;
+    expect(line).toHaveAttribute("aria-live", "polite");
+    expect(line).toHaveTextContent(/^$/);
+    fireEvent.click(screen.getByRole("button", { name: /Owned from Belize/ }));
+    expect(box).toHaveValue("SL027245");
+    expect(line).toHaveTextContent("A partnership with owners in Belize (SL027245)");
+    expect(box).toHaveAccessibleDescription("A partnership with owners in Belize (SL027245)");
+    fireEvent.change(box, { target: { value: "SL0272" } });
+    expect(line).toHaveTextContent(/^$/);
+    expect(box).not.toHaveAttribute("aria-describedby");
+    // A name needs no line
+    fireEvent.click(screen.getByRole("button", { name: "Tesco PLC" }));
+    expect(line).toHaveTextContent(/^$/);
+    fireEvent.click(screen.getByRole("button", { name: /A dissolved company/ }));
+    expect(line).toHaveTextContent("A company struck off the register (16630719)");
+  });
+
+  it("every chip with a number has a line, and the line is true for that company's report", () => {
+    for (const t of TRIES) {
+      if (/^[A-Z0-9]{8}$/.test(t.query)) expect(t.hint, t.label).toMatch(new RegExp(`\\(${t.query}\\)$`));
+      else expect(t.hint).toBeUndefined();
+    }
+    const belize = fixture("SL027245");
+    expect(belize.company.type).toBe("limited-partnership");
+    expect(JSON.stringify(belize.red_flags)).toContain("Belize");
+    const dissolved = fixture("16630719");
+    expect(dissolved.company.company_status).toBe("dissolved");
+    expect(dissolved.company.dissolution?.kind).toBe("compulsory_strike_off");
   });
 });
 
@@ -409,7 +472,10 @@ describe("footer", () => {
     for (const { href } of FOOTER_COLUMNS.flatMap((c) => c.links)) {
       if (href.startsWith("mailto:")) expect(href).toBe(`mailto:${SITE.email}`);
       else if (href.startsWith("/#")) expect(container.querySelector(href.slice(1)), href).not.toBeNull();
-      else expect(existsSync(`src/app${href === "/" ? "" : href}/page.tsx`), href).toBe(true);
+      else {
+        const path = href.split("?")[0];
+        expect(existsSync(`src/app${path === "/" ? "" : path}/page.tsx`), href).toBe(true);
+      }
     }
     expect(FOOTER_COLUMNS.map((c) => c.title)).toEqual(["Product", "Learn", "Legal"]);
   });

@@ -20,7 +20,7 @@ export const SEE_ALL_BELOW = 3;
 export type SearchBoxSize = "hero" | "bar" | "page";
 
 /** A "Try:" chip: fills the box with `query`. */
-export interface TrySearch { label: string; query: string }
+export interface TrySearch { label: string; query: string; hint?: string }
 
 export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Search", hint, tries }: {
   defaultValue?: string; size?: SearchBoxSize; buttonLabel?: string; hint?: string; tries?: TrySearch[];
@@ -40,6 +40,9 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
   const [typed, setTyped] = useState(false);
   const aborter = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // What a "Try:" chip's company number is; gone as soon as the person types
+  const [chipHint, setChipHint] = useState("");
+  const chipHintId = useId();
 
   const q = query.trim();
   // Suggestions only for names of 3 or more characters (a number goes straight to its report)
@@ -95,8 +98,9 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
     else if (e.key === "Escape") { setOpen(false); }
   }
 
-  function fill(text: string) {
+  function fill(text: string, what = "") {
     setQuery(text);
+    setChipHint(what);
     setTyped(true);
     inputRef.current?.focus();
   }
@@ -112,8 +116,8 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
           large ? "left-4 size-5" : "left-3 size-4")} />
         <input
           ref={inputRef} id={inputId} name="q" type="search" required minLength={2} maxLength={100}
-          aria-describedby={hint ? hintId : undefined}
-          value={query} onChange={(e) => { setQuery(e.target.value); setTyped(true); }} onKeyDown={onKeyDown}
+          aria-describedby={[hint ? hintId : "", chipHint ? chipHintId : ""].filter(Boolean).join(" ") || undefined}
+          value={query} onChange={(e) => { setQuery(e.target.value); setTyped(true); setChipHint(""); }} onKeyDown={onKeyDown}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           placeholder={bar ? "Search a company name or number" : "Company name or number"} autoComplete="off"
           role="combobox" aria-expanded={Boolean(showList)} aria-controls={listId} aria-autocomplete="list"
@@ -163,10 +167,14 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
   return (
     <div>
       {form}
+      {/* Always in the page, so screen readers announce the line when a chip fills it */}
+      <p id={chipHintId} aria-live="polite" className="mt-2 min-h-5 text-[13px] text-on-dark-soft empty:mt-0 empty:min-h-0" data-chip-hint>
+        {chipHint}
+      </p>
       <div role="group" aria-label="Example searches" className="mt-3.5 flex flex-wrap items-center gap-2" data-try>
         <span className="text-[13px] font-medium text-on-dark-muted" aria-hidden="true">Try:</span>
         {tries.map((t) => (
-          <button key={t.query} type="button" onClick={() => fill(t.query)}
+          <button key={t.query} type="button" onClick={() => fill(t.query, t.hint)}
             className="press min-h-11 rounded-full border border-white/18 px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-white/10">
             {t.label}
             {t.label !== t.query && <span className="sr-only">: search for {t.query}</span>}

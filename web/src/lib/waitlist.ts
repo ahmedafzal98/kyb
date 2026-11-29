@@ -7,6 +7,11 @@ export const INTERESTS = [
   ["api", "API access"],
 ] as const;
 
+/** A choice from a link such as /waitlist?interest=api, or "" if it is not one of ours. */
+export function presetInterest(value: unknown): string {
+  return typeof value === "string" && INTERESTS.some(([v]) => v === value) ? value : "";
+}
+
 export const MAX_EMAIL = 254;
 const EMAIL = /^[^@\s]{1,64}@[^@\s.]+(\.[^@\s.]+)+$/;
 
