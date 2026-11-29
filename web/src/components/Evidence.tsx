@@ -7,7 +7,7 @@ type Names = Map<string, string>;
 
 function ExternalLink({ href, label }: { href: string; label: string }) {
   return (
-    <a href={href} className="underline" target="_blank" rel="noopener noreferrer">
+    <a href={href} className="link font-semibold" target="_blank" rel="noopener noreferrer">
       {label}<span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
@@ -19,7 +19,7 @@ export function EvidenceItems({ flag, company, names = new Map() }: { flag: Flag
   if (isSanctionsFlag(flag)) {
     return (
       <p className="mt-2 text-sm">
-        <a href="#sanctions" className="font-medium text-primary underline">See the sanctions matches</a>
+        <a href="#sanctions" className="link font-semibold">See the sanctions matches</a>
       </p>
     );
   }

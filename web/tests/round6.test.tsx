@@ -107,11 +107,12 @@ describe("privacy policy", () => {
 
 describe("footer", () => {
   it("links the terms and privacy policy and gives the OGL attribution on every page", () => {
-    const layout = source("src/app/layout.tsx");
-    expect(layout).toMatch(/<footer/);
-    expect(layout).toMatch(/href="\/terms"[^>]*>Terms of use</);
-    expect(layout).toMatch(/href="\/privacy"[^>]*>Privacy policy</);
-    expect(layout).toMatch(/\{OGL\.before\}\s*<a href=\{OGL\.url\}/);
+    expect(source("src/app/layout.tsx")).toMatch(/<SiteFooter \/>/);
+    const footer = source("src/components/SiteFooter.tsx");
+    expect(footer).toMatch(/<footer/);
+    expect(footer).toMatch(/\{ href: "\/terms", text: "Terms of use" \}/);
+    expect(footer).toMatch(/\{ href: "\/privacy", text: "Privacy policy" \}/);
+    expect(footer).toMatch(/\{OGL\.before\}\s*<a href=\{OGL\.url\}/);
     expect(OGL.before + OGL.link).toBe("Contains public sector information licensed under the Open Government Licence v3.0");
     expect(OGL.url).toBe("https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/");
   });

@@ -1,0 +1,318 @@
+{
+ "risk": {
+  "level": "High",
+  "score": 65,
+  "explanation": "High risk: 2 owners are registered in Belize, its confirmation statement is overdue, and its registered office address cannot receive mail. 1 other flag also applies.",
+  "top_factors": [
+   {
+    "code": "HIGH_RISK_JURISDICTION_PSC",
+    "severity": "high",
+    "points": 30,
+    "reason": "Southabbey Enterprises Ltd, an owner of SCOT EXPORTS L.P. (SL027245), is registered in a high-risk or secrecy jurisdiction (Belize); Lakevale Management Ltd, an owner of SCOT EXPORTS L.P. (SL027245), is registered in a high-risk or secrecy jurisdiction (Belize)"
+   },
+   {
+    "code": "OVERDUE_FILINGS",
+    "severity": "medium",
+    "points": 15,
+    "reason": "Confirmation statement is overdue"
+   },
+   {
+    "code": "ADDRESS_ISSUE",
+    "severity": "medium",
+    "points": 15,
+    "reason": "Registered office address cannot receive mail"
+   }
+  ],
+  "positive_factors": [
+   "the company is 10 years old"
+  ]
+ },
+ "company": {
+  "company_number": "SL027245",
+  "company_name": "SCOT EXPORTS L.P.",
+  "company_status": "active",
+  "type": "limited-partnership",
+  "date_of_creation": "2016-06-16",
+  "date_of_cessation": null,
+  "age_months": 125,
+  "registered_office_address": "Suite 1 44 Main Street, Douglas, South Lanarkshire, ML11 0QW, Scotland",
+  "sic_codes": [],
+  "sic_descriptions": [],
+  "accounts": {
+   "overdue": false,
+   "next_due": null,
+   "last_made_up_to": null
+  },
+  "confirmation_statement": {
+   "overdue": true,
+   "next_due": "2020-07-27"
+  },
+  "registered_office_is_in_dispute": false,
+  "undeliverable_registered_office_address": true,
+  "has_insolvency_history": false,
+  "has_been_liquidated": false,
+  "previous_company_names": [],
+  "dissolution": null
+ },
+ "active_officers": [],
+ "officer_check_notes": [],
+ "total_officers": 0,
+ "active_pscs": [
+  {
+   "name": "Mr Sergey Mazuryk",
+   "role": "individual-person-with-significant-control",
+   "appointed_on": "2019-12-10",
+   "resigned_on": null,
+   "nationality": "British",
+   "country_of_residence": "United Arab Emirates",
+   "kind": "individual-person-with-significant-control",
+   "natures_of_control": [
+    "voting-rights-75-to-100-percent-as-firm",
+    "part-right-to-share-surplus-assets-75-to-100-percent",
+    "right-to-appoint-and-remove-person"
+   ],
+   "state_owner": false,
+   "identification": null
+  },
+  {
+   "name": "Southabbey Enterprises Ltd",
+   "role": "corporate-entity-person-with-significant-control",
+   "appointed_on": "2017-06-26",
+   "resigned_on": null,
+   "nationality": null,
+   "country_of_residence": null,
+   "kind": "corporate-entity-person-with-significant-control",
+   "natures_of_control": [
+    "significant-influence-or-control"
+   ],
+   "state_owner": false,
+   "identification": {
+    "legal_form": "Limited Company",
+    "legal_authority": "International Business Companies Act Belize",
+    "country_registered": "Belize",
+    "place_registered": "Belize",
+    "registration_number": "161026"
+   }
+  },
+  {
+   "name": "Lakevale Management Ltd",
+   "role": "corporate-entity-person-with-significant-control",
+   "appointed_on": "2017-06-26",
+   "resigned_on": null,
+   "nationality": null,
+   "country_of_residence": null,
+   "kind": "corporate-entity-person-with-significant-control",
+   "natures_of_control": [
+    "significant-influence-or-control"
+   ],
+   "state_owner": false,
+   "identification": {
+    "legal_form": "Limited Company",
+    "legal_authority": "International Business Companies Act Belize",
+    "country_registered": "Belize",
+    "place_registered": "Belize",
+    "registration_number": "161330"
+   }
+  }
+ ],
+ "psc_statements": [],
+ "exemptions": [],
+ "timeline": {
+  "months": 24,
+  "events": [],
+  "pages_read": 1,
+  "capped": false
+ },
+ "sanctions": {
+  "checked": true,
+  "names_checked": 4,
+  "subjects": [
+   {
+    "role": "the company",
+    "name": "SCOT EXPORTS L.P.",
+    "kind": "entity"
+   },
+   {
+    "role": "an owner",
+    "name": "Mr Sergey Mazuryk",
+    "kind": "person"
+   },
+   {
+    "role": "an owner",
+    "name": "Southabbey Enterprises Ltd",
+    "kind": "entity"
+   },
+   {
+    "role": "an owner",
+    "name": "Lakevale Management Ltd",
+    "kind": "entity"
+   }
+  ],
+  "list_published_on": "2026-11-26",
+  "list_age_days": 3,
+  "stale": false,
+  "downloaded_at": "2026-11-26T20:08:43+00:00",
+  "matches": [],
+  "summary": "No matches among 4 names checked against the UK Sanctions List published on 2026-11-26."
+ },
+ "ownership": {
+  "company_number": "SL027245",
+  "company_name": "SCOT EXPORTS L.P.",
+  "status": "active",
+  "depth": 0,
+  "control": [],
+  "end": null,
+  "detail": null,
+  "children": [
+   {
+    "company_number": null,
+    "company_name": "Mr Sergey Mazuryk",
+    "status": null,
+    "depth": 1,
+    "control": [
+     "voting-rights-75-to-100-percent-as-firm",
+     "part-right-to-share-surplus-assets-75-to-100-percent",
+     "right-to-appoint-and-remove-person"
+    ],
+    "end": "person",
+    "detail": "lives in United Arab Emirates",
+    "children": []
+   },
+   {
+    "company_number": null,
+    "company_name": "Southabbey Enterprises Ltd",
+    "status": null,
+    "depth": 1,
+    "control": [
+     "significant-influence-or-control"
+    ],
+    "end": "high_risk_jurisdiction",
+    "detail": "Belize",
+    "children": []
+   },
+   {
+    "company_number": null,
+    "company_name": "Lakevale Management Ltd",
+    "status": null,
+    "depth": 1,
+    "control": [
+     "significant-influence-or-control"
+    ],
+    "end": "high_risk_jurisdiction",
+    "detail": "Belize",
+    "children": []
+   }
+  ]
+ },
+ "ownership_summary": "Owned directly; ends at an individual owner and 2 companies in high-risk jurisdictions.",
+ "red_flags": [
+  {
+   "code": "OVERDUE_FILINGS",
+   "severity": "medium",
+   "points": 15,
+   "reason": "Confirmation statement is overdue",
+   "evidence": [
+    {
+     "field": "confirmation_statement.overdue",
+     "value": true
+    }
+   ]
+  },
+  {
+   "code": "ADDRESS_ISSUE",
+   "severity": "medium",
+   "points": 15,
+   "reason": "Registered office address cannot receive mail",
+   "evidence": [
+    {
+     "field": "undeliverable_registered_office_address",
+     "value": true
+    }
+   ]
+  },
+  {
+   "code": "OWNER_LIVES_OVERSEAS",
+   "severity": "low",
+   "points": 5,
+   "reason": "Mr Sergey Mazuryk, an owner of SCOT EXPORTS L.P. (SL027245), lives outside the UK (United Arab Emirates)",
+   "evidence": [
+    {
+     "field": "ownership",
+     "value": {
+      "company_number": "SL027245",
+      "company_name": "SCOT EXPORTS L.P.",
+      "depth": 0,
+      "owner_name": "Mr Sergey Mazuryk",
+      "owner_kind": "person",
+      "country_of_residence": "United Arab Emirates",
+      "jurisdiction": "United Arab Emirates"
+     }
+    }
+   ]
+  },
+  {
+   "code": "HIGH_RISK_JURISDICTION_PSC",
+   "severity": "high",
+   "points": 30,
+   "reason": "Southabbey Enterprises Ltd, an owner of SCOT EXPORTS L.P. (SL027245), is registered in a high-risk or secrecy jurisdiction (Belize); Lakevale Management Ltd, an owner of SCOT EXPORTS L.P. (SL027245), is registered in a high-risk or secrecy jurisdiction (Belize)",
+   "evidence": [
+    {
+     "field": "ownership",
+     "value": {
+      "company_number": "SL027245",
+      "company_name": "SCOT EXPORTS L.P.",
+      "depth": 0,
+      "owner_name": "Southabbey Enterprises Ltd",
+      "owner_kind": "company",
+      "country_registered": "Belize",
+      "place_registered": "Belize",
+      "legal_authority": "International Business Companies Act Belize",
+      "registration_number": "161026",
+      "jurisdiction": "Belize"
+     }
+    },
+    {
+     "field": "ownership",
+     "value": {
+      "company_number": "SL027245",
+      "company_name": "SCOT EXPORTS L.P.",
+      "depth": 0,
+      "owner_name": "Lakevale Management Ltd",
+      "owner_kind": "company",
+      "country_registered": "Belize",
+      "place_registered": "Belize",
+      "legal_authority": "International Business Companies Act Belize",
+      "registration_number": "161330",
+      "jurisdiction": "Belize"
+     }
+    }
+   ]
+  }
+ ],
+ "jurisdiction_list": {
+  "version": "v1",
+  "last_reviewed": "2026-11-26"
+ },
+ "sic_list": {
+  "version": "v2",
+  "last_reviewed": "2026-11-26"
+ },
+ "limitations": [
+  "Sanctions screening compares names, dates of birth and UK company numbers only; a person must confirm any match.",
+  "Companies House does not verify all the data that companies file.",
+  "Changes to an existing owner's details are not counted as ownership changes.",
+  "One person can have several officer records, so appointment counts can be too low.",
+  "The same-group check is approximate: it uses the ownership tree, or the same first word of the name and the same registered office postcode.",
+  "Jurisdiction list v1 (last reviewed 2026-11-26) is a judgement and must be reviewed regularly.",
+  "SIC risk list v2 (last reviewed 2026-11-26) is a judgement; companies choose their own SIC codes."
+ ],
+ "generated_at": "2026-11-29T15:18:50+00:00",
+ "api_calls": 0,
+ "data_source": {
+  "api_requests": 0,
+  "cached_responses": 33,
+  "file_cache": true,
+  "oldest_fetched_at": "2026-11-29T14:42:31+00:00",
+  "newest_fetched_at": "2026-11-29T15:13:40+00:00"
+ }
+}

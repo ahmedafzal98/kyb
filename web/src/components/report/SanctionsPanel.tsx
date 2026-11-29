@@ -122,7 +122,7 @@ export function SanctionsPanel({ report, names }: { report: Report; names: Map<s
         <ul className="mt-4 space-y-3">{groups.map((g) => <MatchCard key={g[0].list_entry_id} group={g} names={names} />)}</ul>
       )}
       <p className="mt-3 text-sm">
-        <a href={SEARCH_TOOL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline">
+        <a href={SEARCH_TOOL} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1 font-semibold">
           Search the UK Sanctions List on GOV.UK<ExternalLink aria-hidden="true" className="size-3.5" />
           <span className="sr-only"> (opens in a new tab)</span>
         </a>

@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
+vi.mock("@/components/LiveStatus", () => ({ HeroPill: () => null, TileListDate: () => null, FooterStatus: () => null, LiveDot: () => null }));
 
 beforeEach(() => localStorage.clear());
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -18,20 +19,18 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 const RANKED = ["T.E.S. LIMITED", "TESAAC PROPERTIES LTD", "TESAAL IMPEX LTD", "TESAA PROPERTIES LTD", "ABERDEEN DRIVING SCHOOL LTD"]
   .map((name, i) => ({ name, company_number: `0000000${i + 1}`, status: "active", created: null, address: null }));
 
-describe("1. recent searches sit below the hint", () => {
-  it("the hint is in the normal flow on its own line, and recent searches come after it", () => {
+describe("1. recent searches sit below the search", () => {
+  it("come after the search form and its “Try:” chips, in the normal flow and outside the form", () => {
     rememberCompany({ name: "TESCO PLC", number: "00445790" });
     const { container } = render(<Home />);
-    const hint = container.querySelector("[data-search-hint]")!;
-    expect(hint).toHaveTextContent("Try a name like “Tesco” or a number like 00445790.");
-    // Not taken out of the flow (it used to be absolute at sm and wider, so the next block overlapped it)
-    expect(hint.className).not.toMatch(/absolute/);
-    expect(hint.className).toContain("basis-full");
-    expect(hint.closest("form")!.className).toContain("sm:flex-wrap");
+    const form = container.querySelector("[data-hero] form")!;
+    const chips = container.querySelector("[data-try]")!;
     const recent = screen.getByRole("region", { name: "Recent searches" });
-    expect(hint.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(recent.className).toContain("mt-4");
-    expect(hint.closest("form")!.contains(recent)).toBe(false);
+    expect(form.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(chips.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(form.contains(recent)).toBe(false);
+    expect(recent.className).not.toMatch(/absolute/);
+    expect(within(recent).getByRole("link", { name: /TESCO PLC/ })).toHaveAttribute("href", "/company/00445790");
   });
 });
 
@@ -66,17 +65,16 @@ describe("2. the suggestions list is solid and on top", () => {
 });
 
 describe("4. the hero fits the screen", () => {
-  it("is side by side only from 1280px, with columns that can shrink; the card is below the search before that and hidden on phones", () => {
+  it("wraps: the scan card sits beside the search when there is room and below it otherwise, on phones too", () => {
     const { container } = render(<Home />);
     const hero = container.querySelector("[data-hero]")!;
-    const grid = hero.firstElementChild!;
-    expect(grid.className).toContain("xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]");
-    expect(grid.className).not.toMatch(/\blg:grid-cols/);
-    const [text, preview] = [...grid.children];
+    const row = hero.querySelector("[data-hero-preview]")!.parentElement!;
+    expect(row.className.split(" ")).toEqual(expect.arrayContaining(["flex", "flex-wrap"]));
+    const [text, preview] = [...row.children];
     expect(text.className).toContain("min-w-0");
     expect(preview).toBe(container.querySelector("[data-hero-preview]"));
-    expect(preview.className.split(" ")).toEqual(expect.arrayContaining(["hidden", "sm:block", "min-w-0", "max-w-md", "xl:max-w-none"]));
-    expect(within(preview as HTMLElement).getByRole("figure", { name: "Example of a report" })).toBeInTheDocument();
+    expect(preview.className.split(" ")).toEqual(expect.arrayContaining(["w-full", "min-w-0", "max-w-[440px]"]));
+    expect(preview.className).not.toMatch(/\bhidden\b/);
     // The search comes before the card in the page, so a single column puts the card below it
     expect(text.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

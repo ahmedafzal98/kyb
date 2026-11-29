@@ -14,7 +14,7 @@ export function Term({ id, children }: { id: GlossaryKey; children?: React.React
       <Popover>
         <PopoverTrigger
           aria-label={`What does “${entry.term}” mean?`}
-          className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:text-primary"
+          className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:text-link"
         >
           <CircleHelp aria-hidden="true" className="size-4" />
         </PopoverTrigger>

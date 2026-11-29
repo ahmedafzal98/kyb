@@ -1,0 +1,656 @@
+{
+ "risk": {
+  "level": "Low",
+  "score": 0,
+  "explanation": "Low risk: the company is 79 years old, its filings are up to date, and its ownership ends at a listed company.",
+  "top_factors": [],
+  "positive_factors": [
+   "the company is 79 years old",
+   "its filings are up to date",
+   "its ownership ends at a listed company",
+   "identity verification is complete for every officer it is recorded for"
+  ]
+ },
+ "company": {
+  "company_number": "00445790",
+  "company_name": "TESCO PLC",
+  "company_status": "active",
+  "type": "plc",
+  "date_of_creation": "1947-11-27",
+  "date_of_cessation": null,
+  "age_months": 948,
+  "registered_office_address": "Tesco House, Shire Park, Kestrel Way, Welwyn Garden City, AL7 1GA, United Kingdom",
+  "sic_codes": [
+   "47110"
+  ],
+  "sic_descriptions": [
+   {
+    "code": "47110",
+    "description": "Retail sale in non-specialised stores with food, beverages or tobacco predominating"
+   }
+  ],
+  "accounts": {
+   "overdue": false,
+   "next_due": "2027-08-26",
+   "last_made_up_to": "2026-02-28"
+  },
+  "confirmation_statement": {
+   "overdue": false,
+   "next_due": "2027-07-02"
+  },
+  "registered_office_is_in_dispute": false,
+  "undeliverable_registered_office_address": false,
+  "has_insolvency_history": false,
+  "has_been_liquidated": false,
+  "previous_company_names": [
+   {
+    "name": "TESCO STORES (HOLDINGS) PUBLIC LIMITED COMPANY",
+    "effective_from": "1981-12-14",
+    "ceased_on": "1983-08-25"
+   },
+   {
+    "name": "TESCO STORES (HOLDINGS) LIMITED",
+    "effective_from": "1947-11-27",
+    "ceased_on": "1981-12-14"
+   }
+  ],
+  "dissolution": null
+ },
+ "active_officers": [
+  {
+   "name": "TAYLOR, Christopher Jon",
+   "role": "secretary",
+   "appointed_on": "2025-04-14",
+   "resigned_on": null,
+   "nationality": null,
+   "country_of_residence": null,
+   "identity_verification": "not_provided",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 0,
+    "current": 0,
+    "active": 0,
+    "dissolved": 0,
+    "other": 0,
+    "new_last_12_months": 0,
+    "short_appointments": 0,
+    "resigned": 0,
+    "same_group": 0,
+    "outside_group": {
+     "total": 0,
+     "current": 0,
+     "active": 0,
+     "dissolved": 0,
+     "other": 0,
+     "new_last_12_months": 0,
+     "short_appointments": 0,
+     "resigned": 0
+    },
+    "appointments_found": 1,
+    "capped": false
+   }
+  },
+  {
+   "name": "BECKER, Wendy Mira",
+   "role": "director",
+   "appointed_on": "2026-11-01",
+   "resigned_on": null,
+   "nationality": "British",
+   "country_of_residence": "United Kingdom",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 0,
+    "current": 0,
+    "active": 0,
+    "dissolved": 0,
+    "other": 0,
+    "new_last_12_months": 0,
+    "short_appointments": 0,
+    "resigned": 0,
+    "same_group": 0,
+    "outside_group": {
+     "total": 0,
+     "current": 0,
+     "active": 0,
+     "dissolved": 0,
+     "other": 0,
+     "new_last_12_months": 0,
+     "short_appointments": 0,
+     "resigned": 0
+    },
+    "appointments_found": 1,
+    "capped": false
+   }
+  },
+  {
+   "name": "BETHELL, Melissa",
+   "role": "director",
+   "appointed_on": "2018-09-24",
+   "resigned_on": null,
+   "nationality": "British",
+   "country_of_residence": "United Kingdom",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 12,
+    "current": 7,
+    "active": 10,
+    "dissolved": 1,
+    "other": 1,
+    "new_last_12_months": 1,
+    "short_appointments": 0,
+    "resigned": 4,
+    "same_group": 0,
+    "outside_group": {
+     "total": 12,
+     "current": 7,
+     "active": 10,
+     "dissolved": 1,
+     "other": 1,
+     "new_last_12_months": 1,
+     "short_appointments": 0,
+     "resigned": 4
+    },
+    "appointments_found": 13,
+    "capped": false
+   }
+  },
+  {
+   "name": "BODSON, Bertrand Jean Francois",
+   "role": "director",
+   "appointed_on": "2021-06-01",
+   "resigned_on": null,
+   "nationality": "Belgian",
+   "country_of_residence": "England",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 5,
+    "current": 4,
+    "active": 5,
+    "dissolved": 0,
+    "other": 0,
+    "new_last_12_months": 3,
+    "short_appointments": 0,
+    "resigned": 1,
+    "same_group": 0,
+    "outside_group": {
+     "total": 5,
+     "current": 4,
+     "active": 5,
+     "dissolved": 0,
+     "other": 0,
+     "new_last_12_months": 3,
+     "short_appointments": 0,
+     "resigned": 1
+    },
+    "appointments_found": 6,
+    "capped": false
+   }
+  },
+  {
+   "name": "FAIRBAIRN, Carolyn Julie",
+   "role": "director",
+   "appointed_on": "2023-09-01",
+   "resigned_on": null,
+   "nationality": "British",
+   "country_of_residence": "United Kingdom",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 0,
+    "current": 0,
+    "active": 0,
+    "dissolved": 0,
+    "other": 0,
+    "new_last_12_months": 0,
+    "short_appointments": 0,
+    "resigned": 0,
+    "same_group": 0,
+    "outside_group": {
+     "total": 0,
+     "current": 0,
+     "active": 0,
+     "dissolved": 0,
+     "other": 0,
+     "new_last_12_months": 0,
+     "short_appointments": 0,
+     "resigned": 0
+    },
+    "appointments_found": 1,
+    "capped": false
+   }
+  },
+  {
+   "name": "GILLILAND, Stewart Charles",
+   "role": "director",
+   "appointed_on": "2018-03-05",
+   "resigned_on": null,
+   "nationality": "British",
+   "country_of_residence": "England",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 17,
+    "current": 2,
+    "active": 13,
+    "dissolved": 4,
+    "other": 0,
+    "new_last_12_months": 0,
+    "short_appointments": 2,
+    "resigned": 12,
+    "same_group": 0,
+    "outside_group": {
+     "total": 17,
+     "current": 2,
+     "active": 13,
+     "dissolved": 4,
+     "other": 0,
+     "new_last_12_months": 0,
+     "short_appointments": 2,
+     "resigned": 12
+    },
+    "appointments_found": 18,
+    "capped": false
+   }
+  },
+  {
+   "name": "KENNEDY, Christopher John",
+   "role": "director",
+   "appointed_on": "2025-02-20",
+   "resigned_on": null,
+   "nationality": "British",
+   "country_of_residence": "United Kingdom",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 117,
+    "current": 7,
+    "active": 57,
+    "dissolved": 56,
+    "other": 4,
+    "new_last_12_months": 0,
+    "short_appointments": 8,
+    "resigned": 106,
+    "same_group": 0,
+    "outside_group": {
+     "total": 117,
+     "current": 7,
+     "active": 57,
+     "dissolved": 56,
+     "other": 4,
+     "new_last_12_months": 0,
+     "short_appointments": 8,
+     "resigned": 106
+    },
+    "appointments_found": 148,
+    "capped": false
+   }
+  },
+  {
+   "name": "MURPHY, Gerard Martin",
+   "role": "director",
+   "appointed_on": "2023-09-01",
+   "resigned_on": null,
+   "nationality": "British,Irish",
+   "country_of_residence": "England",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 0,
+    "current": 0,
+    "active": 0,
+    "dissolved": 0,
+    "other": 0,
+    "new_last_12_months": 0,
+    "short_appointments": 0,
+    "resigned": 0,
+    "same_group": 0,
+    "outside_group": {
+     "total": 0,
+     "current": 0,
+     "active": 0,
+     "dissolved": 0,
+     "other": 0,
+     "new_last_12_months": 0,
+     "short_appointments": 0,
+     "resigned": 0
+    },
+    "appointments_found": 1,
+    "capped": false
+   }
+  },
+  {
+   "name": "MURPHY, Ken",
+   "role": "director",
+   "appointed_on": "2020-10-01",
+   "resigned_on": null,
+   "nationality": "Irish",
+   "country_of_residence": "United Kingdom",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 2,
+    "current": 2,
+    "active": 2,
+    "dissolved": 0,
+    "other": 0,
+    "new_last_12_months": 0,
+    "short_appointments": 0,
+    "resigned": 0,
+    "same_group": 2,
+    "outside_group": {
+     "total": 0,
+     "current": 0,
+     "active": 0,
+     "dissolved": 0,
+     "other": 0,
+     "new_last_12_months": 0,
+     "short_appointments": 0,
+     "resigned": 0
+    },
+    "appointments_found": 3,
+    "capped": false
+   }
+  },
+  {
+   "name": "NAWAZ, Imran",
+   "role": "director",
+   "appointed_on": "2021-05-01",
+   "resigned_on": null,
+   "nationality": "Luxembourger",
+   "country_of_residence": "United Kingdom",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 8,
+    "current": 4,
+    "active": 8,
+    "dissolved": 0,
+    "other": 0,
+    "new_last_12_months": 0,
+    "short_appointments": 0,
+    "resigned": 4,
+    "same_group": 5,
+    "outside_group": {
+     "total": 3,
+     "current": 0,
+     "active": 3,
+     "dissolved": 0,
+     "other": 0,
+     "new_last_12_months": 0,
+     "short_appointments": 0,
+     "resigned": 3
+    },
+    "appointments_found": 9,
+    "capped": false
+   }
+  },
+  {
+   "name": "SILVER, Caroline Louise",
+   "role": "director",
+   "appointed_on": "2022-10-01",
+   "resigned_on": null,
+   "nationality": "British",
+   "country_of_residence": "United Kingdom",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 10,
+    "current": 4,
+    "active": 9,
+    "dissolved": 1,
+    "other": 0,
+    "new_last_12_months": 0,
+    "short_appointments": 1,
+    "resigned": 5,
+    "same_group": 0,
+    "outside_group": {
+     "total": 10,
+     "current": 4,
+     "active": 9,
+     "dissolved": 1,
+     "other": 0,
+     "new_last_12_months": 0,
+     "short_appointments": 1,
+     "resigned": 5
+    },
+    "appointments_found": 12,
+    "capped": false
+   }
+  },
+  {
+   "name": "WHITWORTH, Karen Tracy",
+   "role": "director",
+   "appointed_on": "2021-06-18",
+   "resigned_on": null,
+   "nationality": "British",
+   "country_of_residence": "United Kingdom",
+   "identity_verification": "complete",
+   "identity_verification_due_on": null,
+   "appointments": {
+    "total": 6,
+    "current": 2,
+    "active": 4,
+    "dissolved": 2,
+    "other": 0,
+    "new_last_12_months": 0,
+    "short_appointments": 0,
+    "resigned": 4,
+    "same_group": 0,
+    "outside_group": {
+     "total": 6,
+     "current": 2,
+     "active": 4,
+     "dissolved": 2,
+     "other": 0,
+     "new_last_12_months": 0,
+     "short_appointments": 0,
+     "resigned": 4
+    },
+    "appointments_found": 8,
+    "capped": false
+   }
+  }
+ ],
+ "officer_check_notes": [],
+ "total_officers": 75,
+ "active_pscs": [],
+ "psc_statements": [],
+ "exemptions": [
+  {
+   "type": "psc-exempt-as-trading-on-uk-regulated-market",
+   "since": "2018-06-18"
+  }
+ ],
+ "timeline": {
+  "months": 24,
+  "events": [
+   {
+    "date": "2026-11-01",
+    "kind": "director_appointed",
+    "group": "officers",
+    "description": "Director appointed: Wendy Mira Becker",
+    "filing_type": "AP01",
+    "filed_on": "2026-11-09",
+    "link": "https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history/MzU1NDcxNzgwOGFkaXF6a2N4/document?format=pdf&download=0"
+   },
+   {
+    "date": "2026-05-06",
+    "kind": "director_left",
+    "group": "officers",
+    "description": "Director left: Thierry Dominique Gerard Garnier",
+    "filing_type": "TM01",
+    "filed_on": "2026-05-07",
+    "link": "https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history/MzUyMDA2NTczNGFkaXF6a2N4/document?format=pdf&download=0"
+   },
+   {
+    "date": "2025-06-12",
+    "kind": "director_left",
+    "group": "officers",
+    "description": "Director left: Elizabeth Alison Platt",
+    "filing_type": "TM01",
+    "filed_on": "2025-06-13",
+    "link": "https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history/MzQ3MDAxNDU3NWFkaXF6a2N4/document?format=pdf&download=0"
+   },
+   {
+    "date": "2025-04-14",
+    "kind": "secretary_replaced",
+    "group": "officers",
+    "description": "Secretary replaced: Sara Thomson left, Christopher Jon Taylor joined",
+    "filing_type": "TM02+AP03",
+    "filed_on": "2025-04-15",
+    "link": "https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history/MzQ2MjM3NzgzNWFkaXF6a2N4/document?format=pdf&download=0",
+    "links": [
+     "https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history/MzQ2MjM3Nzc4NmFkaXF6a2N4/document?format=pdf&download=0",
+     "https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history/MzQ2MjM3NzgzNWFkaXF6a2N4/document?format=pdf&download=0"
+    ]
+   },
+   {
+    "date": "2025-02-20",
+    "kind": "director_appointed",
+    "group": "officers",
+    "description": "Director appointed: Mr Christopher John Kennedy",
+    "filing_type": "AP01",
+    "filed_on": "2025-03-12",
+    "link": "https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history/MzQ1ODE0NTc3NGFkaXF6a2N4/document?format=pdf&download=0"
+   },
+   {
+    "date": "2024-12-17",
+    "kind": "secretary_replaced",
+    "group": "officers",
+    "description": "Secretary replaced: Robert John Welch left, Sara Thomson joined",
+    "filing_type": "TM02+AP03",
+    "filed_on": "2024-12-18",
+    "link": "https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history/MzQ0ODEzNDY4OGFkaXF6a2N4/document?format=pdf&download=0",
+    "links": [
+     "https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history/MzQ0ODEzNDA0NmFkaXF6a2N4/document?format=pdf&download=0",
+     "https://find-and-update.company-information.service.gov.uk/company/00445790/filing-history/MzQ0ODEzNDY4OGFkaXF6a2N4/document?format=pdf&download=0"
+    ]
+   }
+  ],
+  "pages_read": 1,
+  "capped": false
+ },
+ "sanctions": {
+  "checked": true,
+  "names_checked": 14,
+  "subjects": [
+   {
+    "role": "the company",
+    "name": "TESCO PLC",
+    "kind": "entity"
+   },
+   {
+    "role": "a previous name of the company",
+    "name": "TESCO STORES (HOLDINGS) PUBLIC LIMITED COMPANY",
+    "kind": "entity"
+   },
+   {
+    "role": "an officer",
+    "name": "Christopher Jon TAYLOR",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Wendy Mira BECKER",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Melissa BETHELL",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Bertrand Jean Francois BODSON",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Carolyn Julie FAIRBAIRN",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Stewart Charles GILLILAND",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Christopher John KENNEDY",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Gerard Martin MURPHY",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Ken MURPHY",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Imran NAWAZ",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Caroline Louise SILVER",
+    "kind": "person"
+   },
+   {
+    "role": "a director",
+    "name": "Karen Tracy WHITWORTH",
+    "kind": "person"
+   }
+  ],
+  "list_published_on": "2026-11-26",
+  "list_age_days": 3,
+  "stale": false,
+  "downloaded_at": "2026-11-26T20:08:43+00:00",
+  "matches": [],
+  "summary": "No matches among 14 names checked against the UK Sanctions List published on 2026-11-26."
+ },
+ "ownership": {
+  "company_number": "00445790",
+  "company_name": "TESCO PLC",
+  "status": "active",
+  "depth": 0,
+  "control": [],
+  "end": "exemption",
+  "detail": "psc-exempt-as-trading-on-uk-regulated-market",
+  "children": []
+ },
+ "ownership_summary": "No owners above this company; ends at a listed company (PSC exemption).",
+ "red_flags": [],
+ "jurisdiction_list": {
+  "version": "v1",
+  "last_reviewed": "2026-11-26"
+ },
+ "sic_list": {
+  "version": "v2",
+  "last_reviewed": "2026-11-26"
+ },
+ "limitations": [
+  "Sanctions screening compares names, dates of birth and UK company numbers only; a person must confirm any match.",
+  "Companies House does not verify all the data that companies file.",
+  "Changes to an existing owner's details are not counted as ownership changes.",
+  "One person can have several officer records, so appointment counts can be too low.",
+  "The same-group check is approximate: it uses the ownership tree, or the same first word of the name and the same registered office postcode.",
+  "Jurisdiction list v1 (last reviewed 2026-11-26) is a judgement and must be reviewed regularly.",
+  "SIC risk list v2 (last reviewed 2026-11-26) is a judgement; companies choose their own SIC codes."
+ ],
+ "generated_at": "2026-11-29T15:18:49+00:00",
+ "api_calls": 0,
+ "data_source": {
+  "api_requests": 0,
+  "cached_responses": 27,
+  "file_cache": true,
+  "oldest_fetched_at": "2026-11-29T14:42:31+00:00",
+  "newest_fetched_at": "2026-11-29T14:42:36+00:00"
+ }
+}

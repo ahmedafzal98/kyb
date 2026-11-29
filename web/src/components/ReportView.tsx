@@ -55,7 +55,7 @@ function Summary({ report }: { report: Report }) {
           <Fact label={c.dissolution.kind === "compulsory_strike_off" ? <Term id="compulsoryStrikeOff">How it ended</Term>
             : c.dissolution.kind === "voluntary_strike_off" ? <Term id="voluntaryStrikeOff">How it ended</Term> : "How it ended"}>
             {c.dissolution.description}.{" "}
-            <a href={c.dissolution.link} className="underline" target="_blank" rel="noopener noreferrer">
+            <a href={c.dissolution.link} className="link font-semibold" target="_blank" rel="noopener noreferrer">
               Gazette notice<span className="sr-only"> on Companies House (opens in a new tab)</span>
             </a>
           </Fact>
@@ -80,7 +80,7 @@ function Summary({ report }: { report: Report }) {
         </Fact>
       </dl>
       <p className="mt-3">
-        <a href={companyUrl(c.company_number)} className="underline" target="_blank" rel="noopener noreferrer">
+        <a href={companyUrl(c.company_number)} className="link font-semibold" target="_blank" rel="noopener noreferrer">
           See this company on Companies House<span className="sr-only"> (opens in a new tab)</span>
         </a>
       </p>
@@ -137,7 +137,7 @@ function DataSource({ report }: { report: Report }) {
         {s.checked && s.list_published_on && ` UK Sanctions List, published ${formatDate(s.list_published_on)}.`}
       </p>
       <a href={companyUrl(report.company.company_number)} target="_blank" rel="noopener noreferrer"
-        className="mt-3 inline-block font-medium text-primary underline">
+        className="link mt-3 inline-block font-semibold">
         View this company on Companies House<span className="sr-only"> (opens in a new tab)</span>
       </a>
     </section>

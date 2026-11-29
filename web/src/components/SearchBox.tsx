@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -19,8 +19,11 @@ export const SEE_ALL_BELOW = 3;
  * this website's server, which applies the per-visitor limit. */
 export type SearchBoxSize = "hero" | "bar" | "page";
 
-export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Search", hint }: {
-  defaultValue?: string; size?: SearchBoxSize; buttonLabel?: string; hint?: string;
+/** A "Try:" chip: fills the box with `query`. */
+export interface TrySearch { label: string; query: string }
+
+export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Search", hint, tries }: {
+  defaultValue?: string; size?: SearchBoxSize; buttonLabel?: string; hint?: string; tries?: TrySearch[];
 }) {
   const large = size === "hero";
   const bar = size === "bar";
@@ -36,6 +39,7 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
   // Suggestions only after the person types: not for words already in the box on page load
   const [typed, setTyped] = useState(false);
   const aborter = useRef<AbortController | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const q = query.trim();
   // Suggestions only for names of 3 or more characters (a number goes straight to its report)
@@ -91,23 +95,32 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
     else if (e.key === "Escape") { setOpen(false); }
   }
 
-  return (
+  function fill(text: string) {
+    setQuery(text);
+    setTyped(true);
+    inputRef.current?.focus();
+  }
+
+  const form = (
     <form action="/search" method="get" role="search" aria-label={bar ? "Search companies" : undefined}
-      className={cn("relative flex w-full gap-2", large ? "flex-col sm:flex-row sm:flex-wrap" : "flex-row")}>
+      className={cn("relative flex w-full gap-2",
+        // The hero's glass box
+        large ? "flex-col rounded-[18px] border border-white/16 bg-white/8 p-2 sm:flex-row sm:flex-wrap" : "flex-row")}>
       <div className="relative min-w-0 flex-1">
         <label htmlFor={inputId} className="sr-only">Company name or number</label>
         <Search aria-hidden="true" className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
           large ? "left-4 size-5" : "left-3 size-4")} />
         <input
-          id={inputId} name="q" type="search" required minLength={2} maxLength={100}
+          ref={inputRef} id={inputId} name="q" type="search" required minLength={2} maxLength={100}
           aria-describedby={hint ? hintId : undefined}
           value={query} onChange={(e) => { setQuery(e.target.value); setTyped(true); }} onKeyDown={onKeyDown}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           placeholder={bar ? "Search a company name or number" : "Company name or number"} autoComplete="off"
           role="combobox" aria-expanded={Boolean(showList)} aria-controls={listId} aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-          className={cn("w-full rounded-xl border border-input bg-card text-foreground shadow-xs placeholder:text-muted-foreground",
-            large ? "h-14 pl-12 pr-4 text-lg" : bar ? "h-11 pl-10 pr-3 text-sm" : "h-12 pl-11 pr-4 text-base")}
+          className={cn("w-full rounded-xl bg-card text-foreground placeholder:text-muted-foreground",
+            large ? "h-14 border-0 pl-12 pr-4 text-[17px]" : "border border-input shadow-xs",
+            large ? "" : bar ? "h-11 pl-10 pr-3 text-sm" : "h-12 pl-11 pr-4 text-base")}
         />
         {showList && (
           <ul id={listId} role="listbox" aria-label="Suggested companies"
@@ -127,7 +140,7 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
             {seeAll && (
               <li id={`${listId}-${results.length}`} role="option" aria-selected={active === results.length} data-see-all
                 onMouseDown={(e) => { e.preventDefault(); goSeeAll(); }}
-                className={cn("cursor-pointer rounded-lg border-t px-3 py-2.5 text-sm font-medium text-primary",
+                className={cn("cursor-pointer rounded-lg border-t px-3 py-2.5 text-sm font-medium text-link",
                   active === results.length ? "bg-accent" : "hover:bg-muted")}>
                 See all results for ‘{q}’
               </li>
@@ -137,14 +150,29 @@ export function SearchBox({ defaultValue = "", size = "page", buttonLabel = "Sea
       </div>
       {/* The label never wraps, at any width */}
       <button type="submit"
-        className={cn("shrink-0 whitespace-nowrap rounded-xl font-semibold",
-          large ? "h-14 bg-primary px-7 text-lg text-primary-foreground hover:bg-primary/90"
-            : bar ? "h-11 bg-foreground px-4 text-sm text-background hover:bg-foreground/90"
-              : "h-12 bg-primary px-6 text-primary-foreground hover:bg-primary/90")}>
+        className={cn("press inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-signal font-semibold text-white hover:bg-signal-hover",
+          large ? "h-14 px-7 text-[17px]" : bar ? "h-11 px-4 text-sm" : "h-12 px-6")}>
         {buttonLabel}
+        {large && <ArrowRight aria-hidden="true" className="size-[18px]" />}
       </button>
       {/* In the normal flow, on its own line: whatever comes next sits below it */}
       {hint && <p id={hintId} className="basis-full text-sm text-muted-foreground" data-search-hint>{hint}</p>}
     </form>
+  );
+  if (!tries?.length) return form;
+  return (
+    <div>
+      {form}
+      <div role="group" aria-label="Example searches" className="mt-3.5 flex flex-wrap items-center gap-2" data-try>
+        <span className="text-[13px] font-medium text-on-dark-muted" aria-hidden="true">Try:</span>
+        {tries.map((t) => (
+          <button key={t.query} type="button" onClick={() => fill(t.query)}
+            className="press min-h-11 rounded-full border border-white/18 px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-white/10">
+            {t.label}
+            {t.label !== t.query && <span className="sr-only">: search for {t.query}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

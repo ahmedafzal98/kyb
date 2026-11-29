@@ -24,3 +24,7 @@ export const OGL = {
 };
 
 export const ICO_URL = "https://ico.org.uk/make-a-complaint/";
+
+/** The footer's disclaimer, on every page. */
+export const FOOTER_DISCLAIMER =
+  "Companies House does not verify what companies file. Not legal or compliance advice: the decision is yours.";

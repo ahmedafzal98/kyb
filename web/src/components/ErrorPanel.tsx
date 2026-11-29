@@ -29,7 +29,7 @@ export function ErrorPanel({ error, companyNumber }: { error: ApiFailure; compan
       <h2 className="text-xl font-semibold text-red-900">{title}</h2>
       <p className="mt-2 text-red-950">{body}</p>
       <p className="mt-4">
-        <Link href="/" className="font-medium text-slate-900 underline">
+        <Link href="/" className="link font-semibold">
           Search for another company
         </Link>
       </p>

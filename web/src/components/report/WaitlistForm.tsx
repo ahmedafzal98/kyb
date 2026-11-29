@@ -12,7 +12,9 @@ const RETRY = "We could not add you just now. Please try again in a minute.";
 
 /** "Want an email if this company's directors, owners or status change?" Only the email,
  * the chosen interest and consent are sent: never the company being viewed. */
-export function WaitlistForm() {
+export const WAITLIST_TITLE = "Want an email if this company's directors, owners or status change? Join the waitlist.";
+
+export function WaitlistForm({ title = WAITLIST_TITLE }: { title?: string }) {
   const [email, setEmail] = useState("");
   const [interest, setInterest] = useState("");
   const [consent, setConsent] = useState(false);
@@ -45,9 +47,7 @@ export function WaitlistForm() {
 
   return (
     <section aria-labelledby="waitlist-title" className="min-w-0 rounded-2xl border bg-card p-5 text-sm shadow-xs [overflow-wrap:anywhere] sm:p-6 print:hidden" data-waitlist>
-      <h2 id="waitlist-title" className="font-semibold text-foreground">
-        Want an email if this company&apos;s directors, owners or status change? Join the waitlist.
-      </h2>
+      <h2 id="waitlist-title" className="font-sans font-semibold text-foreground">{title}</h2>
       <form className="mt-4 space-y-4" noValidate onSubmit={onSubmit}>
         <div>
           <label htmlFor="waitlist-email" className="font-medium text-foreground">Email address</label>
@@ -72,7 +72,7 @@ export function WaitlistForm() {
             className="mt-0.5 size-4 accent-primary" />
           <span>
             I agree that {SITE.name} may email me about this. I can ask to be removed at any time. See the{" "}
-            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="link font-semibold">
               privacy policy<span className="sr-only"> (opens in a new tab)</span>
             </a>.
           </span>

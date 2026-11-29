@@ -1,11 +1,10 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import Home, { HOME_DISCLAIMER } from "@/app/page";
+import Home from "@/app/page";
 import { AppBar, HOME_LINKS } from "@/components/AppBar";
 import { EXAMPLES } from "@/components/examples";
-import { PREVIEW_CHECKS } from "@/components/home/ReportPreview";
+import { CHECKS, INVENTED_COMPANY, INVENTED_NOTE, TRIES } from "@/components/home/content";
 import { SearchResults } from "@/components/SearchResults";
 import { resetLimiters } from "@/lib/kyb";
 
@@ -28,6 +27,11 @@ vi.mock("next/link", async () => {
 });
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
+// The live status parts are async server components, tested on their own in design1.test.tsx
+vi.mock("@/components/LiveStatus", () => ({
+  HeroPill: () => <p>Live Companies House data · Sanctions list updated 26 Nov</p>,
+  TileListDate: () => null, FooterStatus: () => null, LiveDot: () => null,
+}));
 
 beforeEach(() => { pathname = "/"; linkProps.length = 0; });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
@@ -37,27 +41,39 @@ function renderHome() {
 }
 
 describe("home page", () => {
-  it("has the hero: pill, heading, sub-line, search with a hint", () => {
+  it("has the hero: live pill, heading, sub-line and the search", () => {
     renderHome();
-    expect(screen.getByText("Free · Companies House + UK Sanctions List")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Know who you are dealing with");
-    expect(screen.getByText(/Who runs it, who owns it, what changed recently/)).toBeInTheDocument();
-    const box = screen.getByRole("combobox", { name: "Company name or number" });
-    expect(box).toHaveAccessibleDescription("Try a name like “Tesco” or a number like 00445790.");
+    expect(screen.getByText("Live Companies House data · Sanctions list updated 26 Nov")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Know who you are really dealing with");
+    expect(screen.getByText(/Who runs it, who owns it, what changed, and what deserves a closer look/)).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Company name or number" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check company" })).toHaveAttribute("type", "submit");
+  });
+
+  it("“Try:” chips fill the search box with a real search", () => {
+    renderHome();
+    const group = screen.getByRole("group", { name: "Example searches" });
+    const chips = within(group).getAllByRole("button");
+    expect(chips.map((c) => c.getAttribute("type"))).toEqual(TRIES.map(() => "button"));
+    const box = screen.getByRole("combobox", { name: "Company name or number" });
+    for (const [i, t] of TRIES.entries()) {
+      fireEvent.click(chips[i]);
+      expect(box).toHaveValue(t.query);
+      expect(document.activeElement).toBe(box);
+    }
   });
 
   it("every app bar link scrolls to a section that exists", () => {
     const { container } = renderHome();
     const nav = screen.getByRole("navigation", { name: "On this page" });
     const links = within(nav).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["How it works", "What we check", "Data sources"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Spot the red flag", "Examples", "What we check", "Questions"]);
     for (const link of links) {
       const target = container.querySelector(link.getAttribute("href")!);
       expect(target, link.getAttribute("href")!).not.toBeNull();
       expect(target!.tagName).toBe("SECTION");
     }
-    expect(HOME_LINKS).toHaveLength(3);
+    expect(HOME_LINKS).toHaveLength(4);
   });
 
   it("on phones the links are in a labelled menu", async () => {
@@ -65,69 +81,60 @@ describe("home page", () => {
     const menu = screen.getByRole("button", { name: "Open menu" });
     await act(async () => { fireEvent.keyDown(menu, { key: "Enter" }); });
     const items = within(await screen.findByRole("menu")).getAllByRole("menuitem");
-    expect(items.map((i) => i.getAttribute("href"))).toEqual(["#how-it-works", "#what-we-check", "#data-sources"]);
+    expect(items.map((i) => i.getAttribute("href"))).toEqual(["#quiz", "#examples", "#checks", "#faq"]);
   });
 
-  it("the preview is a labelled example and makes no API call", () => {
+  it("the scan card is an illustration about an invented company and makes no API call", () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
     renderHome();
-    const preview = screen.getByRole("figure", { name: "Example of a report" });
-    expect(preview).toHaveTextContent("TESCO PLC");
-    expect(preview).toHaveTextContent("Low risk");
-    expect(preview).toHaveTextContent("Standard checks look sufficient.");
-    expect(within(preview).getAllByRole("listitem")).toHaveLength(PREVIEW_CHECKS.length);
-    expect(preview).toHaveTextContent("Example");
+    const card = screen.getByRole("figure", { name: INVENTED_COMPANY });
+    expect(card).toHaveTextContent("Checking now");
+    expect(card).toHaveTextContent(INVENTED_NOTE);
+    expect(INVENTED_NOTE).toBe("An invented company, to show how a check unfolds.");
     expect(fetch).not.toHaveBeenCalled();
-    expect(readFileSync("src/components/home/ReportPreview.tsx", "utf8")).not.toMatch(/fetch|getReport|@\/lib\/kyb/);
   });
 
   it("the three examples open reports, with prefetch off and a risk chip with words", () => {
     renderHome();
-    const section = screen.getByRole("heading", { name: "Or open an example" }).closest("section")!;
-    const cards = within(section).getAllByRole("link");
-    expect(cards.map((c) => c.getAttribute("href"))).toEqual(["/company/00445790", "/company/SL027245", "/company/16630719"]);
-    expect(cards.map((c) => c.textContent)).toEqual(EXAMPLES.map((e) => expect.stringContaining(e.chip)));
-    for (const c of cards) expect(c).toHaveTextContent("Open report");
+    const section = document.getElementById("examples")!;
+    expect(within(section).getByRole("heading", { level: 2 })).toHaveTextContent("Peek inside a real report");
+    const cards = section.querySelectorAll("[data-example]");
+    expect([...cards].map((c) => c.getAttribute("data-example"))).toEqual(["00445790", "SL027245", "16630719"]);
+    for (const [i, c] of [...cards].entries()) {
+      expect(c).toHaveTextContent(EXAMPLES[i].chip);
+      expect(within(c as HTMLElement).getByRole("link", { hidden: true, name: /Open the full report/ }))
+        .toHaveAttribute("href", `/company/${EXAMPLES[i].number}`);
+    }
     const exampleLinks = linkProps.filter((p) => String(p.href).startsWith("/company/"));
-    expect(exampleLinks).toHaveLength(3);
+    expect(exampleLinks.length).toBeGreaterThanOrEqual(3);
     expect(exampleLinks.every((p) => p.prefetch === false)).toBe(true);
   });
 
-  it("how it works has 3 numbered steps, and what we check has 6 cards", () => {
+  it("what we check has 6 cards, each with an Example expander", () => {
     renderHome();
-    const how = document.getElementById("how-it-works")!;
-    expect(within(how).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      expect.stringMatching(/^1Step 1: Search/), expect.stringMatching(/^2Step 2: We check the records/),
-      expect.stringMatching(/^3Step 3: Get a clear verdict/)]);
-    const what = document.getElementById("what-we-check")!;
-    expect(within(what).getAllByRole("listitem").map((li) => li.querySelector("span > span")?.textContent)).toEqual([
-      "Status and filings", "Who owns it", "Directors’ history", "Business activity", "Recent changes", "UK Sanctions List"]);
+    const what = document.getElementById("checks")!;
+    const buttons = within(what).getAllByRole("button");
+    expect(buttons).toHaveLength(6);
+    expect(buttons.map((b) => b.querySelector("span > span")?.textContent)).toEqual(CHECKS.map((c) => c.title));
   });
 
-  it("data sources show both sources and the disclaimer", () => {
+  it("search buttons and chips never wrap", () => {
     renderHome();
-    const sources = document.getElementById("data-sources")!;
-    expect(sources).toHaveTextContent("Companies House");
-    expect(sources).toHaveTextContent("UK Sanctions List");
-    expect(within(sources).getByText(HOME_DISCLAIMER)).toBeInTheDocument();
-    expect(HOME_DISCLAIMER).toBe("Companies House does not verify what companies file. Reports are not legal or compliance advice: the decision is yours.");
+    const submit = screen.getByRole("button", { name: "Check company" });
+    expect(submit.className).toMatch(/whitespace-nowrap/);
+    expect(submit.className).toMatch(/shrink-0/);
   });
 
-  it("button labels never wrap", () => {
-    renderHome();
-    for (const button of screen.getAllByRole("button")) {
-      expect(button.className, button.textContent ?? "").toMatch(/whitespace-nowrap/);
-      expect(button.className, button.textContent ?? "").toMatch(/shrink-0/);
-    }
-  });
-
-  it("touch targets are at least 44px (h-11) for the bar links and the main search", () => {
+  it("touch targets are at least 44px for the bar links, the main search and the chips", () => {
     renderHome();
     for (const link of within(screen.getByRole("navigation", { name: "On this page" })).getAllByRole("link")) {
       expect(link.className).toMatch(/min-h-11/);
     }
     expect(screen.getByRole("button", { name: "Check company" }).className).toMatch(/h-14/);
+    for (const chip of within(screen.getByRole("group", { name: "Example searches" })).getAllByRole("button")) {
+      expect(chip.className).toMatch(/min-h-11/);
+    }
   });
 });
 

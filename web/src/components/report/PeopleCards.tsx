@@ -193,7 +193,7 @@ export function PeopleCards({ report }: { report: Report }) {
                 <span>
                   <span className="font-semibold text-foreground">{cards[merged].name}</span>
                   <span className="text-muted-foreground"> is also an officer: </span>
-                  <a href={`#person-${merged}`} className="font-medium text-primary underline">see their card above</a>
+                  <a href={`#person-${merged}`} className="link font-semibold">see their card above</a>
                 </span>
               </li>
             );

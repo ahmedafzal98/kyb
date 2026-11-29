@@ -5,7 +5,7 @@
 
 @theme inline {
   --font-sans: var(--font-sans);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,34 +48,63 @@
 
 
 :root {
-  /* Neutral palette (slate) */
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* The brand, in one place. Every text pair is at least 4.5:1 (tests/design1.test.tsx checks). */
+  --midnight: #0b1433;           /* hero, header band, footer, dark tiles */
+  --signal: #2f5bff;             /* buttons and live dots: white text on it 5.2:1 */
+  --signal-hover: #2446d8;
+  --link: #2446d8;               /* 6.7:1 on the page background */
+  --link-hover: #0b1433;
+  --tint: #eef3ff;
+  --tint-strong: #ccd8ff;
+  --tint-text: #1b33a8;          /* text on the tints: 9:1 */
+  /* Text on Midnight */
+  --on-dark: #ffffff;
+  --on-dark-soft: #c9d3f0;       /* 11:1 */
+  --on-dark-muted: #a9b6dc;      /* 8.6:1 */
+  --on-dark-accent: #8fa8ff;     /* 7.6:1: also the focus ring on dark */
+
+  --background: #f5f7fb;
+  --foreground: #0b1433;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #0b1433;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;   /* 7.2:1 on the page background */
-  --border: #e2e8f0;
+  --popover-foreground: #0b1433;
+  --secondary: #f1f4fa;
+  --secondary-foreground: #0b1433;
+  --muted: #f1f4fa;
+  --muted-foreground: #475569;   /* 7:1 on the page background */
+  --border: #e4e9f5;
   --input: #cbd5e1;
 
-  /* One accent colour (indigo): buttons, links, focus */
-  --primary: #4338ca;            /* white text on it: 7.9:1 */
+  --primary: var(--signal);
   --primary-foreground: #ffffff;
-  --accent: #eef2ff;
-  --accent-foreground: #3730a3;
-  --ring: #4338ca;
+  --accent: var(--tint);
+  --accent-foreground: var(--tint-text);
+  --ring: var(--link);
   --destructive: #b91c1c;
   --radius: 0.75rem;
 
-  /* Semantic colours: solid (white text), text, soft background. Always shown with an icon and words. */
+  /* Risk levels only: solid (white text), text, soft background. Always shown with an icon and words. */
   --low: #15803d;      --low-text: #166534;      --low-soft: #f0fdf4;      --low-border: #bbf7d0;
   --medium: #b45309;   --medium-text: #92400e;   --medium-soft: #fffbeb;   --medium-border: #fde68a;
   --high: #b91c1c;     --high-text: #991b1b;     --high-soft: #fef2f2;     --high-border: #fecaca;
+  --stop: #7f1d1d;
   --info: #1d4ed8;     --info-text: #1e40af;     --info-soft: #eff6ff;     --info-border: #bfdbfe;
+}
+
+@theme inline {
+  --color-midnight: var(--midnight);
+  --color-signal: var(--signal);
+  --color-signal-hover: var(--signal-hover);
+  --color-link: var(--link);
+  --color-tint: var(--tint);
+  --color-tint-strong: var(--tint-strong);
+  --color-tint-text: var(--tint-text);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-soft: var(--on-dark-soft);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-on-dark-accent: var(--on-dark-accent);
+  --color-stop: var(--stop);
 }
 
 @theme inline {
@@ -98,11 +127,71 @@
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;   /* room for the sticky header */
   }
-  /* A clear focus ring for keyboard users everywhere */
+  /* A clear focus ring for keyboard users everywhere; a light one on Midnight */
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
   }
+  .on-dark :focus-visible { outline-color: var(--on-dark-accent); }
+  h1, h2, h3, .font-heading { font-family: var(--font-display), var(--font-sans), sans-serif; }
+  /* Links: no underline until hover (inline links in text are also bold, so they never
+     rely on colour alone) */
+  a { text-decoration: none; }
+}
+
+/* ---------- Links and motion ---------- */
+/* An underline that grows from the left on hover */
+@utility link {
+  color: var(--link);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1.5px; background-position: 0 100%; background-repeat: no-repeat;
+  transition: background-size .25s ease, color .2s;
+  &:hover { color: var(--link-hover); background-size: 100% 1.5px; }
+}
+.on-dark .link, .link-on-dark { color: var(--on-dark-soft); }
+.on-dark .link:hover, .link-on-dark:hover { color: var(--on-dark); }
+/* "→" links: the arrow moves 4px on hover */
+.arrow-link .arrow { display: inline-block; transition: transform .2s ease; }
+.arrow-link:hover .arrow { transform: translateX(4px); }
+/* Cards lift, buttons press */
+.lift { transition: transform .2s ease, box-shadow .2s ease, border-color .2s; }
+.lift:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgb(11 20 51 / .10); border-color: var(--tint-strong); }
+.press { transition: transform .1s ease; }
+.press:active { transform: scale(.98); }
+/* Fade up on load: the delay comes from --delay */
+.fade-up { animation: fade-up .6s ease both; animation-delay: var(--delay, 0s); }
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* The scan card's rows tick in one by one */
+.tick-in { animation: tick-in .45s ease both; animation-delay: var(--delay, 0s); }
+@keyframes tick-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+.pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+@keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 0 rgb(47 91 255 / .55); } 50% { box-shadow: 0 0 0 7px rgb(47 91 255 / 0); } }
+.scan-line {
+  position: absolute; left: 0; right: 0; height: 60px; pointer-events: none;
+  background: linear-gradient(180deg, rgb(47 91 255 / 0), rgb(47 91 255 / .14), rgb(47 91 255 / 0));
+  animation: scan-line 3.2s ease-in-out infinite;
+}
+@keyframes scan-line { 0% { top: -60px; } 100% { top: 100%; } }
+/* The hero's faint grid and blue glow */
+.hero-grid {
+  background-image: linear-gradient(rgb(255 255 255 / .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / .05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.blue-glow { border-radius: 999px; background: radial-gradient(circle, rgb(47 91 255 / .35), rgb(47 91 255 / 0) 65%); }
+
+/* Motion off under "reduce motion" and in print: everything is shown in its final state */
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .tick-in { animation: none; opacity: 1; transform: none; }
+  .pulse-dot, .scan-line { animation: none; }
+  .scan-line { display: none; }
+  .lift:hover, .press:active { transform: none; }
+  .arrow-link:hover .arrow { transform: none; }
+}
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .fade-up, .tick-in { opacity: 1 !important; transform: none !important; }
+  .scan-line { display: none !important; }
 }
 
 /* Respect "reduce motion": no smooth scrolling and no CSS animations or transitions */

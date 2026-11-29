@@ -52,7 +52,7 @@ function FlagCard({ flag, names, Icon, chip, tone, label, company }: {
       )}
       {sanctions && (
         <p className="mt-3 text-sm">
-          <a href="#sanctions" className="font-medium text-primary underline">See the sanctions matches</a>
+          <a href="#sanctions" className="link font-semibold">See the sanctions matches</a>
         </p>
       )}
       {hasDetails && (

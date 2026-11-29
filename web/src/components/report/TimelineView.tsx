@@ -64,7 +64,7 @@ export function TimelineView({ report }: { report: Report }) {
                   <p className="mt-1 text-sm text-muted-foreground">{e.filings} filings were found for this change; it is counted once.</p>
                 )}
                 {(e.links?.length ? e.links : [e.link]).map((link, j, all) => (
-                  <a key={j} href={link} target="_blank" rel="noopener noreferrer" className="mr-3 mt-1 inline-block text-sm text-primary underline">
+                  <a key={j} href={link} target="_blank" rel="noopener noreferrer" className="link mr-3 mt-1 inline-block text-sm font-semibold">
                     View the filing{all.length > 1 ? ` ${j + 1}` : ""}<span className="sr-only"> on Companies House (opens in a new tab)</span>
                   </a>
                 ))}

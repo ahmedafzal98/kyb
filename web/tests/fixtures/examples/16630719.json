@@ -1,0 +1,241 @@
+{
+ "risk": {
+  "level": "High",
+  "score": 15,
+  "explanation": "High risk: its status is 'dissolved' and Companies House moved it to its default address.",
+  "top_factors": [
+   {
+    "code": "NOT_ACTIVE",
+    "severity": "hard_stop",
+    "points": 0,
+    "reason": "Company status is 'dissolved', not active"
+   },
+   {
+    "code": "ADDRESS_ISSUE",
+    "severity": "medium",
+    "points": 15,
+    "reason": "Companies House moved the company to its default address; registered office address is in dispute"
+   }
+  ],
+  "positive_factors": [
+   "its ownership ends at named individuals"
+  ]
+ },
+ "company": {
+  "company_number": "16630719",
+  "company_name": "ASHRAF ECOMMERCE LTD",
+  "company_status": "dissolved",
+  "type": "ltd",
+  "date_of_creation": "2025-08-05",
+  "date_of_cessation": "2026-03-03",
+  "age_months": 15,
+  "registered_office_address": "4385, 16630719 - COMPANIES HOUSE DEFAULT ADDRESS, Cardiff, CF14 8LH",
+  "sic_codes": [
+   "47910"
+  ],
+  "sic_descriptions": [
+   {
+    "code": "47910",
+    "description": "Retail sale via mail order houses or via Internet"
+   }
+  ],
+  "accounts": {
+   "overdue": false,
+   "next_due": null,
+   "last_made_up_to": null
+  },
+  "confirmation_statement": {
+   "overdue": false,
+   "next_due": null
+  },
+  "registered_office_is_in_dispute": true,
+  "undeliverable_registered_office_address": false,
+  "has_insolvency_history": false,
+  "has_been_liquidated": false,
+  "previous_company_names": [],
+  "dissolution": {
+   "kind": "compulsory_strike_off",
+   "date": "2026-03-03",
+   "description": "Companies House struck the company off the register (compulsory strike-off), usually because it did not file accounts or confirmation statements",
+   "applied_to_strike_off": false,
+   "link": "https://find-and-update.company-information.service.gov.uk/company/16630719/filing-history/MzUwNTgzNDc0OWFkaXF6a2N4/document?format=pdf&download=0"
+  }
+ },
+ "active_officers": [
+  {
+   "name": "ASHRAF, Muhammad",
+   "role": "director",
+   "appointed_on": "2025-08-05",
+   "resigned_on": null,
+   "nationality": "Pakistani",
+   "country_of_residence": "England",
+   "identity_verification": "overdue",
+   "identity_verification_due_on": "2026-08-18",
+   "appointments": {
+    "total": 0,
+    "current": 0,
+    "active": 0,
+    "dissolved": 0,
+    "other": 0,
+    "new_last_12_months": 0,
+    "short_appointments": 0,
+    "resigned": 0,
+    "same_group": 0,
+    "outside_group": {
+     "total": 0,
+     "current": 0,
+     "active": 0,
+     "dissolved": 0,
+     "other": 0,
+     "new_last_12_months": 0,
+     "short_appointments": 0,
+     "resigned": 0
+    },
+    "appointments_found": 1,
+    "capped": false
+   }
+  }
+ ],
+ "officer_check_notes": [],
+ "total_officers": 1,
+ "active_pscs": [
+  {
+   "name": "Mr Muhammad Ashraf",
+   "role": "individual-person-with-significant-control",
+   "appointed_on": "2025-08-05",
+   "resigned_on": null,
+   "nationality": "Pakistani",
+   "country_of_residence": "England",
+   "kind": "individual-person-with-significant-control",
+   "natures_of_control": [
+    "ownership-of-shares-75-to-100-percent",
+    "voting-rights-75-to-100-percent",
+    "right-to-appoint-and-remove-directors"
+   ],
+   "state_owner": false,
+   "identification": null
+  }
+ ],
+ "psc_statements": [],
+ "exemptions": [],
+ "timeline": {
+  "months": 24,
+  "events": [
+   {
+    "date": "2025-10-27",
+    "kind": "address_changed",
+    "group": "address",
+    "description": "Companies House default address applied: PO Box 4385, 16630719 - Companies House Default Address, Cardiff, CF14 8LH",
+    "filing_type": "RP05",
+    "filed_on": "2025-10-27",
+    "link": "https://find-and-update.company-information.service.gov.uk/company/16630719/filing-history/MzQ4NjQwODU5OWFkaXF6a2N4/document?format=pdf&download=0"
+   }
+  ],
+  "pages_read": 1,
+  "capped": false
+ },
+ "sanctions": {
+  "checked": true,
+  "names_checked": 2,
+  "subjects": [
+   {
+    "role": "the company",
+    "name": "ASHRAF ECOMMERCE LTD",
+    "kind": "entity"
+   },
+   {
+    "role": "a director",
+    "name": "Muhammad ASHRAF",
+    "kind": "person"
+   }
+  ],
+  "list_published_on": "2026-11-26",
+  "list_age_days": 3,
+  "stale": false,
+  "downloaded_at": "2026-11-26T20:08:43+00:00",
+  "matches": [],
+  "summary": "No matches among 2 names checked against the UK Sanctions List published on 2026-11-26."
+ },
+ "ownership": {
+  "company_number": "16630719",
+  "company_name": "ASHRAF ECOMMERCE LTD",
+  "status": "dissolved",
+  "depth": 0,
+  "control": [],
+  "end": null,
+  "detail": null,
+  "children": [
+   {
+    "company_number": null,
+    "company_name": "Mr Muhammad Ashraf",
+    "status": null,
+    "depth": 1,
+    "control": [
+     "ownership-of-shares-75-to-100-percent",
+     "voting-rights-75-to-100-percent",
+     "right-to-appoint-and-remove-directors"
+    ],
+    "end": "person",
+    "detail": null,
+    "children": []
+   }
+  ]
+ },
+ "ownership_summary": "Owned directly; ends at an individual owner.",
+ "red_flags": [
+  {
+   "code": "NOT_ACTIVE",
+   "severity": "hard_stop",
+   "points": 0,
+   "reason": "Company status is 'dissolved', not active",
+   "evidence": [
+    {
+     "field": "company_status",
+     "value": "dissolved"
+    }
+   ]
+  },
+  {
+   "code": "ADDRESS_ISSUE",
+   "severity": "medium",
+   "points": 15,
+   "reason": "Companies House moved the company to its default address; registered office address is in dispute",
+   "evidence": [
+    {
+     "field": "registered_office_is_in_dispute",
+     "value": true
+    },
+    {
+     "field": "registered_office_address",
+     "value": "COMPANIES HOUSE DEFAULT ADDRESS"
+    }
+   ]
+  }
+ ],
+ "jurisdiction_list": {
+  "version": "v1",
+  "last_reviewed": "2026-11-26"
+ },
+ "sic_list": {
+  "version": "v2",
+  "last_reviewed": "2026-11-26"
+ },
+ "limitations": [
+  "Sanctions screening compares names, dates of birth and UK company numbers only; a person must confirm any match.",
+  "Companies House does not verify all the data that companies file.",
+  "Changes to an existing owner's details are not counted as ownership changes.",
+  "One person can have several officer records, so appointment counts can be too low.",
+  "The same-group check is approximate: it uses the ownership tree, or the same first word of the name and the same registered office postcode.",
+  "Jurisdiction list v1 (last reviewed 2026-11-26) is a judgement and must be reviewed regularly.",
+  "SIC risk list v2 (last reviewed 2026-11-26) is a judgement; companies choose their own SIC codes."
+ ],
+ "generated_at": "2026-11-29T15:18:50+00:00",
+ "api_calls": 0,
+ "data_source": {
+  "api_requests": 0,
+  "cached_responses": 41,
+  "file_cache": true,
+  "oldest_fetched_at": "2026-11-29T14:42:31+00:00",
+  "newest_fetched_at": "2026-11-29T15:13:43+00:00"
+ }
+}

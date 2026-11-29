@@ -48,7 +48,7 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<{ 
               className="group flex items-start justify-between gap-4 rounded-xl border bg-card p-4 shadow-xs transition hover:border-primary/40 hover:shadow-md sm:p-5">
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-foreground group-hover:text-primary">{c.name}</span>
+                  <span className="font-semibold text-foreground group-hover:text-link">{c.name}</span>
                   <StatusChip status={c.status} />
                 </span>
                 <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-muted-foreground">
@@ -57,7 +57,7 @@ export async function SearchResults({ searchParams }: { searchParams: Promise<{ 
                 </span>
                 {c.address && <span className="mt-1 block text-sm text-muted-foreground">{c.address}</span>}
               </span>
-              <ChevronRight aria-hidden="true" className="mt-1 size-5 shrink-0 text-muted-foreground group-hover:text-primary" />
+              <ChevronRight aria-hidden="true" className="mt-1 size-5 shrink-0 text-muted-foreground group-hover:text-link" />
             </Link>
           </li>
         ))}

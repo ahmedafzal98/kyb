@@ -70,7 +70,7 @@ function Box({ item, open, onToggle }: { item: TreeItem; open: boolean; onToggle
           <p className="font-semibold leading-snug text-foreground">{name}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             {node.company_number && (
-              <a href={companyUrl(node.company_number)} target="_blank" rel="noopener noreferrer" className="underline">
+              <a href={companyUrl(node.company_number)} target="_blank" rel="noopener noreferrer" className="link font-semibold">
                 {node.company_number}<span className="sr-only"> on Companies House (opens in a new tab)</span>
               </a>
             )}
@@ -95,7 +95,7 @@ function Box({ item, open, onToggle }: { item: TreeItem; open: boolean; onToggle
       )}
       {item.children.length > 0 && (
         <button type="button" onClick={onToggle} aria-expanded={open}
-          className="mt-2 flex items-center gap-1 text-xs font-medium text-primary hover:underline print:hidden">
+          className="mt-2 flex items-center gap-1 text-xs font-semibold text-link hover:text-foreground print:hidden">
           <ChevronDown aria-hidden="true" className={cn("size-3.5 transition-transform", !open && "-rotate-90")} />
           {open ? "Hide owners" : `Show ${hidden} ${hidden === 1 ? "owner" : "owners"}`}
           <span className="sr-only"> of {name}</span>

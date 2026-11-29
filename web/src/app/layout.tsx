@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Inter } from "next/font/google";
+// next/font downloads the fonts at build time and serves them from this website: the
+// browser never contacts Google (the privacy policy says so)
+import { Inter, Space_Grotesk } from "next/font/google";
 
 import { Suspense } from "react";
 
 import { AppBar, AppBarShell } from "@/components/AppBar";
 import { MotionProvider } from "@/components/MotionProvider";
-import { OGL } from "@/lib/site";
+import { SiteFooter } from "@/components/SiteFooter";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
   title: "UK Company Check",
@@ -19,9 +21,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={cn("h-full antialiased font-sans", inter.variable)}>
+    <html lang="en-GB" className={cn("h-full antialiased font-sans", inter.variable, spaceGrotesk.variable)}>
       <body className="flex min-h-full flex-col font-sans">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-white focus:p-2">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:z-50 focus:bg-white focus:p-2 focus:text-foreground">
           Skip to main content
         </a>
         {/* The bar reads the current address, which is only known at request time on some pages */}
@@ -31,23 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" className="w-full min-w-0 flex-1">
           <MotionProvider>{children}</MotionProvider>
         </main>
-        <footer className="border-t bg-card">
-          <div className="mx-auto max-w-6xl space-y-2 px-4 py-5 text-sm text-muted-foreground sm:px-6">
-            <p>Built from public data: Companies House and the UK Sanctions List. Not legal or compliance advice.</p>
-            <p>
-              {OGL.before}
-              <a href={OGL.url} target="_blank" rel="noopener noreferrer" className="underline">
-                {OGL.link}<span className="sr-only"> (opens in a new tab)</span>
-              </a>.
-            </p>
-            <nav aria-label="Legal" className="print:hidden">
-              <ul className="flex gap-4">
-                <li><Link href="/terms" className="underline">Terms of use</Link></li>
-                <li><Link href="/privacy" className="underline">Privacy policy</Link></li>
-              </ul>
-            </nav>
-          </div>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );
