@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
 
+/** The public address of this website, for link previews. KYB_SITE_URL; set it before
+ * `npm run build`, because pages built ahead of time keep the value from the build. */
+export function siteUrl(): URL {
+  const value = process.env.KYB_SITE_URL?.trim();
+  try {
+    if (value) return new URL(value);
+  } catch {
+    // an invalid value falls back to the local address
+  }
+  return new URL("http://localhost:3000");
+}
+
 /** Report and search pages are personal look-ups: keep them out of search engines. */
 export const NO_INDEX: Metadata["robots"] = { index: false, follow: false };
 
@@ -15,7 +27,10 @@ export function reportMetadata(company: { company_name: string; company_number: 
     title,
     description: REPORT_DESCRIPTION,
     robots: NO_INDEX,
-    openGraph: { title, description: REPORT_DESCRIPTION, type: "website", siteName: "UK Company Check" },
+    openGraph: {
+      title, description: REPORT_DESCRIPTION, type: "website", siteName: "UK Company Check",
+      ...(number ? { url: `/company/${encodeURIComponent(number)}` } : {}),
+    },
     twitter: { card: "summary", title, description: REPORT_DESCRIPTION },
   };
 }

@@ -1,3 +1,4 @@
+import { looksLikeBot } from "@/lib/botCheck";
 import { cleanFeedback } from "@/lib/feedback";
 import { sendFeedback } from "@/lib/kyb";
 
@@ -14,6 +15,8 @@ export async function POST(request: Request) {
   if (!answer) {
     return Response.json({ error: { code: "invalid_request", message: "Not a valid answer" } }, { status: 422 });
   }
+  // A bot (honeypot filled in, or sent too fast): answer as if saved, and drop it
+  if (looksLikeBot(body)) return Response.json({ saved: true }, { status: 201 });
   const result = await sendFeedback(answer);
   if (!result.ok) {
     return Response.json(

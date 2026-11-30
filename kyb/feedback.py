@@ -75,6 +75,13 @@ class FeedbackStore:
                        (row["kind"], row["answer"], row["comment"], row["company_type"],
                         row["risk_level"], self.today()))
 
+    def delete_before(self, date: str) -> int:
+        """Delete rows saved before this ISO date (YYYY-MM-DD). Returns how many were removed."""
+        if not self.path.exists():
+            return 0
+        with self._connect() as db:
+            return db.execute("DELETE FROM feedback WHERE date < ?", (date,)).rowcount
+
     def stats(self) -> list[dict]:
         """Counts per kind and answer, in the order of ANSWERS, including zero counts."""
         with self._connect() as db:

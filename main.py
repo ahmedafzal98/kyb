@@ -20,7 +20,7 @@ import sys
 from kyb.client import CompaniesHouseError
 from kyb.golden import load_golden, run_golden
 from kyb.profile import format_age
-from kyb import sanctions
+from kyb import retention, runtime, sanctions
 from kyb.apikeys import KeyStore
 from kyb.cache import ResponseCache
 from kyb.feedback import FeedbackStore
@@ -195,8 +195,15 @@ def serve_api(host: str, port: int) -> None:
     import uvicorn
 
     from kyb.api import create_app
+    runtime.check_production()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     uvicorn.run(create_app(), host=host, port=port, workers=1, access_log=False)
+
+
+def print_cleanup(removed: dict[str, int], limits: dict) -> None:
+    print(f"Feedback older than {limits['feedback_months']} months: {removed['feedback']} removed")
+    print(f"Waitlist sign-ups older than {limits['waitlist_months']} months: {removed['waitlist']} removed")
+    print(f"Expired cache entries: {removed['cache']} removed")
 
 
 FEEDBACK_TITLES = {"purpose": "Why are you checking this company?",
@@ -238,8 +245,9 @@ def main() -> int:
     keys.add_argument("action", choices=["create", "list", "delete"])
     keys.add_argument("name", nargs="?", help="The key's name (for create and delete)")
     serve = sub.add_parser("serve", help="Start the web API (one worker only)")
-    serve.add_argument("--host", default="127.0.0.1")
-    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--host", help="Default: KYB_API_HOST, or 127.0.0.1")
+    serve.add_argument("--port", type=int, help="Default: KYB_API_PORT, or 8000")
+    sub.add_parser("cleanup", help="Delete data older than the privacy policy allows (run daily)")
     cache = sub.add_parser("cache", help="Manage the local response cache")
     cache.add_argument("action", choices=["clear"], help="clear: delete all cached responses")
     fb = sub.add_parser("feedback", help="Answers from the report page")
@@ -248,6 +256,8 @@ def main() -> int:
     wl.add_argument("action", choices=["list", "delete"], help="list, or delete one (for deletion requests)")
     wl.add_argument("email", nargs="?", help="The address to delete")
     args = parser.parse_args()
+    if args.command != "check":  # check reads .env itself, and --raw --no-cache opens no files
+        runtime.load_env()
 
     try:
         if args.command == "check":
@@ -298,7 +308,10 @@ def main() -> int:
                 print(f"Deleted the key '{args.name}'")
 
         elif args.command == "serve":
-            serve_api(args.host, args.port)
+            serve_api(args.host or runtime.api_host(), args.port or runtime.api_port())
+
+        elif args.command == "cleanup":
+            print_cleanup(retention.cleanup(), retention.load_retention())
 
         elif args.command == "feedback":
             print_feedback_stats(FeedbackStore().stats(), WaitlistStore().counts())

@@ -1,12 +1,11 @@
 {
   "_comment": "Thresholds and limits. Tune them here; no code change is needed.",
   "api": {
-    "_comment": "Companies House allows 600 requests per 5 minutes per key; 550 leaves a margin.",
+    "_comment": "Companies House allows 600 requests per 5 minutes per key; 550 leaves a margin. How long data is cached is in data/retention.json.",
     "max_requests": 550,
     "window_seconds": 300,
     "max_wait_seconds": 60,
     "retry_backoff_seconds": [1, 2, 4],
-    "cache_ttl_seconds": 86400,
     "not_found_cache_ttl_seconds": 3600
   },
   "risk": {
@@ -17,8 +16,8 @@
   },
   "many_sic_codes": 3,
   "web_api": {
-    "requests_per_minute": 30,
-    "cors_origins": ["http://localhost:3000"]
+    "_comment": "Allowed browser origins come from KYB_CORS_ORIGINS (see .env.example).",
+    "requests_per_minute": 30
   },
   "sanctions": {
     "_comment": "Name similarity is rapidfuzz token_sort_ratio (0-100) after normalising names.",

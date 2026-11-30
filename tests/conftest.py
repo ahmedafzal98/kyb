@@ -12,3 +12,10 @@ def no_local_sanctions_list(tmp_path, monkeypatch):
 def no_real_api_keys(tmp_path, monkeypatch):
     """Tests never read or write the real API key store."""
     monkeypatch.setenv("KYB_DATA_DIR", str(tmp_path / "data"))
+
+
+@pytest.fixture(autouse=True)
+def local_environment(monkeypatch):
+    """Tests start in local mode, whatever the shell has set; production tests set it."""
+    for name in ("KYB_ENV", "KYB_CORS_ORIGINS", "KYB_API_HOST", "KYB_API_PORT"):
+        monkeypatch.delenv(name, raising=False)

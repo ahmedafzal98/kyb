@@ -17,7 +17,7 @@ python3 -m venv .venv
 ```
 
 Create a `.env` file with your Companies House API key (never commit it; `.env` is
-ignored by git):
+ignored by git). `.env.example` lists every setting:
 
 ```
 COMPANIES_HOUSE_API_KEY=your-key-here
@@ -55,6 +55,7 @@ the project load mismatched packages and can stop the web server from starting.
 .venv/bin/python main.py feedback stats            # counts of the report-page answers and the waitlist
 .venv/bin/python main.py waitlist list             # email addresses on the waitlist
 .venv/bin/python main.py waitlist delete EMAIL     # remove one (for deletion requests)
+.venv/bin/python main.py cleanup                   # delete data older than the privacy policy allows
 ```
 
 ## Web API
@@ -200,6 +201,56 @@ cd web
 npm run typecheck && npm run lint && npm test && npm run build
 npm run check:bundle               # after a build: the API key is not in the browser bundle
 ```
+
+## Running in production
+
+Settings come only from environment variables. Every one is listed, with a comment, in
+`.env.example` (API and command line) and `web/.env.example` (website).
+
+**API** (`main.py serve`)
+
+- `KYB_ENV=production`: turns off `/docs`, `/redoc` and `/openapi.json`, and refuses to
+  start without `COMPANIES_HOUSE_API_KEY`. `/health` stays public: the website reads the
+  sanctions list date from it.
+- `KYB_API_HOST` and `KYB_API_PORT`: where it listens (default `127.0.0.1:8000`; use
+  `0.0.0.0` inside a container).
+- `KYB_CORS_ORIGINS`: comma-separated browser origins. Leave it unset in production: the
+  website calls the API from its own server, so no browser origin is needed.
+- Create the website's key with `main.py apikey create website`.
+
+**Website** (`npm run build`, then `npm start`)
+
+- `KYB_ENV=production`, `KYB_API_URL`, `KYB_API_KEY` and `KYB_SITE_URL` (the public
+  address, for link previews). In production it refuses to start without the last three.
+- Set them before `npm run build` as well as at start: pages built ahead of time keep the
+  site URL from the build, and `KYB_ENV` at build time adds `upgrade-insecure-requests` to
+  the Content-Security-Policy.
+- `KYB_TRUST_PROXY=1` behind a reverse proxy that sets `X-Forwarded-For`, so the
+  per-visitor limits count visitors and not the proxy. Never set it without a proxy.
+
+**One of each.** Run exactly one API worker and one website instance. The Companies House
+rate limit and the per-visitor limits are counted in memory, in each process: two of either
+would each allow the full limit.
+
+**Persistent disk.** These folders must survive restarts and deploys (or point the matching
+variable at a folder that does):
+
+| Folder | Holds | Variable |
+| --- | --- | --- |
+| `.data/` | API keys, feedback, the waitlist | `KYB_DATA_DIR` |
+| `.cache/` | Companies House responses (24 hours) | `KYB_CACHE_DIR` |
+| `data/sanctions/` | the local UK Sanctions List | `KYB_SANCTIONS_DIR` |
+
+**Two daily jobs** (cron or your host's scheduler), from the project folder:
+
+```bash
+.venv/bin/python main.py sanctions update   # the latest UK Sanctions List
+.venv/bin/python main.py cleanup            # feedback and waitlist rows older than 24 months, expired cache entries
+```
+
+How long each kind of data is kept is set in `data/retention.json`. The privacy policy
+and `main.py cleanup` both read it, so they always agree. Rebuild the website after
+changing it, and update `legalUpdated` in `web/src/lib/site.ts`.
 
 ## Tests
 

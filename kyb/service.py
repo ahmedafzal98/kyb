@@ -16,6 +16,7 @@ from kyb.ownership import (
 from kyb.profile import build_company_summary, parse_date, section
 from kyb.risk import assess
 from kyb.rules import find_red_flags, idv_status, rapid_changes
+from kyb.retention import load_retention
 from kyb.thresholds import load_thresholds
 
 
@@ -25,7 +26,8 @@ FOREIGN_OWNER_FLAGS = ("NON_UK_PSC", "HIGH_RISK_JURISDICTION_PSC")
 def create_client(use_cache: bool = True) -> CompaniesHouseClient:
     """A new client for one check. The file cache is used unless `use_cache` is False."""
     settings, api = load_settings(), api_settings()
-    cache = ResponseCache(ttl_seconds=api["cache_ttl_seconds"],
+    # The privacy policy promises this limit: it comes from data/retention.json
+    cache = ResponseCache(ttl_seconds=load_retention()["cache_hours"] * 3600,
                           not_found_ttl_seconds=api["not_found_cache_ttl_seconds"]) if use_cache else None
     return CompaniesHouseClient(settings.api_key, settings.base_url, settings.timeout, cache=cache)
 

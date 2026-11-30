@@ -58,6 +58,13 @@ class ResponseCache:
                        (key, json.dumps(body) if body is not None else None, fetched_at,
                         fetched_at + ttl))
 
+    def delete_expired(self) -> int:
+        """Delete entries that are past their expiry. Returns how many were removed."""
+        if not self.path.exists():
+            return 0
+        with self._connect() as db:
+            return db.execute("DELETE FROM responses WHERE expires_at <= ?", (self.clock(),)).rowcount
+
     def clear(self) -> int:
         """Delete the cache file. Returns how many entries it held."""
         if not self.path.exists():

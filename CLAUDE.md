@@ -30,6 +30,11 @@ Screenshots
 - Build and screenshots once, at the very end, after all fixes. If a screenshot shows
   a problem, fix it and retake only that page.
 
+Browser checks
+- Only when asked, at most 1–2 pages, with a 60-second limit per script. If a script hangs,
+  stop it and report; do not retry. Always kill any servers or Chrome you started before
+  finishing.
+
 Scratch files
 - Put scratch scripts in their own folder; never name them like standard
   modules (inspect.py, json.py, types.py).

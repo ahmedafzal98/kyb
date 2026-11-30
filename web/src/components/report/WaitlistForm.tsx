@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useBotCheck } from "@/components/BotCheck";
 import { Button } from "@/components/ui/button";
 import { SITE } from "@/lib/site";
 import { INTERESTS, MAX_EMAIL, isEmail } from "@/lib/waitlist";
@@ -19,6 +20,7 @@ export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "" }: {
   const [interest, setInterest] = useState(initialInterest);
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<State>({ kind: "idle" });
+  const bot = useBotCheck();
 
   if (state.kind === "done") {
     return (
@@ -37,7 +39,7 @@ export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "" }: {
     try {
       const response = await fetch("/api/waitlist", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), interest, consent: true }),
+        body: JSON.stringify({ email: email.trim(), interest, consent: true, ...bot.fields() }),
       });
       setState(response.ok ? { kind: "done" } : { kind: "error", message: RETRY });
     } catch {
@@ -48,7 +50,7 @@ export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "" }: {
   return (
     <section aria-labelledby="waitlist-title" className="min-w-0 rounded-2xl border bg-card p-5 text-sm shadow-xs [overflow-wrap:anywhere] sm:p-6 print:hidden" data-waitlist>
       <h2 id="waitlist-title" className="font-sans font-semibold text-foreground">{title}</h2>
-      <form className="mt-4 space-y-4" noValidate onSubmit={onSubmit}>
+      <form className="relative mt-4 space-y-4" noValidate onSubmit={onSubmit}>
         <div>
           <label htmlFor="waitlist-email" className="font-medium text-foreground">Email address</label>
           <input id="waitlist-email" type="email" autoComplete="email" maxLength={MAX_EMAIL} value={email}
@@ -83,6 +85,7 @@ export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "" }: {
           </Button>
           {state.kind === "error" && <p role="alert" className="text-sm text-high-text">{state.message}</p>}
         </div>
+        {bot.honeypot}
       </form>
     </section>
   );

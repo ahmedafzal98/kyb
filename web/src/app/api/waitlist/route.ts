@@ -1,3 +1,4 @@
+import { looksLikeBot } from "@/lib/botCheck";
 import { joinWaitlist } from "@/lib/kyb";
 import { cleanSignup } from "@/lib/waitlist";
 
@@ -16,6 +17,8 @@ export async function POST(request: Request) {
       { error: { code: "invalid_request", message: "Enter a valid email address, choose one option and tick the box" } },
       { status: 422 });
   }
+  // A bot (honeypot filled in, or sent too fast): answer as if saved, and drop it
+  if (looksLikeBot(body)) return Response.json({ saved: true }, { status: 201 });
   const result = await joinWaitlist(signup);
   if (!result.ok) {
     return Response.json(

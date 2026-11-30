@@ -26,6 +26,7 @@ from kyb.ownership import normalise_number
 from kyb.ratelimit import RateLimiter
 from kyb.search import rank_results, suggestions
 from kyb.service import build_report, create_client
+from kyb import runtime
 from kyb.thresholds import load_thresholds
 
 log = logging.getLogger("kyb.api")
@@ -75,8 +76,16 @@ def error_response(status: int, code: str, message: str, retry_after: float | No
 def create_app(client_factory=create_client, key_store: KeyStore | None = None,
                settings: dict | None = None, clock=time.monotonic,
                feedback_store: FeedbackStore | None = None,
-               waitlist_store: WaitlistStore | None = None) -> FastAPI:
+               waitlist_store: WaitlistStore | None = None,
+               production: bool | None = None) -> FastAPI:
+    """production (default: KYB_ENV=production): no /docs, /redoc or /openapi.json, and
+    the required secrets must be set. /health stays public: the website reads the sanctions
+    list date from it."""
+    production = runtime.is_production() if production is None else production
+    if production:
+        runtime.check_production()
     settings = settings or load_thresholds()["web_api"]
+    origins = settings.get("cors_origins", runtime.cors_origins())
     keys = key_store or KeyStore()
     feedback = feedback_store or FeedbackStore()
     waitlist = waitlist_store or WaitlistStore()
@@ -84,8 +93,9 @@ def create_app(client_factory=create_client, key_store: KeyStore | None = None,
 
     app = FastAPI(title="KYB API", version="1",
                   description="Company checks built from the Companies House Public Data API "
-                              "and the UK Sanctions List.")
-    app.add_middleware(CORSMiddleware, allow_origins=settings["cors_origins"],
+                              "and the UK Sanctions List.",
+                  **({"docs_url": None, "redoc_url": None, "openapi_url": None} if production else {}))
+    app.add_middleware(CORSMiddleware, allow_origins=origins,
                        allow_methods=["GET"], allow_headers=["X-API-Key"])
 
     # ---------- Errors: one JSON shape, nothing internal ----------

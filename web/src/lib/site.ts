@@ -1,3 +1,8 @@
+interface RetentionLimits { cache_hours: number; feedback_months: number; waitlist_months: number; server_log_days: number }
+
+/** data/retention.json, put in at build time by next.config.ts (and vitest.config.mts). */
+const retention = JSON.parse(process.env.KYB_RETENTION_LIMITS ?? "{}") as RetentionLimits;
+
 /** Who runs the site and how to reach them, in one place. The terms of use and the privacy
  * policy read everything from here, so change it here only. */
 export const SITE = {
@@ -5,14 +10,16 @@ export const SITE = {
   owner: "Ahmed Afzal",
   email: "ahmed.afzal2070@gmail.com",
   /** Shown as "Last updated" on /terms and /privacy. Change it whenever either page changes. */
-  legalUpdated: "2026-11-27",
+  legalUpdated: "2026-11-29",
   /** Where the servers and their data are. To be confirmed at deployment. */
   hosting: "the UK or the European Union (to be confirmed when the service goes live)",
-  /** How long each kind of data is kept. */
+  /** How long each kind of data is kept. From data/retention.json, which `main.py cleanup`
+   * also reads, so the policy and the daily deletion job always agree. */
   retention: {
-    cacheHours: 24,
-    feedbackMonths: 24,
-    serverLogDays: 30,
+    cacheHours: retention.cache_hours,
+    feedbackMonths: retention.feedback_months,
+    waitlistMonths: retention.waitlist_months,
+    serverLogDays: retention.server_log_days,
   },
 } as const;
 

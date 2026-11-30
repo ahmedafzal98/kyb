@@ -17,3 +17,16 @@ export function serverConfig() {
     trustProxy: process.env.KYB_TRUST_PROXY === "1",
   };
 }
+
+/** In production (KYB_ENV=production) the website cannot work without these. */
+export const REQUIRED_IN_PRODUCTION = ["KYB_API_URL", "KYB_API_KEY", "KYB_SITE_URL"] as const;
+
+export function isProduction(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.KYB_ENV?.trim().toLowerCase() === "production";
+}
+
+/** Required variables that are not set. Always empty outside production. */
+export function missingProductionConfig(env: NodeJS.ProcessEnv = process.env): string[] {
+  if (!isProduction(env)) return [];
+  return REQUIRED_IN_PRODUCTION.filter((name) => !env[name]?.trim());
+}

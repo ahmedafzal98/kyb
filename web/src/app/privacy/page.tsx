@@ -50,7 +50,8 @@ export default function PrivacyPage() {
           If you join the waitlist, we save your email address, the feature you are interested in and the date.
           We do not save which company you were looking at. We use your address only to tell you about the
           feature you chose, and only because you agreed to it. You can ask us to remove it at any time, and
-          we will delete it. Otherwise we keep it until that feature launches or we close the waitlist.
+          we will delete it. Otherwise we keep it until that feature launches or we close the waitlist, and never
+          for more than {r.waitlistMonths} months.
         </p>
       </LegalSection>
 

@@ -53,6 +53,13 @@ class WaitlistStore:
                        "interest = excluded.interest, date = excluded.date",
                        (email, interest, self.today()))
 
+    def delete_before(self, date: str) -> int:
+        """Delete rows saved before this ISO date (YYYY-MM-DD). Returns how many were removed."""
+        if not self.path.exists():
+            return 0
+        with self._connect() as db:
+            return db.execute("DELETE FROM waitlist WHERE date < ?", (date,)).rowcount
+
     def list(self) -> list[dict]:
         with self._connect() as db:
             rows = db.execute("SELECT email, interest, date FROM waitlist ORDER BY date, email").fetchall()

@@ -1,4 +1,5 @@
 import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -15,5 +16,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./tests/setup.ts"],
     include: ["tests/**/*.test.{ts,tsx}"],
+    // As next.config.ts does for the build: the limits `main.py cleanup` reads
+    env: { KYB_RETENTION_LIMITS: readFileSync(new URL("../data/retention.json", import.meta.url), "utf8") },
   },
 });

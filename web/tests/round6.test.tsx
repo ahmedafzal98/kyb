@@ -24,6 +24,8 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 const source = (file: string) => readFileSync(file, "utf8");
 const text = () => document.body.textContent ?? "";
+/** What a person's browser adds: an empty hidden field, and more than two seconds. */
+const HUMAN = { website: "", elapsed_ms: 5000 };
 
 // ---------- 1. Terms and privacy ----------
 
@@ -31,7 +33,7 @@ describe("terms of use", () => {
   it("has the owner, contact, last updated date and every topic", () => {
     render(<TermsPage />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Terms of use");
-    expect(screen.getByText(/^Last updated/)).toHaveTextContent("Last updated 27 Nov 2026");
+    expect(screen.getByText(/^Last updated/)).toHaveTextContent("Last updated 29 Nov 2026");
     expect(text()).toContain("UK Company Check is run by Ahmed Afzal");
     expect(screen.getByRole("link", { name: SITE.email })).toHaveAttribute("href", `mailto:${SITE.email}`);
     for (const heading of ["Where the reports come from", "Not advice: the decision is yours", "Sanctions results",
@@ -141,7 +143,8 @@ describe("waitlist form", () => {
     render(<WaitlistForm />);
     await fill(" jane@example.com ", "Bulk checks");
     expect(calls[0].url).toBe("/api/waitlist");
-    expect(JSON.parse(String(calls[0].init?.body))).toEqual({ email: "jane@example.com", interest: "bulk", consent: true });
+    expect(JSON.parse(String(calls[0].init?.body))).toEqual({ email: "jane@example.com", interest: "bulk", consent: true,
+      website: "", elapsed_ms: expect.any(Number) });
     expect(screen.getByRole("status")).toHaveTextContent("you are on the waitlist");
   });
 
@@ -191,7 +194,7 @@ describe("waitlist on this website's server", () => {
 
   it("sends only the allowed fields on, with the API key", async () => {
     const calls = mockApi({ status: 201, body: { saved: true } });
-    const response = await post({ email: "Jane@Example.com", interest: "api", consent: true, company_number: "00445790", name: "Jane" });
+    const response = await post({ email: "Jane@Example.com", interest: "api", consent: true, company_number: "00445790", name: "Jane", ...HUMAN });
     expect(response.status).toBe(201);
     expect(calls[0].url).toBe("http://api.test/v1/waitlist");
     expect((calls[0].init?.headers as Record<string, string>)["X-API-Key"]).toBe("kyb_test_key");
@@ -215,8 +218,8 @@ describe("waitlist on this website's server", () => {
     vi.stubEnv("KYB_WEB_WAITLIST_PER_MINUTE", "1");
     resetLimiters();
     mockApi({ status: 201, body: { saved: true } });
-    expect((await post({ email: "a@example.com", interest: "api", consent: true })).status).toBe(201);
-    const limited = await post({ email: "b@example.com", interest: "api", consent: true });
+    expect((await post({ email: "a@example.com", interest: "api", consent: true, ...HUMAN })).status).toBe(201);
+    const limited = await post({ email: "b@example.com", interest: "api", consent: true, ...HUMAN });
     expect(limited.status).toBe(429);
     expect(limited.headers.get("Retry-After")).toBeTruthy();
   });

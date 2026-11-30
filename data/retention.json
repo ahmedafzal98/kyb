@@ -1,0 +1,7 @@
+{
+  "_comment": "How long each kind of data is kept. The privacy policy (web/src/lib/site.ts) and `main.py cleanup` both read this file, so change it here only, and update legalUpdated in site.ts when you do.",
+  "cache_hours": 24,
+  "feedback_months": 24,
+  "waitlist_months": 24,
+  "server_log_days": 30
+}

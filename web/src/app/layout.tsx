@@ -9,12 +9,14 @@ import { Suspense } from "react";
 import { AppBar, AppBarShell } from "@/components/AppBar";
 import { MotionProvider } from "@/components/MotionProvider";
 import { SiteFooter } from "@/components/SiteFooter";
+import { siteUrl } from "@/lib/metadata";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: "UK Company Check",
   description: "Search a UK company and read a plain-English report built from Companies House data and the UK Sanctions List.",
 };

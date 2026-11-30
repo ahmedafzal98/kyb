@@ -24,7 +24,14 @@ beforeEach(() => { localStorage.clear(); resetLimiters(); });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 const CONTEXT = { companyType: "ltd", riskLevel: "Medium" };
-const sentBodies = (calls: { init: RequestInit | undefined }[]) => calls.map((c) => JSON.parse(String(c.init?.body)));
+/** The bodies sent, without the two bot-check fields (tested in round10.test.tsx). */
+const sentBodies = (calls: { init: RequestInit | undefined }[]) => calls.map((c) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { website, elapsed_ms, ...rest } = JSON.parse(String(c.init?.body));
+  return rest;
+});
+/** What a person's browser adds: an empty hidden field, and more than two seconds. */
+const HUMAN = { website: "", elapsed_ms: 5000 };
 
 // ---------- 1. Why are you checking this company? ----------
 
@@ -95,7 +102,7 @@ describe("feedback on this website's server", () => {
   it("sends only the allowed fields on, with the API key", async () => {
     const calls = mockApi({ status: 201, body: { saved: true } });
     const response = await post({ kind: "purpose", answer: "investment", company_type: "ltd", risk_level: "High",
-      company_number: "00445790", name: "Jane Smith", ip: "1.2.3.4" });
+      company_number: "00445790", name: "Jane Smith", ip: "1.2.3.4", ...HUMAN });
     expect(response.status).toBe(201);
     expect(calls[0].url).toBe("http://api.test/v1/feedback");
     expect(calls[0].init?.method).toBe("POST");
@@ -117,9 +124,9 @@ describe("feedback on this website's server", () => {
     vi.stubEnv("KYB_WEB_FEEDBACK_PER_MINUTE", "2");
     resetLimiters();
     mockApi({ status: 201, body: { saved: true } });
-    expect((await post({ kind: "useful", answer: "yes" })).status).toBe(201);
-    expect((await post({ kind: "useful", answer: "yes" })).status).toBe(201);
-    const limited = await post({ kind: "useful", answer: "yes" });
+    expect((await post({ kind: "useful", answer: "yes", ...HUMAN })).status).toBe(201);
+    expect((await post({ kind: "useful", answer: "yes", ...HUMAN })).status).toBe(201);
+    const limited = await post({ kind: "useful", answer: "yes", ...HUMAN });
     expect(limited.status).toBe(429);
     expect(limited.headers.get("Retry-After")).toBeTruthy();
   });
