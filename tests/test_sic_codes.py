@@ -48,9 +48,10 @@ def test_phrase_rules(code):
 
 def test_the_vague_codes():
     vague = {code for code, c in CODES.items() if c["vague"]}
-    assert vague == {"82990", "70229", "74909", "74990", "96090", "64209", "64999", "68100", "46900", "47190",
+    assert vague == {"82990", "70229", "74909", "74990", "96090", "64209", "64999", "68100", "46900",
                      "32990", "46190", "63990", "66190"}
     assert CODES["64999"]["plain"] == "Provides other financial services"   # the phrase stays as it is
+    assert CODES["47190"]["vague"] is False   # department stores really use it
 
 
 def test_nothing_is_marked_reviewed_until_a_person_reviews_it():

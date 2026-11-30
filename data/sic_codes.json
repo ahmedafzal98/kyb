@@ -2956,7 +2956,7 @@
    "section": "G",
    "official": "Other retail sale in non-specialised stores",
    "plain": "Runs general stores selling mainly goods other than food",
-   "vague": true,
+   "vague": false,
    "reviewed": false
   },
   "47210": {

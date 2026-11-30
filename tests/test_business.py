@@ -28,12 +28,19 @@ def test_normal_company():
                                                "Companies House does not check this.")
 
 
-@pytest.mark.parametrize("code", ["82990", "70229", "74909", "74990", "96090", "64209", "64999", "68100", "46900", "47190"])
+@pytest.mark.parametrize("code", ["82990", "70229", "74909", "74990", "96090", "64209", "64999", "68100", "46900"])
 def test_vague_code(code):
     b = describe(sic_codes=[code], type="ltd", date_of_creation="2019-03-01")
     assert b["vague"] is True
     assert b["sentence"].startswith(f"It describes its work only in very general terms (“{sic.plain(code)}”), "
                                     "so this doesn't tell you much about what it actually does. A private company since 2019")
+
+
+def test_47190_is_not_vague():
+    # Department stores really use it: "Other retail sale in non-specialised stores"
+    b = describe(sic_codes=["47190"])
+    assert b["vague"] is False
+    assert b["sentence"].startswith("Runs general stores selling mainly goods other than food. ")
 
 
 def test_vague_only_when_the_main_code_is_vague():
