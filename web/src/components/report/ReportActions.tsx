@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, Ellipsis, RefreshCw } from "lucide-react";
+import { Check, Copy, Download, Ellipsis, Eye, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,9 @@ export function expandForPrint(): () => void {
   closed.forEach((d) => { d.open = true; });
   return () => closed.forEach((d) => { d.open = false; });
 }
+
+/** Alerts are not live yet: every "watch" control says so. */
+export const WATCH_LABEL = "Watch this company (coming soon)";
 
 export const PDF_HINT = "Opens your browser's print window: choose “Save as PDF”";
 export const PDF_HINT_SHORT = "Choose “Save as PDF”";
@@ -89,7 +92,9 @@ export function ReportActions({ summary, refreshHref, tone = "light" }: { summar
             </a>
           </Button>
         </div>
-        <p id="pdf-hint" className={cn("text-xs", tone === "dark" ? "text-on-dark-muted" : "text-muted-foreground")}>{PDF_HINT_SHORT} when the print window opens</p>
+        {/* From 1024px, so the header row has room for "Watch this company" at tablet width; the
+            button keeps it as its description (aria-describedby) and title at every width */}
+        <p id="pdf-hint" className={cn("hidden text-xs lg:block", tone === "dark" ? "text-on-dark-muted" : "text-muted-foreground")}>{PDF_HINT_SHORT} when the print window opens</p>
       </div>
       <div className="md:hidden">
         <DropdownMenu>
@@ -106,6 +111,9 @@ export function ReportActions({ summary, refreshHref, tone = "light" }: { summar
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <a href={refreshHref}><RefreshCw aria-hidden="true" /> Refresh data</a>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a href="#watch"><Eye aria-hidden="true" /> {WATCH_LABEL}</a>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -93,7 +93,7 @@ describe("report", () => {
     expect(within(document.getElementById("verdict")!).getByText("Low risk")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /^Score 0 of 100/ })).toBeInTheDocument();
     expect(screen.getByText(LOW.risk.explanation)).toBeInTheDocument();
-    for (const title of ["Red flags (0)", "Company summary", "Who owns it", "People", "Changes in the last 24 months", "Sanctions"]) {
+    for (const title of ["Red flags (0)", "Company summary", "Who owns it", "People", "What changed in the last 24 months", "Sanctions"]) {
       expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     }
     expect(screen.getByText(/^No red flags. We checked/)).toHaveTextContent("14 names against the UK Sanctions List");

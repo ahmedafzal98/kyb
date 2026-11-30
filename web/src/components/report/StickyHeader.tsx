@@ -4,7 +4,7 @@ import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { ReportActions } from "./ReportActions";
+import { ReportActions, WATCH_LABEL } from "./ReportActions";
 import { RiskBadge } from "./RiskBadge";
 import { StatusChip } from "@/components/StatusChip";
 import type { Level } from "@/lib/types";
@@ -105,8 +105,11 @@ export function StickyHeader({ name, number, status, type, level, counts, summar
           <span className="pt-0.5 md:hidden print:hidden"><RiskBadge level={level} size="sm" short /></span>
           <div className="flex items-start gap-2 print:hidden">
             <ReportActions summary={summary} refreshHref={refreshHref} tone="dark" />
-            <a href="#watch" className="press hidden min-h-11 items-center gap-2 rounded-[10px] bg-signal px-4 text-sm font-semibold text-white hover:bg-signal-hover xl:inline-flex">
+            {/* From 768px; on phones it is in the "More actions" menu. Alerts are not live yet. */}
+            <a href="#watch" aria-label={WATCH_LABEL}
+              className="press hidden min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] bg-signal px-4 text-sm font-semibold text-white hover:bg-signal-hover md:inline-flex">
               <Eye aria-hidden="true" className="size-4" />Watch this company
+              <span aria-hidden="true" className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-tint-text">Coming soon</span>
             </a>
           </div>
         </div>

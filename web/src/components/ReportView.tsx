@@ -25,6 +25,9 @@ import { groupOfficers, nameMap } from "@/lib/people";
 import type { OwnershipNode, Report } from "@/lib/types";
 
 export { DISCLAIMER } from "@/lib/summary";
+export const WATCH_TITLE = "Watch this company: join the waitlist for alerts";
+export const WATCH_INTRO = "Email alerts when a company's owners, directors or status change are coming soon. "
+  + "Join the waitlist and we will tell you when they start.";
 import { DISCLAIMER } from "@/lib/summary";
 
 function Flags({ report }: { report: Report }) {
@@ -111,7 +114,7 @@ function People({ report }: { report: Report }) {
 
 function Timeline({ report }: { report: Report }) {
   return (
-    <Section id="timeline" title={`Changes in the last ${report.timeline.months} months`}>
+    <Section id="timeline" title={`What changed in the last ${report.timeline.months} months`}>
       <TimelineView report={report} />
     </Section>
   );
@@ -192,8 +195,8 @@ export function ReportView({ report }: { report: Report }) {
           <aside className="min-w-0 space-y-4" aria-label="More about this company">
             <Reveal><Summary report={report} /></Reveal>
             <KeepDigging report={report} />
-            <WaitlistForm id="watch" tone="tint" initialInterest="monitoring" title="Watch this company"
-              intro="Get an email if its owners, directors or status change. Join the waitlist." />
+            {/* Alerts do not exist yet: this is a waitlist, and says so */}
+            <WaitlistForm id="watch" tone="tint" initialInterest="monitoring" title={WATCH_TITLE} intro={WATCH_INTRO} />
             <ReportFeedback companyType={c.type} riskLevel={report.risk.level} stacked />
             <DataSource report={report} />
           </aside>

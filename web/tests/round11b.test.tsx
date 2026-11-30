@@ -100,13 +100,32 @@ describe("the verdict's checks", () => {
 describe("the header band", () => {
   it("has the actions, a 'Watch this company' link and tabs with counts", () => {
     render(<ReportView report={HIGH} />);
-    expect(screen.getByRole("link", { name: "Watch this company" })).toHaveAttribute("href", "#watch");
+    const watch = screen.getByRole("link", { name: "Watch this company (coming soon)" });
+    expect(watch).toHaveAttribute("href", "#watch");
+    expect(watch).toHaveTextContent("Coming soon");
+    expect(watch.className).toMatch(/\bmd:inline-flex\b/);       // from 768px; the phone menu has it below that
+    expect(watch.className).toContain("whitespace-nowrap");
     const nav = screen.getByRole("navigation", { name: "Report sections" });
     expect(within(nav).getByRole("link", { name: "Red flags 2 red flags" })).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: "Changes 3 changes" })).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: "Sanctions 0 possible matches" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download PDF" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "More actions" })).toBeInTheDocument();
+  });
+});
+
+describe("watch this company is a waitlist, not a live feature", () => {
+  it("the card's heading and text say alerts are coming, and nothing promises live monitoring", () => {
+    const { container } = render(<ReportView report={HIGH} />);
+    const card = container.querySelector("#watch") as HTMLElement;
+    expect(within(card).getByRole("heading", { level: 2 })).toHaveTextContent("Watch this company: join the waitlist for alerts");
+    expect(card).toHaveTextContent(/coming soon/i);
+    expect(within(card).getByRole("button", { name: "Join the waitlist" })).toBeInTheDocument();
+    const text = container.textContent ?? "";
+    expect(text).not.toMatch(/Get an email if its owners/);
+    expect(text).not.toMatch(/(we are|we're|now) (watching|monitoring)|monitoring is (on|active)|you will get an email if/i);
+    // every "watch" control is marked as coming soon
+    for (const link of container.querySelectorAll('a[href="#watch"]')) expect(link).toHaveAccessibleName(/coming soon/);
   });
 });
 
