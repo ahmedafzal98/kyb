@@ -1,0 +1,5154 @@
+{
+ "_comment": [
+  "A plain-English phrase for every SIC 2007 code that Companies House uses, for people who are not experts.",
+  "Each phrase starts with a verb, has at most about 15 words, uses British English, and says no more than the official description.",
+  "official: the Companies House description, copied from data/sic_risk.json (the same source). Do not edit it here.",
+  "reviewed: false until a person has checked the phrase. Review with: .venv/bin/python scripts/review_sic.py",
+  "vague: true for catch-all codes that say little about what a company really does (64999 is also often used by crypto and money-service businesses). The report says so.",
+  "Sections follow the SIC 2007 divisions. 74990 (non-trading), 98000 (residents property management) and 99999 (dormant) are Companies House additions, filed under their division.",
+  "Not used by the risk engine: changing this file does not change any score."
+ ],
+ "source": "Companies House api-enumerations, constants.yml, sic_descriptions: https://github.com/companieshouse/api-enumerations",
+ "sections": {
+  "A": "Agriculture, forestry and fishing",
+  "B": "Mining and quarrying",
+  "C": "Manufacturing",
+  "D": "Electricity, gas, steam and air conditioning supply",
+  "E": "Water supply; sewerage, waste management and remediation activities",
+  "F": "Construction",
+  "G": "Wholesale and retail trade; repair of motor vehicles and motorcycles",
+  "H": "Transportation and storage",
+  "I": "Accommodation and food service activities",
+  "J": "Information and communication",
+  "K": "Financial and insurance activities",
+  "L": "Real estate activities",
+  "M": "Professional, scientific and technical activities",
+  "N": "Administrative and support service activities",
+  "O": "Public administration and defence; compulsory social security",
+  "P": "Education",
+  "Q": "Human health and social work activities",
+  "R": "Arts, entertainment and recreation",
+  "S": "Other service activities",
+  "T": "Activities of households as employers; undifferentiated goods- and services-producing activities of households for own use",
+  "U": "Activities of extraterritorial organisations and bodies"
+ },
+ "codes": {
+  "01110": {
+   "section": "A",
+   "official": "Growing of cereals (except rice), leguminous crops and oil seeds",
+   "plain": "Grows cereals (not rice), peas, beans and other pulses, and oil-seed crops",
+   "vague": false,
+   "reviewed": false
+  },
+  "01120": {
+   "section": "A",
+   "official": "Growing of rice",
+   "plain": "Grows rice",
+   "vague": false,
+   "reviewed": false
+  },
+  "01130": {
+   "section": "A",
+   "official": "Growing of vegetables and melons, roots and tubers",
+   "plain": "Grows vegetables, melons, and root and tuber crops such as potatoes",
+   "vague": false,
+   "reviewed": false
+  },
+  "01140": {
+   "section": "A",
+   "official": "Growing of sugar cane",
+   "plain": "Grows sugar cane",
+   "vague": false,
+   "reviewed": false
+  },
+  "01150": {
+   "section": "A",
+   "official": "Growing of tobacco",
+   "plain": "Grows tobacco",
+   "vague": false,
+   "reviewed": false
+  },
+  "01160": {
+   "section": "A",
+   "official": "Growing of fibre crops",
+   "plain": "Grows crops for fibre, such as cotton or flax",
+   "vague": false,
+   "reviewed": false
+  },
+  "01190": {
+   "section": "A",
+   "official": "Growing of other non-perennial crops",
+   "plain": "Grows other crops that last only one season",
+   "vague": false,
+   "reviewed": false
+  },
+  "01210": {
+   "section": "A",
+   "official": "Growing of grapes",
+   "plain": "Grows grapes",
+   "vague": false,
+   "reviewed": false
+  },
+  "01220": {
+   "section": "A",
+   "official": "Growing of tropical and subtropical fruits",
+   "plain": "Grows tropical and subtropical fruits",
+   "vague": false,
+   "reviewed": false
+  },
+  "01230": {
+   "section": "A",
+   "official": "Growing of citrus fruits",
+   "plain": "Grows citrus fruits",
+   "vague": false,
+   "reviewed": false
+  },
+  "01240": {
+   "section": "A",
+   "official": "Growing of pome fruits and stone fruits",
+   "plain": "Grows fruits with pips or stones, such as apples, pears and cherries",
+   "vague": false,
+   "reviewed": false
+  },
+  "01250": {
+   "section": "A",
+   "official": "Growing of other tree and bush fruits and nuts",
+   "plain": "Grows other tree and bush fruits, berries and nuts",
+   "vague": false,
+   "reviewed": false
+  },
+  "01260": {
+   "section": "A",
+   "official": "Growing of oleaginous fruits",
+   "plain": "Grows oily fruits, such as olives or coconuts",
+   "vague": false,
+   "reviewed": false
+  },
+  "01270": {
+   "section": "A",
+   "official": "Growing of beverage crops",
+   "plain": "Grows crops for drinks, such as coffee, tea or cocoa",
+   "vague": false,
+   "reviewed": false
+  },
+  "01280": {
+   "section": "A",
+   "official": "Growing of spices, aromatic, drug and pharmaceutical crops",
+   "plain": "Grows spices, herbs, and crops used for drugs or medicines",
+   "vague": false,
+   "reviewed": false
+  },
+  "01290": {
+   "section": "A",
+   "official": "Growing of other perennial crops",
+   "plain": "Grows other crops that last for several years",
+   "vague": false,
+   "reviewed": false
+  },
+  "01300": {
+   "section": "A",
+   "official": "Plant propagation",
+   "plain": "Grows young plants, seedlings and cuttings for planting",
+   "vague": false,
+   "reviewed": false
+  },
+  "01410": {
+   "section": "A",
+   "official": "Raising of dairy cattle",
+   "plain": "Keeps dairy cattle",
+   "vague": false,
+   "reviewed": false
+  },
+  "01420": {
+   "section": "A",
+   "official": "Raising of other cattle and buffaloes",
+   "plain": "Raises cattle and buffaloes, not for dairy",
+   "vague": false,
+   "reviewed": false
+  },
+  "01430": {
+   "section": "A",
+   "official": "Raising of horses and other equines",
+   "plain": "Raises horses, donkeys and similar animals",
+   "vague": false,
+   "reviewed": false
+  },
+  "01440": {
+   "section": "A",
+   "official": "Raising of camels and camelids",
+   "plain": "Raises camels, llamas and similar animals",
+   "vague": false,
+   "reviewed": false
+  },
+  "01450": {
+   "section": "A",
+   "official": "Raising of sheep and goats",
+   "plain": "Raises sheep and goats",
+   "vague": false,
+   "reviewed": false
+  },
+  "01460": {
+   "section": "A",
+   "official": "Raising of swine/pigs",
+   "plain": "Raises pigs",
+   "vague": false,
+   "reviewed": false
+  },
+  "01470": {
+   "section": "A",
+   "official": "Raising of poultry",
+   "plain": "Raises poultry",
+   "vague": false,
+   "reviewed": false
+  },
+  "01490": {
+   "section": "A",
+   "official": "Raising of other animals",
+   "plain": "Raises other animals",
+   "vague": false,
+   "reviewed": false
+  },
+  "01500": {
+   "section": "A",
+   "official": "Mixed farming",
+   "plain": "Grows crops and raises animals on the same farm",
+   "vague": false,
+   "reviewed": false
+  },
+  "01610": {
+   "section": "A",
+   "official": "Support activities for crop production",
+   "plain": "Provides services to farmers who grow crops",
+   "vague": false,
+   "reviewed": false
+  },
+  "01621": {
+   "section": "A",
+   "official": "Farm animal boarding and care",
+   "plain": "Boards and looks after farm animals",
+   "vague": false,
+   "reviewed": false
+  },
+  "01629": {
+   "section": "A",
+   "official": "Support activities for animal production (other than farm animal boarding and care) not elsewhere classified",
+   "plain": "Provides other services to farmers who raise animals",
+   "vague": false,
+   "reviewed": false
+  },
+  "01630": {
+   "section": "A",
+   "official": "Post-harvest crop activities",
+   "plain": "Prepares crops for market after harvest",
+   "vague": false,
+   "reviewed": false
+  },
+  "01640": {
+   "section": "A",
+   "official": "Seed processing for propagation",
+   "plain": "Processes seeds for planting",
+   "vague": false,
+   "reviewed": false
+  },
+  "01700": {
+   "section": "A",
+   "official": "Hunting, trapping and related service activities",
+   "plain": "Hunts or traps animals, or provides related services",
+   "vague": false,
+   "reviewed": false
+  },
+  "02100": {
+   "section": "A",
+   "official": "Silviculture and other forestry activities",
+   "plain": "Grows and manages forests",
+   "vague": false,
+   "reviewed": false
+  },
+  "02200": {
+   "section": "A",
+   "official": "Logging",
+   "plain": "Fells trees and produces logs",
+   "vague": false,
+   "reviewed": false
+  },
+  "02300": {
+   "section": "A",
+   "official": "Gathering of wild growing non-wood products",
+   "plain": "Gathers wild products other than wood, such as mushrooms or nuts",
+   "vague": false,
+   "reviewed": false
+  },
+  "02400": {
+   "section": "A",
+   "official": "Support services to forestry",
+   "plain": "Provides services to forestry",
+   "vague": false,
+   "reviewed": false
+  },
+  "03110": {
+   "section": "A",
+   "official": "Marine fishing",
+   "plain": "Fishes at sea",
+   "vague": false,
+   "reviewed": false
+  },
+  "03120": {
+   "section": "A",
+   "official": "Freshwater fishing",
+   "plain": "Fishes in rivers and lakes",
+   "vague": false,
+   "reviewed": false
+  },
+  "03210": {
+   "section": "A",
+   "official": "Marine aquaculture",
+   "plain": "Farms fish or shellfish at sea",
+   "vague": false,
+   "reviewed": false
+  },
+  "03220": {
+   "section": "A",
+   "official": "Freshwater aquaculture",
+   "plain": "Farms fish in fresh water",
+   "vague": false,
+   "reviewed": false
+  },
+  "05101": {
+   "section": "B",
+   "official": "Deep coal mines",
+   "plain": "Mines coal in deep mines",
+   "vague": false,
+   "reviewed": false
+  },
+  "05102": {
+   "section": "B",
+   "official": "Open cast coal working",
+   "plain": "Mines coal from open-cast sites",
+   "vague": false,
+   "reviewed": false
+  },
+  "05200": {
+   "section": "B",
+   "official": "Mining of lignite",
+   "plain": "Mines lignite (brown coal)",
+   "vague": false,
+   "reviewed": false
+  },
+  "06100": {
+   "section": "B",
+   "official": "Extraction of crude petroleum",
+   "plain": "Extracts crude oil",
+   "vague": false,
+   "reviewed": false
+  },
+  "06200": {
+   "section": "B",
+   "official": "Extraction of natural gas",
+   "plain": "Extracts natural gas",
+   "vague": false,
+   "reviewed": false
+  },
+  "07100": {
+   "section": "B",
+   "official": "Mining of iron ores",
+   "plain": "Mines iron ore",
+   "vague": false,
+   "reviewed": false
+  },
+  "07210": {
+   "section": "B",
+   "official": "Mining of uranium and thorium ores",
+   "plain": "Mines uranium and thorium ores",
+   "vague": false,
+   "reviewed": false
+  },
+  "07290": {
+   "section": "B",
+   "official": "Mining of other non-ferrous metal ores",
+   "plain": "Mines metal ores other than iron",
+   "vague": false,
+   "reviewed": false
+  },
+  "08110": {
+   "section": "B",
+   "official": "Quarrying of ornamental and building stone, limestone, gypsum, chalk and slate",
+   "plain": "Quarries building and decorative stone, limestone, gypsum, chalk and slate",
+   "vague": false,
+   "reviewed": false
+  },
+  "08120": {
+   "section": "B",
+   "official": "Operation of gravel and sand pits; mining of clays and kaolin",
+   "plain": "Digs gravel and sand, or mines clay and china clay",
+   "vague": false,
+   "reviewed": false
+  },
+  "08910": {
+   "section": "B",
+   "official": "Mining of chemical and fertiliser minerals",
+   "plain": "Mines minerals used for chemicals and fertilisers",
+   "vague": false,
+   "reviewed": false
+  },
+  "08920": {
+   "section": "B",
+   "official": "Extraction of peat",
+   "plain": "Extracts peat",
+   "vague": false,
+   "reviewed": false
+  },
+  "08930": {
+   "section": "B",
+   "official": "Extraction of salt",
+   "plain": "Extracts salt",
+   "vague": false,
+   "reviewed": false
+  },
+  "08990": {
+   "section": "B",
+   "official": "Other mining and quarrying not elsewhere classified",
+   "plain": "Carries out other mining and quarrying",
+   "vague": false,
+   "reviewed": false
+  },
+  "09100": {
+   "section": "B",
+   "official": "Support activities for petroleum and natural gas extraction",
+   "plain": "Provides services to oil and gas extraction",
+   "vague": false,
+   "reviewed": false
+  },
+  "09900": {
+   "section": "B",
+   "official": "Support activities for other mining and quarrying",
+   "plain": "Provides services to other mining and quarrying",
+   "vague": false,
+   "reviewed": false
+  },
+  "10110": {
+   "section": "C",
+   "official": "Processing and preserving of meat",
+   "plain": "Processes and preserves meat",
+   "vague": false,
+   "reviewed": false
+  },
+  "10120": {
+   "section": "C",
+   "official": "Processing and preserving of poultry meat",
+   "plain": "Processes and preserves poultry meat",
+   "vague": false,
+   "reviewed": false
+  },
+  "10130": {
+   "section": "C",
+   "official": "Production of meat and poultry meat products",
+   "plain": "Makes products from meat and poultry meat",
+   "vague": false,
+   "reviewed": false
+  },
+  "10200": {
+   "section": "C",
+   "official": "Processing and preserving of fish, crustaceans and molluscs",
+   "plain": "Processes and preserves fish and shellfish",
+   "vague": false,
+   "reviewed": false
+  },
+  "10310": {
+   "section": "C",
+   "official": "Processing and preserving of potatoes",
+   "plain": "Processes and preserves potatoes",
+   "vague": false,
+   "reviewed": false
+  },
+  "10320": {
+   "section": "C",
+   "official": "Manufacture of fruit and vegetable juice",
+   "plain": "Makes fruit and vegetable juices",
+   "vague": false,
+   "reviewed": false
+  },
+  "10390": {
+   "section": "C",
+   "official": "Other processing and preserving of fruit and vegetables",
+   "plain": "Processes and preserves fruit and vegetables in other ways",
+   "vague": false,
+   "reviewed": false
+  },
+  "10410": {
+   "section": "C",
+   "official": "Manufacture of oils and fats",
+   "plain": "Makes oils and fats",
+   "vague": false,
+   "reviewed": false
+  },
+  "10420": {
+   "section": "C",
+   "official": "Manufacture of margarine and similar edible fats",
+   "plain": "Makes margarine and similar spreads",
+   "vague": false,
+   "reviewed": false
+  },
+  "10511": {
+   "section": "C",
+   "official": "Liquid milk and cream production",
+   "plain": "Produces milk and cream",
+   "vague": false,
+   "reviewed": false
+  },
+  "10512": {
+   "section": "C",
+   "official": "Butter and cheese production",
+   "plain": "Makes butter and cheese",
+   "vague": false,
+   "reviewed": false
+  },
+  "10519": {
+   "section": "C",
+   "official": "Manufacture of other milk products",
+   "plain": "Makes other dairy products",
+   "vague": false,
+   "reviewed": false
+  },
+  "10520": {
+   "section": "C",
+   "official": "Manufacture of ice cream",
+   "plain": "Makes ice cream",
+   "vague": false,
+   "reviewed": false
+  },
+  "10611": {
+   "section": "C",
+   "official": "Grain milling",
+   "plain": "Mills grain into flour",
+   "vague": false,
+   "reviewed": false
+  },
+  "10612": {
+   "section": "C",
+   "official": "Manufacture of breakfast cereals and cereals-based food",
+   "plain": "Makes breakfast cereals and other cereal-based foods",
+   "vague": false,
+   "reviewed": false
+  },
+  "10620": {
+   "section": "C",
+   "official": "Manufacture of starches and starch products",
+   "plain": "Makes starch and starch products",
+   "vague": false,
+   "reviewed": false
+  },
+  "10710": {
+   "section": "C",
+   "official": "Manufacture of bread; manufacture of fresh pastry goods and cakes",
+   "plain": "Bakes bread, fresh pastries and cakes",
+   "vague": false,
+   "reviewed": false
+  },
+  "10720": {
+   "section": "C",
+   "official": "Manufacture of rusks and biscuits; manufacture of preserved pastry goods and cakes",
+   "plain": "Makes biscuits, rusks, and pastries and cakes that keep",
+   "vague": false,
+   "reviewed": false
+  },
+  "10730": {
+   "section": "C",
+   "official": "Manufacture of macaroni, noodles, couscous and similar farinaceous products",
+   "plain": "Makes pasta, noodles, couscous and similar foods",
+   "vague": false,
+   "reviewed": false
+  },
+  "10810": {
+   "section": "C",
+   "official": "Manufacture of sugar",
+   "plain": "Makes sugar",
+   "vague": false,
+   "reviewed": false
+  },
+  "10821": {
+   "section": "C",
+   "official": "Manufacture of cocoa and chocolate confectionery",
+   "plain": "Makes cocoa and chocolate sweets",
+   "vague": false,
+   "reviewed": false
+  },
+  "10822": {
+   "section": "C",
+   "official": "Manufacture of sugar confectionery",
+   "plain": "Makes sugar sweets",
+   "vague": false,
+   "reviewed": false
+  },
+  "10831": {
+   "section": "C",
+   "official": "Tea processing",
+   "plain": "Processes tea",
+   "vague": false,
+   "reviewed": false
+  },
+  "10832": {
+   "section": "C",
+   "official": "Production of coffee and coffee substitutes",
+   "plain": "Produces coffee and coffee substitutes",
+   "vague": false,
+   "reviewed": false
+  },
+  "10840": {
+   "section": "C",
+   "official": "Manufacture of condiments and seasonings",
+   "plain": "Makes sauces, condiments and seasonings",
+   "vague": false,
+   "reviewed": false
+  },
+  "10850": {
+   "section": "C",
+   "official": "Manufacture of prepared meals and dishes",
+   "plain": "Makes ready meals and prepared dishes",
+   "vague": false,
+   "reviewed": false
+  },
+  "10860": {
+   "section": "C",
+   "official": "Manufacture of homogenised food preparations and dietetic food",
+   "plain": "Makes baby food and special diet foods",
+   "vague": false,
+   "reviewed": false
+  },
+  "10890": {
+   "section": "C",
+   "official": "Manufacture of other food products not elsewhere classified",
+   "plain": "Makes other food products",
+   "vague": false,
+   "reviewed": false
+  },
+  "10910": {
+   "section": "C",
+   "official": "Manufacture of prepared feeds for farm animals",
+   "plain": "Makes prepared feed for farm animals",
+   "vague": false,
+   "reviewed": false
+  },
+  "10920": {
+   "section": "C",
+   "official": "Manufacture of prepared pet foods",
+   "plain": "Makes pet food",
+   "vague": false,
+   "reviewed": false
+  },
+  "11010": {
+   "section": "C",
+   "official": "Distilling, rectifying and blending of spirits",
+   "plain": "Distils and blends spirits",
+   "vague": false,
+   "reviewed": false
+  },
+  "11020": {
+   "section": "C",
+   "official": "Manufacture of wine from grape",
+   "plain": "Makes wine from grapes",
+   "vague": false,
+   "reviewed": false
+  },
+  "11030": {
+   "section": "C",
+   "official": "Manufacture of cider and other fruit wines",
+   "plain": "Makes cider and other fruit wines",
+   "vague": false,
+   "reviewed": false
+  },
+  "11040": {
+   "section": "C",
+   "official": "Manufacture of other non-distilled fermented beverages",
+   "plain": "Makes other fermented drinks that are not distilled",
+   "vague": false,
+   "reviewed": false
+  },
+  "11050": {
+   "section": "C",
+   "official": "Manufacture of beer",
+   "plain": "Brews beer",
+   "vague": false,
+   "reviewed": false
+  },
+  "11060": {
+   "section": "C",
+   "official": "Manufacture of malt",
+   "plain": "Makes malt",
+   "vague": false,
+   "reviewed": false
+  },
+  "11070": {
+   "section": "C",
+   "official": "Manufacture of soft drinks; production of mineral waters and other bottled waters",
+   "plain": "Makes soft drinks and bottled water",
+   "vague": false,
+   "reviewed": false
+  },
+  "12000": {
+   "section": "C",
+   "official": "Manufacture of tobacco products",
+   "plain": "Makes tobacco products",
+   "vague": false,
+   "reviewed": false
+  },
+  "13100": {
+   "section": "C",
+   "official": "Preparation and spinning of textile fibres",
+   "plain": "Prepares and spins textile fibres into yarn",
+   "vague": false,
+   "reviewed": false
+  },
+  "13200": {
+   "section": "C",
+   "official": "Weaving of textiles",
+   "plain": "Weaves textiles",
+   "vague": false,
+   "reviewed": false
+  },
+  "13300": {
+   "section": "C",
+   "official": "Finishing of textiles",
+   "plain": "Finishes textiles, such as by dyeing or bleaching",
+   "vague": false,
+   "reviewed": false
+  },
+  "13910": {
+   "section": "C",
+   "official": "Manufacture of knitted and crocheted fabrics",
+   "plain": "Makes knitted and crocheted fabrics",
+   "vague": false,
+   "reviewed": false
+  },
+  "13921": {
+   "section": "C",
+   "official": "Manufacture of soft furnishings",
+   "plain": "Makes soft furnishings",
+   "vague": false,
+   "reviewed": false
+  },
+  "13922": {
+   "section": "C",
+   "official": "manufacture of canvas goods, sacks, etc.",
+   "plain": "Makes canvas goods, sacks and similar items",
+   "vague": false,
+   "reviewed": false
+  },
+  "13923": {
+   "section": "C",
+   "official": "manufacture of household textiles",
+   "plain": "Makes household textiles",
+   "vague": false,
+   "reviewed": false
+  },
+  "13931": {
+   "section": "C",
+   "official": "Manufacture of woven or tufted carpets and rugs",
+   "plain": "Makes woven or tufted carpets and rugs",
+   "vague": false,
+   "reviewed": false
+  },
+  "13939": {
+   "section": "C",
+   "official": "Manufacture of other carpets and rugs",
+   "plain": "Makes other carpets and rugs",
+   "vague": false,
+   "reviewed": false
+  },
+  "13940": {
+   "section": "C",
+   "official": "Manufacture of cordage, rope, twine and netting",
+   "plain": "Makes rope, cord, string and netting",
+   "vague": false,
+   "reviewed": false
+  },
+  "13950": {
+   "section": "C",
+   "official": "Manufacture of non-wovens and articles made from non-wovens, except apparel",
+   "plain": "Makes non-woven fabrics and items from them, except clothing",
+   "vague": false,
+   "reviewed": false
+  },
+  "13960": {
+   "section": "C",
+   "official": "Manufacture of other technical and industrial textiles",
+   "plain": "Makes other technical and industrial textiles",
+   "vague": false,
+   "reviewed": false
+  },
+  "13990": {
+   "section": "C",
+   "official": "Manufacture of other textiles not elsewhere classified",
+   "plain": "Makes other textiles",
+   "vague": false,
+   "reviewed": false
+  },
+  "14110": {
+   "section": "C",
+   "official": "Manufacture of leather clothes",
+   "plain": "Makes leather clothes",
+   "vague": false,
+   "reviewed": false
+  },
+  "14120": {
+   "section": "C",
+   "official": "Manufacture of workwear",
+   "plain": "Makes workwear",
+   "vague": false,
+   "reviewed": false
+  },
+  "14131": {
+   "section": "C",
+   "official": "Manufacture of other men's outerwear",
+   "plain": "Makes other men's outerwear",
+   "vague": false,
+   "reviewed": false
+  },
+  "14132": {
+   "section": "C",
+   "official": "Manufacture of other women's outerwear",
+   "plain": "Makes other women's outerwear",
+   "vague": false,
+   "reviewed": false
+  },
+  "14141": {
+   "section": "C",
+   "official": "Manufacture of men's underwear",
+   "plain": "Makes men's underwear",
+   "vague": false,
+   "reviewed": false
+  },
+  "14142": {
+   "section": "C",
+   "official": "Manufacture of women's underwear",
+   "plain": "Makes women's underwear",
+   "vague": false,
+   "reviewed": false
+  },
+  "14190": {
+   "section": "C",
+   "official": "Manufacture of other wearing apparel and accessories not elsewhere classified",
+   "plain": "Makes other clothing and accessories",
+   "vague": false,
+   "reviewed": false
+  },
+  "14200": {
+   "section": "C",
+   "official": "Manufacture of articles of fur",
+   "plain": "Makes fur items",
+   "vague": false,
+   "reviewed": false
+  },
+  "14310": {
+   "section": "C",
+   "official": "Manufacture of knitted and crocheted hosiery",
+   "plain": "Makes knitted and crocheted hosiery, such as socks and tights",
+   "vague": false,
+   "reviewed": false
+  },
+  "14390": {
+   "section": "C",
+   "official": "Manufacture of other knitted and crocheted apparel",
+   "plain": "Makes other knitted and crocheted clothing",
+   "vague": false,
+   "reviewed": false
+  },
+  "15110": {
+   "section": "C",
+   "official": "Tanning and dressing of leather; dressing and dyeing of fur",
+   "plain": "Tans and dresses leather, and dresses and dyes fur",
+   "vague": false,
+   "reviewed": false
+  },
+  "15120": {
+   "section": "C",
+   "official": "Manufacture of luggage, handbags and the like, saddlery and harness",
+   "plain": "Makes luggage, handbags, saddles and harnesses",
+   "vague": false,
+   "reviewed": false
+  },
+  "15200": {
+   "section": "C",
+   "official": "Manufacture of footwear",
+   "plain": "Makes footwear",
+   "vague": false,
+   "reviewed": false
+  },
+  "16100": {
+   "section": "C",
+   "official": "Sawmilling and planing of wood",
+   "plain": "Saws and planes wood",
+   "vague": false,
+   "reviewed": false
+  },
+  "16210": {
+   "section": "C",
+   "official": "Manufacture of veneer sheets and wood-based panels",
+   "plain": "Makes veneer sheets and wood-based panels",
+   "vague": false,
+   "reviewed": false
+  },
+  "16220": {
+   "section": "C",
+   "official": "Manufacture of assembled parquet floors",
+   "plain": "Makes parquet floor panels",
+   "vague": false,
+   "reviewed": false
+  },
+  "16230": {
+   "section": "C",
+   "official": "Manufacture of other builders' carpentry and joinery",
+   "plain": "Makes other wooden fittings for buildings, such as doors and windows",
+   "vague": false,
+   "reviewed": false
+  },
+  "16240": {
+   "section": "C",
+   "official": "Manufacture of wooden containers",
+   "plain": "Makes wooden containers",
+   "vague": false,
+   "reviewed": false
+  },
+  "16290": {
+   "section": "C",
+   "official": "Manufacture of other products of wood; manufacture of articles of cork, straw and plaiting materials",
+   "plain": "Makes other wooden products, and items of cork, straw or wicker",
+   "vague": false,
+   "reviewed": false
+  },
+  "17110": {
+   "section": "C",
+   "official": "Manufacture of pulp",
+   "plain": "Makes pulp for paper",
+   "vague": false,
+   "reviewed": false
+  },
+  "17120": {
+   "section": "C",
+   "official": "Manufacture of paper and paperboard",
+   "plain": "Makes paper and cardboard",
+   "vague": false,
+   "reviewed": false
+  },
+  "17211": {
+   "section": "C",
+   "official": "Manufacture of corrugated paper and paperboard, sacks and bags",
+   "plain": "Makes corrugated paper and cardboard, and paper sacks and bags",
+   "vague": false,
+   "reviewed": false
+  },
+  "17219": {
+   "section": "C",
+   "official": "Manufacture of other paper and paperboard containers",
+   "plain": "Makes other paper and cardboard containers",
+   "vague": false,
+   "reviewed": false
+  },
+  "17220": {
+   "section": "C",
+   "official": "Manufacture of household and sanitary goods and of toilet requisites",
+   "plain": "Makes household, hygiene and toilet paper products",
+   "vague": false,
+   "reviewed": false
+  },
+  "17230": {
+   "section": "C",
+   "official": "Manufacture of paper stationery",
+   "plain": "Makes paper stationery",
+   "vague": false,
+   "reviewed": false
+  },
+  "17240": {
+   "section": "C",
+   "official": "Manufacture of wallpaper",
+   "plain": "Makes wallpaper",
+   "vague": false,
+   "reviewed": false
+  },
+  "17290": {
+   "section": "C",
+   "official": "Manufacture of other articles of paper and paperboard not elsewhere classified",
+   "plain": "Makes other paper and cardboard products",
+   "vague": false,
+   "reviewed": false
+  },
+  "18110": {
+   "section": "C",
+   "official": "Printing of newspapers",
+   "plain": "Prints newspapers",
+   "vague": false,
+   "reviewed": false
+  },
+  "18121": {
+   "section": "C",
+   "official": "Manufacture of printed labels",
+   "plain": "Makes printed labels",
+   "vague": false,
+   "reviewed": false
+  },
+  "18129": {
+   "section": "C",
+   "official": "Printing not elsewhere classified",
+   "plain": "Does other printing",
+   "vague": false,
+   "reviewed": false
+  },
+  "18130": {
+   "section": "C",
+   "official": "Pre-press and pre-media services",
+   "plain": "Prepares material for printing and publishing",
+   "vague": false,
+   "reviewed": false
+  },
+  "18140": {
+   "section": "C",
+   "official": "Binding and related services",
+   "plain": "Binds books and provides related services",
+   "vague": false,
+   "reviewed": false
+  },
+  "18201": {
+   "section": "C",
+   "official": "Reproduction of sound recording",
+   "plain": "Copies sound recordings",
+   "vague": false,
+   "reviewed": false
+  },
+  "18202": {
+   "section": "C",
+   "official": "Reproduction of video recording",
+   "plain": "Copies video recordings",
+   "vague": false,
+   "reviewed": false
+  },
+  "18203": {
+   "section": "C",
+   "official": "Reproduction of computer media",
+   "plain": "Copies computer media",
+   "vague": false,
+   "reviewed": false
+  },
+  "19100": {
+   "section": "C",
+   "official": "Manufacture of coke oven products",
+   "plain": "Makes coke and other coke oven products",
+   "vague": false,
+   "reviewed": false
+  },
+  "19201": {
+   "section": "C",
+   "official": "Mineral oil refining",
+   "plain": "Refines crude oil",
+   "vague": false,
+   "reviewed": false
+  },
+  "19209": {
+   "section": "C",
+   "official": "Other treatment of petroleum products (excluding petrochemicals manufacture)",
+   "plain": "Treats petroleum products in other ways, but does not make petrochemicals",
+   "vague": false,
+   "reviewed": false
+  },
+  "20110": {
+   "section": "C",
+   "official": "Manufacture of industrial gases",
+   "plain": "Makes industrial gases",
+   "vague": false,
+   "reviewed": false
+  },
+  "20120": {
+   "section": "C",
+   "official": "Manufacture of dyes and pigments",
+   "plain": "Makes dyes and pigments",
+   "vague": false,
+   "reviewed": false
+  },
+  "20130": {
+   "section": "C",
+   "official": "Manufacture of other inorganic basic chemicals",
+   "plain": "Makes other basic inorganic chemicals",
+   "vague": false,
+   "reviewed": false
+  },
+  "20140": {
+   "section": "C",
+   "official": "Manufacture of other organic basic chemicals",
+   "plain": "Makes other basic organic chemicals",
+   "vague": false,
+   "reviewed": false
+  },
+  "20150": {
+   "section": "C",
+   "official": "Manufacture of fertilisers and nitrogen compounds",
+   "plain": "Makes fertilisers and nitrogen compounds",
+   "vague": false,
+   "reviewed": false
+  },
+  "20160": {
+   "section": "C",
+   "official": "Manufacture of plastics in primary forms",
+   "plain": "Makes plastics in raw form",
+   "vague": false,
+   "reviewed": false
+  },
+  "20170": {
+   "section": "C",
+   "official": "Manufacture of synthetic rubber in primary forms",
+   "plain": "Makes synthetic rubber in raw form",
+   "vague": false,
+   "reviewed": false
+  },
+  "20200": {
+   "section": "C",
+   "official": "Manufacture of pesticides and other agrochemical products",
+   "plain": "Makes pesticides and other farm chemicals",
+   "vague": false,
+   "reviewed": false
+  },
+  "20301": {
+   "section": "C",
+   "official": "Manufacture of paints, varnishes and similar coatings, mastics and sealants",
+   "plain": "Makes paints, varnishes, similar coatings, mastics and sealants",
+   "vague": false,
+   "reviewed": false
+  },
+  "20302": {
+   "section": "C",
+   "official": "Manufacture of printing ink",
+   "plain": "Makes printing ink",
+   "vague": false,
+   "reviewed": false
+  },
+  "20411": {
+   "section": "C",
+   "official": "Manufacture of soap and detergents",
+   "plain": "Makes soap and detergents",
+   "vague": false,
+   "reviewed": false
+  },
+  "20412": {
+   "section": "C",
+   "official": "Manufacture of cleaning and polishing preparations",
+   "plain": "Makes cleaning and polishing products",
+   "vague": false,
+   "reviewed": false
+  },
+  "20420": {
+   "section": "C",
+   "official": "Manufacture of perfumes and toilet preparations",
+   "plain": "Makes perfumes and toiletries",
+   "vague": false,
+   "reviewed": false
+  },
+  "20510": {
+   "section": "C",
+   "official": "Manufacture of explosives",
+   "plain": "Makes explosives",
+   "vague": false,
+   "reviewed": false
+  },
+  "20520": {
+   "section": "C",
+   "official": "Manufacture of glues",
+   "plain": "Makes glues",
+   "vague": false,
+   "reviewed": false
+  },
+  "20530": {
+   "section": "C",
+   "official": "Manufacture of essential oils",
+   "plain": "Makes essential oils",
+   "vague": false,
+   "reviewed": false
+  },
+  "20590": {
+   "section": "C",
+   "official": "Manufacture of other chemical products not elsewhere classified",
+   "plain": "Makes other chemical products",
+   "vague": false,
+   "reviewed": false
+  },
+  "20600": {
+   "section": "C",
+   "official": "Manufacture of man-made fibres",
+   "plain": "Makes man-made fibres",
+   "vague": false,
+   "reviewed": false
+  },
+  "21100": {
+   "section": "C",
+   "official": "Manufacture of basic pharmaceutical products",
+   "plain": "Makes basic pharmaceutical substances",
+   "vague": false,
+   "reviewed": false
+  },
+  "21200": {
+   "section": "C",
+   "official": "Manufacture of pharmaceutical preparations",
+   "plain": "Makes medicines and other pharmaceutical preparations",
+   "vague": false,
+   "reviewed": false
+  },
+  "22110": {
+   "section": "C",
+   "official": "Manufacture of rubber tyres and tubes; retreading and rebuilding of rubber tyres",
+   "plain": "Makes rubber tyres and inner tubes, and retreads tyres",
+   "vague": false,
+   "reviewed": false
+  },
+  "22190": {
+   "section": "C",
+   "official": "Manufacture of other rubber products",
+   "plain": "Makes other rubber products",
+   "vague": false,
+   "reviewed": false
+  },
+  "22210": {
+   "section": "C",
+   "official": "Manufacture of plastic plates, sheets, tubes and profiles",
+   "plain": "Makes plastic plates, sheets, tubes and profiles",
+   "vague": false,
+   "reviewed": false
+  },
+  "22220": {
+   "section": "C",
+   "official": "Manufacture of plastic packing goods",
+   "plain": "Makes plastic packaging",
+   "vague": false,
+   "reviewed": false
+  },
+  "22230": {
+   "section": "C",
+   "official": "Manufacture of builders ware of plastic",
+   "plain": "Makes plastic building products",
+   "vague": false,
+   "reviewed": false
+  },
+  "22290": {
+   "section": "C",
+   "official": "Manufacture of other plastic products",
+   "plain": "Makes other plastic products",
+   "vague": false,
+   "reviewed": false
+  },
+  "23110": {
+   "section": "C",
+   "official": "Manufacture of flat glass",
+   "plain": "Makes flat glass",
+   "vague": false,
+   "reviewed": false
+  },
+  "23120": {
+   "section": "C",
+   "official": "Shaping and processing of flat glass",
+   "plain": "Shapes and processes flat glass",
+   "vague": false,
+   "reviewed": false
+  },
+  "23130": {
+   "section": "C",
+   "official": "Manufacture of hollow glass",
+   "plain": "Makes hollow glass, such as bottles and jars",
+   "vague": false,
+   "reviewed": false
+  },
+  "23140": {
+   "section": "C",
+   "official": "Manufacture of glass fibres",
+   "plain": "Makes glass fibres",
+   "vague": false,
+   "reviewed": false
+  },
+  "23190": {
+   "section": "C",
+   "official": "Manufacture and processing of other glass, including technical glassware",
+   "plain": "Makes and processes other glass, including technical glassware",
+   "vague": false,
+   "reviewed": false
+  },
+  "23200": {
+   "section": "C",
+   "official": "Manufacture of refractory products",
+   "plain": "Makes heat-resistant products, such as firebricks",
+   "vague": false,
+   "reviewed": false
+  },
+  "23310": {
+   "section": "C",
+   "official": "Manufacture of ceramic tiles and flags",
+   "plain": "Makes ceramic tiles and paving flags",
+   "vague": false,
+   "reviewed": false
+  },
+  "23320": {
+   "section": "C",
+   "official": "Manufacture of bricks, tiles and construction products, in baked clay",
+   "plain": "Makes bricks, tiles and building products in baked clay",
+   "vague": false,
+   "reviewed": false
+  },
+  "23410": {
+   "section": "C",
+   "official": "Manufacture of ceramic household and ornamental articles",
+   "plain": "Makes ceramic household and decorative items",
+   "vague": false,
+   "reviewed": false
+  },
+  "23420": {
+   "section": "C",
+   "official": "Manufacture of ceramic sanitary fixtures",
+   "plain": "Makes ceramic bathroom fittings, such as sinks and toilets",
+   "vague": false,
+   "reviewed": false
+  },
+  "23430": {
+   "section": "C",
+   "official": "Manufacture of ceramic insulators and insulating fittings",
+   "plain": "Makes ceramic insulators and insulating fittings",
+   "vague": false,
+   "reviewed": false
+  },
+  "23440": {
+   "section": "C",
+   "official": "Manufacture of other technical ceramic products",
+   "plain": "Makes other technical ceramic products",
+   "vague": false,
+   "reviewed": false
+  },
+  "23490": {
+   "section": "C",
+   "official": "Manufacture of other ceramic products not elsewhere classified",
+   "plain": "Makes other ceramic products",
+   "vague": false,
+   "reviewed": false
+  },
+  "23510": {
+   "section": "C",
+   "official": "Manufacture of cement",
+   "plain": "Makes cement",
+   "vague": false,
+   "reviewed": false
+  },
+  "23520": {
+   "section": "C",
+   "official": "Manufacture of lime and plaster",
+   "plain": "Makes lime and plaster",
+   "vague": false,
+   "reviewed": false
+  },
+  "23610": {
+   "section": "C",
+   "official": "Manufacture of concrete products for construction purposes",
+   "plain": "Makes concrete products for building",
+   "vague": false,
+   "reviewed": false
+  },
+  "23620": {
+   "section": "C",
+   "official": "Manufacture of plaster products for construction purposes",
+   "plain": "Makes plaster products for building",
+   "vague": false,
+   "reviewed": false
+  },
+  "23630": {
+   "section": "C",
+   "official": "Manufacture of ready-mixed concrete",
+   "plain": "Makes ready-mixed concrete",
+   "vague": false,
+   "reviewed": false
+  },
+  "23640": {
+   "section": "C",
+   "official": "Manufacture of mortars",
+   "plain": "Makes mortar",
+   "vague": false,
+   "reviewed": false
+  },
+  "23650": {
+   "section": "C",
+   "official": "Manufacture of fibre cement",
+   "plain": "Makes fibre cement",
+   "vague": false,
+   "reviewed": false
+  },
+  "23690": {
+   "section": "C",
+   "official": "Manufacture of other articles of concrete, plaster and cement",
+   "plain": "Makes other items of concrete, plaster and cement",
+   "vague": false,
+   "reviewed": false
+  },
+  "23700": {
+   "section": "C",
+   "official": "Cutting, shaping and finishing of stone",
+   "plain": "Cuts, shapes and finishes stone",
+   "vague": false,
+   "reviewed": false
+  },
+  "23910": {
+   "section": "C",
+   "official": "Production of abrasive products",
+   "plain": "Makes abrasive products, such as grinding wheels and sandpaper",
+   "vague": false,
+   "reviewed": false
+  },
+  "23990": {
+   "section": "C",
+   "official": "Manufacture of other non-metallic mineral products not elsewhere classified",
+   "plain": "Makes other products from non-metal minerals",
+   "vague": false,
+   "reviewed": false
+  },
+  "24100": {
+   "section": "C",
+   "official": "Manufacture of basic iron and steel and of ferro-alloys",
+   "plain": "Makes basic iron and steel, and iron alloys",
+   "vague": false,
+   "reviewed": false
+  },
+  "24200": {
+   "section": "C",
+   "official": "Manufacture of tubes, pipes, hollow profiles and related fittings, of steel",
+   "plain": "Makes steel tubes, pipes, hollow sections and their fittings",
+   "vague": false,
+   "reviewed": false
+  },
+  "24310": {
+   "section": "C",
+   "official": "Cold drawing of bars",
+   "plain": "Draws steel bars when cold",
+   "vague": false,
+   "reviewed": false
+  },
+  "24320": {
+   "section": "C",
+   "official": "Cold rolling of narrow strip",
+   "plain": "Rolls narrow steel strip when cold",
+   "vague": false,
+   "reviewed": false
+  },
+  "24330": {
+   "section": "C",
+   "official": "Cold forming or folding",
+   "plain": "Forms or folds steel when cold",
+   "vague": false,
+   "reviewed": false
+  },
+  "24340": {
+   "section": "C",
+   "official": "Cold drawing of wire",
+   "plain": "Draws steel wire when cold",
+   "vague": false,
+   "reviewed": false
+  },
+  "24410": {
+   "section": "C",
+   "official": "Precious metals production",
+   "plain": "Produces precious metals",
+   "vague": false,
+   "reviewed": false
+  },
+  "24420": {
+   "section": "C",
+   "official": "Aluminium production",
+   "plain": "Produces aluminium",
+   "vague": false,
+   "reviewed": false
+  },
+  "24430": {
+   "section": "C",
+   "official": "Lead, zinc and tin production",
+   "plain": "Produces lead, zinc and tin",
+   "vague": false,
+   "reviewed": false
+  },
+  "24440": {
+   "section": "C",
+   "official": "Copper production",
+   "plain": "Produces copper",
+   "vague": false,
+   "reviewed": false
+  },
+  "24450": {
+   "section": "C",
+   "official": "Other non-ferrous metal production",
+   "plain": "Produces other metals, not iron or steel",
+   "vague": false,
+   "reviewed": false
+  },
+  "24460": {
+   "section": "C",
+   "official": "Processing of nuclear fuel",
+   "plain": "Processes nuclear fuel",
+   "vague": false,
+   "reviewed": false
+  },
+  "24510": {
+   "section": "C",
+   "official": "Casting of iron",
+   "plain": "Casts iron",
+   "vague": false,
+   "reviewed": false
+  },
+  "24520": {
+   "section": "C",
+   "official": "Casting of steel",
+   "plain": "Casts steel",
+   "vague": false,
+   "reviewed": false
+  },
+  "24530": {
+   "section": "C",
+   "official": "Casting of light metals",
+   "plain": "Casts light metals",
+   "vague": false,
+   "reviewed": false
+  },
+  "24540": {
+   "section": "C",
+   "official": "Casting of other non-ferrous metals",
+   "plain": "Casts other metals, not iron or steel",
+   "vague": false,
+   "reviewed": false
+  },
+  "25110": {
+   "section": "C",
+   "official": "Manufacture of metal structures and parts of structures",
+   "plain": "Makes metal structures and parts of structures",
+   "vague": false,
+   "reviewed": false
+  },
+  "25120": {
+   "section": "C",
+   "official": "Manufacture of doors and windows of metal",
+   "plain": "Makes metal doors and windows",
+   "vague": false,
+   "reviewed": false
+  },
+  "25210": {
+   "section": "C",
+   "official": "Manufacture of central heating radiators and boilers",
+   "plain": "Makes central heating radiators and boilers",
+   "vague": false,
+   "reviewed": false
+  },
+  "25290": {
+   "section": "C",
+   "official": "Manufacture of other tanks, reservoirs and containers of metal",
+   "plain": "Makes other metal tanks and containers",
+   "vague": false,
+   "reviewed": false
+  },
+  "25300": {
+   "section": "C",
+   "official": "Manufacture of steam generators, except central heating hot water boilers",
+   "plain": "Makes steam generators, but not central heating boilers",
+   "vague": false,
+   "reviewed": false
+  },
+  "25400": {
+   "section": "C",
+   "official": "Manufacture of weapons and ammunition",
+   "plain": "Makes weapons and ammunition",
+   "vague": false,
+   "reviewed": false
+  },
+  "25500": {
+   "section": "C",
+   "official": "Forging, pressing, stamping and roll-forming of metal; powder metallurgy",
+   "plain": "Forges, presses, stamps and roll-forms metal, or makes parts from metal powder",
+   "vague": false,
+   "reviewed": false
+  },
+  "25610": {
+   "section": "C",
+   "official": "Treatment and coating of metals",
+   "plain": "Treats and coats metals",
+   "vague": false,
+   "reviewed": false
+  },
+  "25620": {
+   "section": "C",
+   "official": "Machining",
+   "plain": "Machines metal parts",
+   "vague": false,
+   "reviewed": false
+  },
+  "25710": {
+   "section": "C",
+   "official": "Manufacture of cutlery",
+   "plain": "Makes cutlery",
+   "vague": false,
+   "reviewed": false
+  },
+  "25720": {
+   "section": "C",
+   "official": "Manufacture of locks and hinges",
+   "plain": "Makes locks and hinges",
+   "vague": false,
+   "reviewed": false
+  },
+  "25730": {
+   "section": "C",
+   "official": "Manufacture of tools",
+   "plain": "Makes tools",
+   "vague": false,
+   "reviewed": false
+  },
+  "25910": {
+   "section": "C",
+   "official": "Manufacture of steel drums and similar containers",
+   "plain": "Makes steel drums and similar containers",
+   "vague": false,
+   "reviewed": false
+  },
+  "25920": {
+   "section": "C",
+   "official": "Manufacture of light metal packaging",
+   "plain": "Makes light metal packaging, such as cans",
+   "vague": false,
+   "reviewed": false
+  },
+  "25930": {
+   "section": "C",
+   "official": "Manufacture of wire products, chain and springs",
+   "plain": "Makes wire products, chains and springs",
+   "vague": false,
+   "reviewed": false
+  },
+  "25940": {
+   "section": "C",
+   "official": "Manufacture of fasteners and screw machine products",
+   "plain": "Makes fasteners, such as nuts, bolts and screws",
+   "vague": false,
+   "reviewed": false
+  },
+  "25990": {
+   "section": "C",
+   "official": "Manufacture of other fabricated metal products not elsewhere classified",
+   "plain": "Makes other metal products",
+   "vague": false,
+   "reviewed": false
+  },
+  "26110": {
+   "section": "C",
+   "official": "Manufacture of electronic components",
+   "plain": "Makes electronic components",
+   "vague": false,
+   "reviewed": false
+  },
+  "26120": {
+   "section": "C",
+   "official": "Manufacture of loaded electronic boards",
+   "plain": "Makes assembled electronic circuit boards",
+   "vague": false,
+   "reviewed": false
+  },
+  "26200": {
+   "section": "C",
+   "official": "Manufacture of computers and peripheral equipment",
+   "plain": "Makes computers and computer equipment, such as printers and monitors",
+   "vague": false,
+   "reviewed": false
+  },
+  "26301": {
+   "section": "C",
+   "official": "Manufacture of telegraph and telephone apparatus and equipment",
+   "plain": "Makes telephone and telegraph equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "26309": {
+   "section": "C",
+   "official": "Manufacture of communication equipment other than telegraph, and telephone apparatus and equipment",
+   "plain": "Makes other communication equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "26400": {
+   "section": "C",
+   "official": "Manufacture of consumer electronics",
+   "plain": "Makes consumer electronics, such as televisions and audio equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "26511": {
+   "section": "C",
+   "official": "Manufacture of electronic measuring, testing etc. equipment, not for industrial process control",
+   "plain": "Makes electronic measuring and testing equipment, not for controlling industrial processes",
+   "vague": false,
+   "reviewed": false
+  },
+  "26512": {
+   "section": "C",
+   "official": "Manufacture of electronic industrial process control equipment",
+   "plain": "Makes electronic equipment for controlling industrial processes",
+   "vague": false,
+   "reviewed": false
+  },
+  "26513": {
+   "section": "C",
+   "official": "Manufacture of non-electronic measuring, testing etc. equipment, not for industrial process control",
+   "plain": "Makes non-electronic measuring and testing equipment, not for controlling industrial processes",
+   "vague": false,
+   "reviewed": false
+  },
+  "26514": {
+   "section": "C",
+   "official": "Manufacture of non-electronic industrial process control equipment",
+   "plain": "Makes non-electronic equipment for controlling industrial processes",
+   "vague": false,
+   "reviewed": false
+  },
+  "26520": {
+   "section": "C",
+   "official": "Manufacture of watches and clocks",
+   "plain": "Makes watches and clocks",
+   "vague": false,
+   "reviewed": false
+  },
+  "26600": {
+   "section": "C",
+   "official": "Manufacture of irradiation, electromedical and electrotherapeutic equipment",
+   "plain": "Makes medical equipment that uses radiation or electricity",
+   "vague": false,
+   "reviewed": false
+  },
+  "26701": {
+   "section": "C",
+   "official": "Manufacture of optical precision instruments",
+   "plain": "Makes precision optical instruments",
+   "vague": false,
+   "reviewed": false
+  },
+  "26702": {
+   "section": "C",
+   "official": "Manufacture of photographic and cinematographic equipment",
+   "plain": "Makes photographic and film equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "26800": {
+   "section": "C",
+   "official": "Manufacture of magnetic and optical media",
+   "plain": "Makes magnetic and optical media, such as blank discs",
+   "vague": false,
+   "reviewed": false
+  },
+  "27110": {
+   "section": "C",
+   "official": "Manufacture of electric motors, generators and transformers",
+   "plain": "Makes electric motors, generators and transformers",
+   "vague": false,
+   "reviewed": false
+  },
+  "27120": {
+   "section": "C",
+   "official": "Manufacture of electricity distribution and control apparatus",
+   "plain": "Makes equipment for distributing and controlling electricity",
+   "vague": false,
+   "reviewed": false
+  },
+  "27200": {
+   "section": "C",
+   "official": "Manufacture of batteries and accumulators",
+   "plain": "Makes batteries, including rechargeable ones",
+   "vague": false,
+   "reviewed": false
+  },
+  "27310": {
+   "section": "C",
+   "official": "Manufacture of fibre optic cables",
+   "plain": "Makes fibre optic cables",
+   "vague": false,
+   "reviewed": false
+  },
+  "27320": {
+   "section": "C",
+   "official": "Manufacture of other electronic and electric wires and cables",
+   "plain": "Makes other electronic and electric wires and cables",
+   "vague": false,
+   "reviewed": false
+  },
+  "27330": {
+   "section": "C",
+   "official": "Manufacture of wiring devices",
+   "plain": "Makes wiring devices, such as switches and sockets",
+   "vague": false,
+   "reviewed": false
+  },
+  "27400": {
+   "section": "C",
+   "official": "Manufacture of electric lighting equipment",
+   "plain": "Makes electric lighting",
+   "vague": false,
+   "reviewed": false
+  },
+  "27510": {
+   "section": "C",
+   "official": "Manufacture of electric domestic appliances",
+   "plain": "Makes electric household appliances",
+   "vague": false,
+   "reviewed": false
+  },
+  "27520": {
+   "section": "C",
+   "official": "Manufacture of non-electric domestic appliances",
+   "plain": "Makes household appliances that are not electric",
+   "vague": false,
+   "reviewed": false
+  },
+  "27900": {
+   "section": "C",
+   "official": "Manufacture of other electrical equipment",
+   "plain": "Makes other electrical equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "28110": {
+   "section": "C",
+   "official": "Manufacture of engines and turbines, except aircraft, vehicle and cycle engines",
+   "plain": "Makes engines and turbines, but not for aircraft, vehicles or cycles",
+   "vague": false,
+   "reviewed": false
+  },
+  "28120": {
+   "section": "C",
+   "official": "Manufacture of fluid power equipment",
+   "plain": "Makes equipment powered by fluid pressure",
+   "vague": false,
+   "reviewed": false
+  },
+  "28131": {
+   "section": "C",
+   "official": "Manufacture of pumps",
+   "plain": "Makes pumps",
+   "vague": false,
+   "reviewed": false
+  },
+  "28132": {
+   "section": "C",
+   "official": "Manufacture of compressors",
+   "plain": "Makes compressors",
+   "vague": false,
+   "reviewed": false
+  },
+  "28140": {
+   "section": "C",
+   "official": "Manufacture of taps and valves",
+   "plain": "Makes taps and valves",
+   "vague": false,
+   "reviewed": false
+  },
+  "28150": {
+   "section": "C",
+   "official": "Manufacture of bearings, gears, gearing and driving elements",
+   "plain": "Makes bearings, gears and other drive parts",
+   "vague": false,
+   "reviewed": false
+  },
+  "28210": {
+   "section": "C",
+   "official": "Manufacture of ovens, furnaces and furnace burners",
+   "plain": "Makes ovens, furnaces and furnace burners",
+   "vague": false,
+   "reviewed": false
+  },
+  "28220": {
+   "section": "C",
+   "official": "Manufacture of lifting and handling equipment",
+   "plain": "Makes lifting and handling equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "28230": {
+   "section": "C",
+   "official": "Manufacture of office machinery and equipment (except computers and peripheral equipment)",
+   "plain": "Makes office machines and equipment, but not computers",
+   "vague": false,
+   "reviewed": false
+  },
+  "28240": {
+   "section": "C",
+   "official": "Manufacture of power-driven hand tools",
+   "plain": "Makes power tools held in the hand",
+   "vague": false,
+   "reviewed": false
+  },
+  "28250": {
+   "section": "C",
+   "official": "Manufacture of non-domestic cooling and ventilation equipment",
+   "plain": "Makes cooling and ventilation equipment, not for homes",
+   "vague": false,
+   "reviewed": false
+  },
+  "28290": {
+   "section": "C",
+   "official": "Manufacture of other general-purpose machinery not elsewhere classified",
+   "plain": "Makes other general-purpose machinery",
+   "vague": false,
+   "reviewed": false
+  },
+  "28301": {
+   "section": "C",
+   "official": "Manufacture of agricultural tractors",
+   "plain": "Makes farm tractors",
+   "vague": false,
+   "reviewed": false
+  },
+  "28302": {
+   "section": "C",
+   "official": "Manufacture of agricultural and forestry machinery other than tractors",
+   "plain": "Makes other farm and forestry machinery",
+   "vague": false,
+   "reviewed": false
+  },
+  "28410": {
+   "section": "C",
+   "official": "Manufacture of metal forming machinery",
+   "plain": "Makes machines that shape metal",
+   "vague": false,
+   "reviewed": false
+  },
+  "28490": {
+   "section": "C",
+   "official": "Manufacture of other machine tools",
+   "plain": "Makes other machine tools",
+   "vague": false,
+   "reviewed": false
+  },
+  "28910": {
+   "section": "C",
+   "official": "Manufacture of machinery for metallurgy",
+   "plain": "Makes machinery for metal production",
+   "vague": false,
+   "reviewed": false
+  },
+  "28921": {
+   "section": "C",
+   "official": "Manufacture of machinery for mining",
+   "plain": "Makes mining machinery",
+   "vague": false,
+   "reviewed": false
+  },
+  "28922": {
+   "section": "C",
+   "official": "Manufacture of earthmoving equipment",
+   "plain": "Makes earthmoving equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "28923": {
+   "section": "C",
+   "official": "Manufacture of equipment for concrete crushing and screening and roadworks",
+   "plain": "Makes equipment for crushing concrete, screening and roadworks",
+   "vague": false,
+   "reviewed": false
+  },
+  "28930": {
+   "section": "C",
+   "official": "Manufacture of machinery for food, beverage and tobacco processing",
+   "plain": "Makes machinery for processing food, drink and tobacco",
+   "vague": false,
+   "reviewed": false
+  },
+  "28940": {
+   "section": "C",
+   "official": "Manufacture of machinery for textile, apparel and leather production",
+   "plain": "Makes machinery for making textiles, clothing and leather",
+   "vague": false,
+   "reviewed": false
+  },
+  "28950": {
+   "section": "C",
+   "official": "Manufacture of machinery for paper and paperboard production",
+   "plain": "Makes machinery for making paper and cardboard",
+   "vague": false,
+   "reviewed": false
+  },
+  "28960": {
+   "section": "C",
+   "official": "Manufacture of plastics and rubber machinery",
+   "plain": "Makes machinery for plastics and rubber",
+   "vague": false,
+   "reviewed": false
+  },
+  "28990": {
+   "section": "C",
+   "official": "Manufacture of other special-purpose machinery not elsewhere classified",
+   "plain": "Makes other special-purpose machinery",
+   "vague": false,
+   "reviewed": false
+  },
+  "29100": {
+   "section": "C",
+   "official": "Manufacture of motor vehicles",
+   "plain": "Makes motor vehicles",
+   "vague": false,
+   "reviewed": false
+  },
+  "29201": {
+   "section": "C",
+   "official": "Manufacture of bodies (coachwork) for motor vehicles (except caravans)",
+   "plain": "Makes bodies for motor vehicles, but not caravans",
+   "vague": false,
+   "reviewed": false
+  },
+  "29202": {
+   "section": "C",
+   "official": "Manufacture of trailers and semi-trailers",
+   "plain": "Makes trailers and semi-trailers",
+   "vague": false,
+   "reviewed": false
+  },
+  "29203": {
+   "section": "C",
+   "official": "Manufacture of caravans",
+   "plain": "Makes caravans",
+   "vague": false,
+   "reviewed": false
+  },
+  "29310": {
+   "section": "C",
+   "official": "Manufacture of electrical and electronic equipment for motor vehicles and their engines",
+   "plain": "Makes electrical and electronic equipment for motor vehicles",
+   "vague": false,
+   "reviewed": false
+  },
+  "29320": {
+   "section": "C",
+   "official": "Manufacture of other parts and accessories for motor vehicles",
+   "plain": "Makes other parts and accessories for motor vehicles",
+   "vague": false,
+   "reviewed": false
+  },
+  "30110": {
+   "section": "C",
+   "official": "Building of ships and floating structures",
+   "plain": "Builds ships and floating structures",
+   "vague": false,
+   "reviewed": false
+  },
+  "30120": {
+   "section": "C",
+   "official": "Building of pleasure and sporting boats",
+   "plain": "Builds leisure and sports boats",
+   "vague": false,
+   "reviewed": false
+  },
+  "30200": {
+   "section": "C",
+   "official": "Manufacture of railway locomotives and rolling stock",
+   "plain": "Makes railway engines, carriages and wagons",
+   "vague": false,
+   "reviewed": false
+  },
+  "30300": {
+   "section": "C",
+   "official": "Manufacture of air and spacecraft and related machinery",
+   "plain": "Makes aircraft, spacecraft and related machinery",
+   "vague": false,
+   "reviewed": false
+  },
+  "30400": {
+   "section": "C",
+   "official": "Manufacture of military fighting vehicles",
+   "plain": "Makes military fighting vehicles",
+   "vague": false,
+   "reviewed": false
+  },
+  "30910": {
+   "section": "C",
+   "official": "Manufacture of motorcycles",
+   "plain": "Makes motorcycles",
+   "vague": false,
+   "reviewed": false
+  },
+  "30920": {
+   "section": "C",
+   "official": "Manufacture of bicycles and invalid carriages",
+   "plain": "Makes bicycles and wheelchairs",
+   "vague": false,
+   "reviewed": false
+  },
+  "30990": {
+   "section": "C",
+   "official": "Manufacture of other transport equipment not elsewhere classified",
+   "plain": "Makes other transport equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "31010": {
+   "section": "C",
+   "official": "Manufacture of office and shop furniture",
+   "plain": "Makes office and shop furniture",
+   "vague": false,
+   "reviewed": false
+  },
+  "31020": {
+   "section": "C",
+   "official": "Manufacture of kitchen furniture",
+   "plain": "Makes kitchen furniture",
+   "vague": false,
+   "reviewed": false
+  },
+  "31030": {
+   "section": "C",
+   "official": "Manufacture of mattresses",
+   "plain": "Makes mattresses",
+   "vague": false,
+   "reviewed": false
+  },
+  "31090": {
+   "section": "C",
+   "official": "Manufacture of other furniture",
+   "plain": "Makes other furniture",
+   "vague": false,
+   "reviewed": false
+  },
+  "32110": {
+   "section": "C",
+   "official": "Striking of coins",
+   "plain": "Makes coins",
+   "vague": false,
+   "reviewed": false
+  },
+  "32120": {
+   "section": "C",
+   "official": "Manufacture of jewellery and related articles",
+   "plain": "Makes jewellery and related items",
+   "vague": false,
+   "reviewed": false
+  },
+  "32130": {
+   "section": "C",
+   "official": "Manufacture of imitation jewellery and related articles",
+   "plain": "Makes imitation jewellery and related items",
+   "vague": false,
+   "reviewed": false
+  },
+  "32200": {
+   "section": "C",
+   "official": "Manufacture of musical instruments",
+   "plain": "Makes musical instruments",
+   "vague": false,
+   "reviewed": false
+  },
+  "32300": {
+   "section": "C",
+   "official": "Manufacture of sports goods",
+   "plain": "Makes sports goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "32401": {
+   "section": "C",
+   "official": "Manufacture of professional and arcade games and toys",
+   "plain": "Makes professional and arcade games and toys",
+   "vague": false,
+   "reviewed": false
+  },
+  "32409": {
+   "section": "C",
+   "official": "Manufacture of other games and toys, not elsewhere classified",
+   "plain": "Makes other games and toys",
+   "vague": false,
+   "reviewed": false
+  },
+  "32500": {
+   "section": "C",
+   "official": "Manufacture of medical and dental instruments and supplies",
+   "plain": "Makes medical and dental instruments and supplies",
+   "vague": false,
+   "reviewed": false
+  },
+  "32910": {
+   "section": "C",
+   "official": "Manufacture of brooms and brushes",
+   "plain": "Makes brooms and brushes",
+   "vague": false,
+   "reviewed": false
+  },
+  "32990": {
+   "section": "C",
+   "official": "Other manufacturing not elsewhere classified",
+   "plain": "Makes other goods",
+   "vague": true,
+   "reviewed": false
+  },
+  "33110": {
+   "section": "C",
+   "official": "Repair of fabricated metal products",
+   "plain": "Repairs metal products",
+   "vague": false,
+   "reviewed": false
+  },
+  "33120": {
+   "section": "C",
+   "official": "Repair of machinery",
+   "plain": "Repairs machinery",
+   "vague": false,
+   "reviewed": false
+  },
+  "33130": {
+   "section": "C",
+   "official": "Repair of electronic and optical equipment",
+   "plain": "Repairs electronic and optical equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "33140": {
+   "section": "C",
+   "official": "Repair of electrical equipment",
+   "plain": "Repairs electrical equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "33150": {
+   "section": "C",
+   "official": "Repair and maintenance of ships and boats",
+   "plain": "Repairs and maintains ships and boats",
+   "vague": false,
+   "reviewed": false
+  },
+  "33160": {
+   "section": "C",
+   "official": "Repair and maintenance of aircraft and spacecraft",
+   "plain": "Repairs and maintains aircraft and spacecraft",
+   "vague": false,
+   "reviewed": false
+  },
+  "33170": {
+   "section": "C",
+   "official": "Repair and maintenance of other transport equipment not elsewhere classified",
+   "plain": "Repairs and maintains other transport equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "33190": {
+   "section": "C",
+   "official": "Repair of other equipment",
+   "plain": "Repairs other equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "33200": {
+   "section": "C",
+   "official": "Installation of industrial machinery and equipment",
+   "plain": "Installs industrial machinery and equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "35110": {
+   "section": "D",
+   "official": "Production of electricity",
+   "plain": "Generates electricity",
+   "vague": false,
+   "reviewed": false
+  },
+  "35120": {
+   "section": "D",
+   "official": "Transmission of electricity",
+   "plain": "Transmits electricity over the high-voltage grid",
+   "vague": false,
+   "reviewed": false
+  },
+  "35130": {
+   "section": "D",
+   "official": "Distribution of electricity",
+   "plain": "Distributes electricity to users",
+   "vague": false,
+   "reviewed": false
+  },
+  "35140": {
+   "section": "D",
+   "official": "Trade of electricity",
+   "plain": "Buys and sells electricity",
+   "vague": false,
+   "reviewed": false
+  },
+  "35210": {
+   "section": "D",
+   "official": "Manufacture of gas",
+   "plain": "Makes gas",
+   "vague": false,
+   "reviewed": false
+  },
+  "35220": {
+   "section": "D",
+   "official": "Distribution of gaseous fuels through mains",
+   "plain": "Distributes gas through mains pipes",
+   "vague": false,
+   "reviewed": false
+  },
+  "35230": {
+   "section": "D",
+   "official": "Trade of gas through mains",
+   "plain": "Sells gas through mains pipes",
+   "vague": false,
+   "reviewed": false
+  },
+  "35300": {
+   "section": "D",
+   "official": "Steam and air conditioning supply",
+   "plain": "Supplies steam and air conditioning",
+   "vague": false,
+   "reviewed": false
+  },
+  "36000": {
+   "section": "E",
+   "official": "Water collection, treatment and supply",
+   "plain": "Collects, treats and supplies water",
+   "vague": false,
+   "reviewed": false
+  },
+  "37000": {
+   "section": "E",
+   "official": "Sewerage",
+   "plain": "Collects and treats sewage",
+   "vague": false,
+   "reviewed": false
+  },
+  "38110": {
+   "section": "E",
+   "official": "Collection of non-hazardous waste",
+   "plain": "Collects waste that is not hazardous",
+   "vague": false,
+   "reviewed": false
+  },
+  "38120": {
+   "section": "E",
+   "official": "Collection of hazardous waste",
+   "plain": "Collects hazardous waste",
+   "vague": false,
+   "reviewed": false
+  },
+  "38210": {
+   "section": "E",
+   "official": "Treatment and disposal of non-hazardous waste",
+   "plain": "Treats and disposes of waste that is not hazardous",
+   "vague": false,
+   "reviewed": false
+  },
+  "38220": {
+   "section": "E",
+   "official": "Treatment and disposal of hazardous waste",
+   "plain": "Treats and disposes of hazardous waste",
+   "vague": false,
+   "reviewed": false
+  },
+  "38310": {
+   "section": "E",
+   "official": "Dismantling of wrecks",
+   "plain": "Takes apart wrecks",
+   "vague": false,
+   "reviewed": false
+  },
+  "38320": {
+   "section": "E",
+   "official": "Recovery of sorted materials",
+   "plain": "Recovers materials from sorted waste for recycling",
+   "vague": false,
+   "reviewed": false
+  },
+  "39000": {
+   "section": "E",
+   "official": "Remediation activities and other waste management services",
+   "plain": "Cleans up pollution and provides other waste services",
+   "vague": false,
+   "reviewed": false
+  },
+  "41100": {
+   "section": "F",
+   "official": "Development of building projects",
+   "plain": "Develops building projects",
+   "vague": false,
+   "reviewed": false
+  },
+  "41201": {
+   "section": "F",
+   "official": "Construction of commercial buildings",
+   "plain": "Builds commercial buildings",
+   "vague": false,
+   "reviewed": false
+  },
+  "41202": {
+   "section": "F",
+   "official": "Construction of domestic buildings",
+   "plain": "Builds homes",
+   "vague": false,
+   "reviewed": false
+  },
+  "42110": {
+   "section": "F",
+   "official": "Construction of roads and motorways",
+   "plain": "Builds roads and motorways",
+   "vague": false,
+   "reviewed": false
+  },
+  "42120": {
+   "section": "F",
+   "official": "Construction of railways and underground railways",
+   "plain": "Builds railways and underground railways",
+   "vague": false,
+   "reviewed": false
+  },
+  "42130": {
+   "section": "F",
+   "official": "Construction of bridges and tunnels",
+   "plain": "Builds bridges and tunnels",
+   "vague": false,
+   "reviewed": false
+  },
+  "42210": {
+   "section": "F",
+   "official": "Construction of utility projects for fluids",
+   "plain": "Builds pipelines and other utility works for liquids and gases",
+   "vague": false,
+   "reviewed": false
+  },
+  "42220": {
+   "section": "F",
+   "official": "Construction of utility projects for electricity and telecommunications",
+   "plain": "Builds utility works for electricity and telecommunications",
+   "vague": false,
+   "reviewed": false
+  },
+  "42910": {
+   "section": "F",
+   "official": "Construction of water projects",
+   "plain": "Builds water projects, such as harbours, dams and waterways",
+   "vague": false,
+   "reviewed": false
+  },
+  "42990": {
+   "section": "F",
+   "official": "Construction of other civil engineering projects not elsewhere classified",
+   "plain": "Builds other civil engineering projects",
+   "vague": false,
+   "reviewed": false
+  },
+  "43110": {
+   "section": "F",
+   "official": "Demolition",
+   "plain": "Demolishes buildings and structures",
+   "vague": false,
+   "reviewed": false
+  },
+  "43120": {
+   "section": "F",
+   "official": "Site preparation",
+   "plain": "Prepares building sites",
+   "vague": false,
+   "reviewed": false
+  },
+  "43130": {
+   "section": "F",
+   "official": "Test drilling and boring",
+   "plain": "Drills and bores test holes",
+   "vague": false,
+   "reviewed": false
+  },
+  "43210": {
+   "section": "F",
+   "official": "Electrical installation",
+   "plain": "Installs electrical systems",
+   "vague": false,
+   "reviewed": false
+  },
+  "43220": {
+   "section": "F",
+   "official": "Plumbing, heat and air-conditioning installation",
+   "plain": "Installs plumbing, heating and air conditioning",
+   "vague": false,
+   "reviewed": false
+  },
+  "43290": {
+   "section": "F",
+   "official": "Other construction installation",
+   "plain": "Carries out other building installation work",
+   "vague": false,
+   "reviewed": false
+  },
+  "43310": {
+   "section": "F",
+   "official": "Plastering",
+   "plain": "Plasters walls and ceilings",
+   "vague": false,
+   "reviewed": false
+  },
+  "43320": {
+   "section": "F",
+   "official": "Joinery installation",
+   "plain": "Fits doors, windows and other joinery",
+   "vague": false,
+   "reviewed": false
+  },
+  "43330": {
+   "section": "F",
+   "official": "Floor and wall covering",
+   "plain": "Lays floor coverings and wall coverings, such as tiles",
+   "vague": false,
+   "reviewed": false
+  },
+  "43341": {
+   "section": "F",
+   "official": "Painting",
+   "plain": "Paints buildings",
+   "vague": false,
+   "reviewed": false
+  },
+  "43342": {
+   "section": "F",
+   "official": "Glazing",
+   "plain": "Fits glass in buildings",
+   "vague": false,
+   "reviewed": false
+  },
+  "43390": {
+   "section": "F",
+   "official": "Other building completion and finishing",
+   "plain": "Carries out other building finishing work",
+   "vague": false,
+   "reviewed": false
+  },
+  "43910": {
+   "section": "F",
+   "official": "Roofing activities",
+   "plain": "Does roofing work",
+   "vague": false,
+   "reviewed": false
+  },
+  "43991": {
+   "section": "F",
+   "official": "Scaffold erection",
+   "plain": "Puts up scaffolding",
+   "vague": false,
+   "reviewed": false
+  },
+  "43999": {
+   "section": "F",
+   "official": "Other specialised construction activities not elsewhere classified",
+   "plain": "Carries out other specialist building work",
+   "vague": false,
+   "reviewed": false
+  },
+  "45111": {
+   "section": "G",
+   "official": "Sale of new cars and light motor vehicles",
+   "plain": "Sells new cars and light motor vehicles",
+   "vague": false,
+   "reviewed": false
+  },
+  "45112": {
+   "section": "G",
+   "official": "Sale of used cars and light motor vehicles",
+   "plain": "Sells used cars and light motor vehicles",
+   "vague": false,
+   "reviewed": false
+  },
+  "45190": {
+   "section": "G",
+   "official": "Sale of other motor vehicles",
+   "plain": "Sells other motor vehicles",
+   "vague": false,
+   "reviewed": false
+  },
+  "45200": {
+   "section": "G",
+   "official": "Maintenance and repair of motor vehicles",
+   "plain": "Services and repairs motor vehicles",
+   "vague": false,
+   "reviewed": false
+  },
+  "45310": {
+   "section": "G",
+   "official": "Wholesale trade of motor vehicle parts and accessories",
+   "plain": "Wholesales motor vehicle parts and accessories",
+   "vague": false,
+   "reviewed": false
+  },
+  "45320": {
+   "section": "G",
+   "official": "Retail trade of motor vehicle parts and accessories",
+   "plain": "Sells motor vehicle parts and accessories to the public",
+   "vague": false,
+   "reviewed": false
+  },
+  "45400": {
+   "section": "G",
+   "official": "Sale, maintenance and repair of motorcycles and related parts and accessories",
+   "plain": "Sells, services and repairs motorcycles, and sells their parts and accessories",
+   "vague": false,
+   "reviewed": false
+  },
+  "46110": {
+   "section": "G",
+   "official": "Agents selling agricultural raw materials, livestock, textile raw materials and semi-finished goods",
+   "plain": "Sells farm products, livestock, textile raw materials and part-made goods for others, as an agent",
+   "vague": false,
+   "reviewed": false
+  },
+  "46120": {
+   "section": "G",
+   "official": "Agents involved in the sale of fuels, ores, metals and industrial chemicals",
+   "plain": "Sells fuels, ores, metals and industrial chemicals for others, as an agent",
+   "vague": false,
+   "reviewed": false
+  },
+  "46130": {
+   "section": "G",
+   "official": "Agents involved in the sale of timber and building materials",
+   "plain": "Sells timber and building materials for others, as an agent",
+   "vague": false,
+   "reviewed": false
+  },
+  "46140": {
+   "section": "G",
+   "official": "Agents involved in the sale of machinery, industrial equipment, ships and aircraft",
+   "plain": "Sells machinery, industrial equipment, ships and aircraft for others, as an agent",
+   "vague": false,
+   "reviewed": false
+  },
+  "46150": {
+   "section": "G",
+   "official": "Agents involved in the sale of furniture, household goods, hardware and ironmongery",
+   "plain": "Sells furniture, household goods and hardware for others, as an agent",
+   "vague": false,
+   "reviewed": false
+  },
+  "46160": {
+   "section": "G",
+   "official": "Agents involved in the sale of textiles, clothing, fur, footwear and leather goods",
+   "plain": "Sells textiles, clothing, fur, footwear and leather goods for others, as an agent",
+   "vague": false,
+   "reviewed": false
+  },
+  "46170": {
+   "section": "G",
+   "official": "Agents involved in the sale of food, beverages and tobacco",
+   "plain": "Sells food, drink and tobacco for others, as an agent",
+   "vague": false,
+   "reviewed": false
+  },
+  "46180": {
+   "section": "G",
+   "official": "Agents specialised in the sale of other particular products",
+   "plain": "Sells other specific products for others, as an agent",
+   "vague": false,
+   "reviewed": false
+  },
+  "46190": {
+   "section": "G",
+   "official": "Agents involved in the sale of a variety of goods",
+   "plain": "Sells a variety of goods for others, as an agent",
+   "vague": true,
+   "reviewed": false
+  },
+  "46210": {
+   "section": "G",
+   "official": "Wholesale of grain, unmanufactured tobacco, seeds and animal feeds",
+   "plain": "Wholesales grain, raw tobacco, seeds and animal feed",
+   "vague": false,
+   "reviewed": false
+  },
+  "46220": {
+   "section": "G",
+   "official": "Wholesale of flowers and plants",
+   "plain": "Wholesales flowers and plants",
+   "vague": false,
+   "reviewed": false
+  },
+  "46230": {
+   "section": "G",
+   "official": "Wholesale of live animals",
+   "plain": "Wholesales live animals",
+   "vague": false,
+   "reviewed": false
+  },
+  "46240": {
+   "section": "G",
+   "official": "Wholesale of hides, skins and leather",
+   "plain": "Wholesales hides, skins and leather",
+   "vague": false,
+   "reviewed": false
+  },
+  "46310": {
+   "section": "G",
+   "official": "Wholesale of fruit and vegetables",
+   "plain": "Wholesales fruit and vegetables",
+   "vague": false,
+   "reviewed": false
+  },
+  "46320": {
+   "section": "G",
+   "official": "Wholesale of meat and meat products",
+   "plain": "Wholesales meat and meat products",
+   "vague": false,
+   "reviewed": false
+  },
+  "46330": {
+   "section": "G",
+   "official": "Wholesale of dairy products, eggs and edible oils and fats",
+   "plain": "Wholesales dairy products, eggs, and cooking oils and fats",
+   "vague": false,
+   "reviewed": false
+  },
+  "46341": {
+   "section": "G",
+   "official": "Wholesale of fruit and vegetable juices, mineral water and soft drinks",
+   "plain": "Wholesales fruit and vegetable juices, mineral water and soft drinks",
+   "vague": false,
+   "reviewed": false
+  },
+  "46342": {
+   "section": "G",
+   "official": "Wholesale of wine, beer, spirits and other alcoholic beverages",
+   "plain": "Wholesales wine, beer, spirits and other alcoholic drinks",
+   "vague": false,
+   "reviewed": false
+  },
+  "46350": {
+   "section": "G",
+   "official": "Wholesale of tobacco products",
+   "plain": "Wholesales tobacco products",
+   "vague": false,
+   "reviewed": false
+  },
+  "46360": {
+   "section": "G",
+   "official": "Wholesale of sugar and chocolate and sugar confectionery",
+   "plain": "Wholesales sugar, chocolate and sweets",
+   "vague": false,
+   "reviewed": false
+  },
+  "46370": {
+   "section": "G",
+   "official": "Wholesale of coffee, tea, cocoa and spices",
+   "plain": "Wholesales coffee, tea, cocoa and spices",
+   "vague": false,
+   "reviewed": false
+  },
+  "46380": {
+   "section": "G",
+   "official": "Wholesale of other food, including fish, crustaceans and molluscs",
+   "plain": "Wholesales other food, including fish and shellfish",
+   "vague": false,
+   "reviewed": false
+  },
+  "46390": {
+   "section": "G",
+   "official": "Non-specialised wholesale of food, beverages and tobacco",
+   "plain": "Wholesales a range of food, drink and tobacco",
+   "vague": false,
+   "reviewed": false
+  },
+  "46410": {
+   "section": "G",
+   "official": "Wholesale of textiles",
+   "plain": "Wholesales textiles",
+   "vague": false,
+   "reviewed": false
+  },
+  "46420": {
+   "section": "G",
+   "official": "Wholesale of clothing and footwear",
+   "plain": "Wholesales clothing and footwear",
+   "vague": false,
+   "reviewed": false
+  },
+  "46431": {
+   "section": "G",
+   "official": "Wholesale of audio tapes, records, CDs and video tapes and the equipment on which these are played",
+   "plain": "Wholesales recorded music and video, and the equipment to play them",
+   "vague": false,
+   "reviewed": false
+  },
+  "46439": {
+   "section": "G",
+   "official": "Wholesale of radio, television goods & electrical household appliances (other than records, tapes, CD's & video tapes and the equipment used for playing them)",
+   "plain": "Wholesales radios, televisions and electrical household appliances",
+   "vague": false,
+   "reviewed": false
+  },
+  "46440": {
+   "section": "G",
+   "official": "Wholesale of china and glassware and cleaning materials",
+   "plain": "Wholesales china, glassware and cleaning materials",
+   "vague": false,
+   "reviewed": false
+  },
+  "46450": {
+   "section": "G",
+   "official": "Wholesale of perfume and cosmetics",
+   "plain": "Wholesales perfume and cosmetics",
+   "vague": false,
+   "reviewed": false
+  },
+  "46460": {
+   "section": "G",
+   "official": "Wholesale of pharmaceutical goods",
+   "plain": "Wholesales medicines and other pharmaceutical goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "46470": {
+   "section": "G",
+   "official": "Wholesale of furniture, carpets and lighting equipment",
+   "plain": "Wholesales furniture, carpets and lighting",
+   "vague": false,
+   "reviewed": false
+  },
+  "46480": {
+   "section": "G",
+   "official": "Wholesale of watches and jewellery",
+   "plain": "Wholesales watches and jewellery",
+   "vague": false,
+   "reviewed": false
+  },
+  "46491": {
+   "section": "G",
+   "official": "Wholesale of musical instruments",
+   "plain": "Wholesales musical instruments",
+   "vague": false,
+   "reviewed": false
+  },
+  "46499": {
+   "section": "G",
+   "official": "Wholesale of household goods (other than musical instruments) not elsewhere classified",
+   "plain": "Wholesales other household goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "46510": {
+   "section": "G",
+   "official": "Wholesale of computers, computer peripheral equipment and software",
+   "plain": "Wholesales computers, computer equipment and software",
+   "vague": false,
+   "reviewed": false
+  },
+  "46520": {
+   "section": "G",
+   "official": "Wholesale of electronic and telecommunications equipment and parts",
+   "plain": "Wholesales electronic and telecoms equipment and parts",
+   "vague": false,
+   "reviewed": false
+  },
+  "46610": {
+   "section": "G",
+   "official": "Wholesale of agricultural machinery, equipment and supplies",
+   "plain": "Wholesales farm machinery, equipment and supplies",
+   "vague": false,
+   "reviewed": false
+  },
+  "46620": {
+   "section": "G",
+   "official": "Wholesale of machine tools",
+   "plain": "Wholesales machine tools",
+   "vague": false,
+   "reviewed": false
+  },
+  "46630": {
+   "section": "G",
+   "official": "Wholesale of mining, construction and civil engineering machinery",
+   "plain": "Wholesales mining, construction and civil engineering machinery",
+   "vague": false,
+   "reviewed": false
+  },
+  "46640": {
+   "section": "G",
+   "official": "Wholesale of machinery for the textile industry and of sewing and knitting machines",
+   "plain": "Wholesales textile machinery, and sewing and knitting machines",
+   "vague": false,
+   "reviewed": false
+  },
+  "46650": {
+   "section": "G",
+   "official": "Wholesale of office furniture",
+   "plain": "Wholesales office furniture",
+   "vague": false,
+   "reviewed": false
+  },
+  "46660": {
+   "section": "G",
+   "official": "Wholesale of other office machinery and equipment",
+   "plain": "Wholesales other office machines and equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "46690": {
+   "section": "G",
+   "official": "Wholesale of other machinery and equipment",
+   "plain": "Wholesales other machinery and equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "46711": {
+   "section": "G",
+   "official": "Wholesale of petroleum and petroleum products",
+   "plain": "Wholesales petroleum and petroleum products",
+   "vague": false,
+   "reviewed": false
+  },
+  "46719": {
+   "section": "G",
+   "official": "Wholesale of other fuels and related products",
+   "plain": "Wholesales other fuels and related products",
+   "vague": false,
+   "reviewed": false
+  },
+  "46720": {
+   "section": "G",
+   "official": "Wholesale of metals and metal ores",
+   "plain": "Wholesales metals and metal ores",
+   "vague": false,
+   "reviewed": false
+  },
+  "46730": {
+   "section": "G",
+   "official": "Wholesale of wood, construction materials and sanitary equipment",
+   "plain": "Wholesales wood, building materials and bathroom fittings",
+   "vague": false,
+   "reviewed": false
+  },
+  "46740": {
+   "section": "G",
+   "official": "Wholesale of hardware, plumbing and heating equipment and supplies",
+   "plain": "Wholesales hardware, and plumbing and heating equipment and supplies",
+   "vague": false,
+   "reviewed": false
+  },
+  "46750": {
+   "section": "G",
+   "official": "Wholesale of chemical products",
+   "plain": "Wholesales chemical products",
+   "vague": false,
+   "reviewed": false
+  },
+  "46760": {
+   "section": "G",
+   "official": "Wholesale of other intermediate products",
+   "plain": "Wholesales other materials used to make goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "46770": {
+   "section": "G",
+   "official": "Wholesale of waste and scrap",
+   "plain": "Wholesales waste and scrap",
+   "vague": false,
+   "reviewed": false
+  },
+  "46900": {
+   "section": "G",
+   "official": "Non-specialised wholesale trade",
+   "plain": "Wholesales a range of goods",
+   "vague": true,
+   "reviewed": false
+  },
+  "47110": {
+   "section": "G",
+   "official": "Retail sale in non-specialised stores with food, beverages or tobacco predominating",
+   "plain": "Runs supermarkets and general stores selling mainly food, drink or tobacco",
+   "vague": false,
+   "reviewed": false
+  },
+  "47190": {
+   "section": "G",
+   "official": "Other retail sale in non-specialised stores",
+   "plain": "Runs general stores selling mainly goods other than food",
+   "vague": true,
+   "reviewed": false
+  },
+  "47210": {
+   "section": "G",
+   "official": "Retail sale of fruit and vegetables in specialised stores",
+   "plain": "Runs shops selling fruit and vegetables",
+   "vague": false,
+   "reviewed": false
+  },
+  "47220": {
+   "section": "G",
+   "official": "Retail sale of meat and meat products in specialised stores",
+   "plain": "Runs butcher's shops",
+   "vague": false,
+   "reviewed": false
+  },
+  "47230": {
+   "section": "G",
+   "official": "Retail sale of fish, crustaceans and molluscs in specialised stores",
+   "plain": "Runs fishmonger's shops",
+   "vague": false,
+   "reviewed": false
+  },
+  "47240": {
+   "section": "G",
+   "official": "Retail sale of bread, cakes, flour confectionery and sugar confectionery in specialised stores",
+   "plain": "Runs shops selling bread, cakes and sweets",
+   "vague": false,
+   "reviewed": false
+  },
+  "47250": {
+   "section": "G",
+   "official": "Retail sale of beverages in specialised stores",
+   "plain": "Runs shops selling drinks",
+   "vague": false,
+   "reviewed": false
+  },
+  "47260": {
+   "section": "G",
+   "official": "Retail sale of tobacco products in specialised stores",
+   "plain": "Runs shops selling tobacco products",
+   "vague": false,
+   "reviewed": false
+  },
+  "47290": {
+   "section": "G",
+   "official": "Other retail sale of food in specialised stores",
+   "plain": "Runs shops selling other food",
+   "vague": false,
+   "reviewed": false
+  },
+  "47300": {
+   "section": "G",
+   "official": "Retail sale of automotive fuel in specialised stores",
+   "plain": "Runs petrol stations",
+   "vague": false,
+   "reviewed": false
+  },
+  "47410": {
+   "section": "G",
+   "official": "Retail sale of computers, peripheral units and software in specialised stores",
+   "plain": "Runs shops selling computers, computer equipment and software",
+   "vague": false,
+   "reviewed": false
+  },
+  "47421": {
+   "section": "G",
+   "official": "Retail sale of mobile telephones",
+   "plain": "Sells mobile phones to the public",
+   "vague": false,
+   "reviewed": false
+  },
+  "47429": {
+   "section": "G",
+   "official": "Retail sale of telecommunications equipment other than mobile telephones",
+   "plain": "Sells telecoms equipment other than mobile phones to the public",
+   "vague": false,
+   "reviewed": false
+  },
+  "47430": {
+   "section": "G",
+   "official": "Retail sale of audio and video equipment in specialised stores",
+   "plain": "Runs shops selling audio and video equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "47510": {
+   "section": "G",
+   "official": "Retail sale of textiles in specialised stores",
+   "plain": "Runs shops selling textiles",
+   "vague": false,
+   "reviewed": false
+  },
+  "47520": {
+   "section": "G",
+   "official": "Retail sale of hardware, paints and glass in specialised stores",
+   "plain": "Runs shops selling hardware, paint and glass",
+   "vague": false,
+   "reviewed": false
+  },
+  "47530": {
+   "section": "G",
+   "official": "Retail sale of carpets, rugs, wall and floor coverings in specialised stores",
+   "plain": "Runs shops selling carpets, rugs, and wall and floor coverings",
+   "vague": false,
+   "reviewed": false
+  },
+  "47540": {
+   "section": "G",
+   "official": "Retail sale of electrical household appliances in specialised stores",
+   "plain": "Runs shops selling electrical household appliances",
+   "vague": false,
+   "reviewed": false
+  },
+  "47591": {
+   "section": "G",
+   "official": "Retail sale of musical instruments and scores",
+   "plain": "Sells musical instruments and sheet music to the public",
+   "vague": false,
+   "reviewed": false
+  },
+  "47599": {
+   "section": "G",
+   "official": "Retail of furniture, lighting, and similar (not musical instruments or scores) in specialised store",
+   "plain": "Runs shops selling furniture, lighting and similar household goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "47610": {
+   "section": "G",
+   "official": "Retail sale of books in specialised stores",
+   "plain": "Runs bookshops",
+   "vague": false,
+   "reviewed": false
+  },
+  "47620": {
+   "section": "G",
+   "official": "Retail sale of newspapers and stationery in specialised stores",
+   "plain": "Runs shops selling newspapers and stationery",
+   "vague": false,
+   "reviewed": false
+  },
+  "47630": {
+   "section": "G",
+   "official": "Retail sale of music and video recordings in specialised stores",
+   "plain": "Runs shops selling music and video recordings",
+   "vague": false,
+   "reviewed": false
+  },
+  "47640": {
+   "section": "G",
+   "official": "Retail sale of sports goods, fishing gear, camping goods, boats and bicycles",
+   "plain": "Sells sports goods, fishing and camping gear, boats and bicycles to the public",
+   "vague": false,
+   "reviewed": false
+  },
+  "47650": {
+   "section": "G",
+   "official": "Retail sale of games and toys in specialised stores",
+   "plain": "Runs shops selling games and toys",
+   "vague": false,
+   "reviewed": false
+  },
+  "47710": {
+   "section": "G",
+   "official": "Retail sale of clothing in specialised stores",
+   "plain": "Runs clothes shops",
+   "vague": false,
+   "reviewed": false
+  },
+  "47721": {
+   "section": "G",
+   "official": "Retail sale of footwear in specialised stores",
+   "plain": "Runs shoe shops",
+   "vague": false,
+   "reviewed": false
+  },
+  "47722": {
+   "section": "G",
+   "official": "Retail sale of leather goods in specialised stores",
+   "plain": "Runs shops selling leather goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "47730": {
+   "section": "G",
+   "official": "Dispensing chemist in specialised stores",
+   "plain": "Runs pharmacies",
+   "vague": false,
+   "reviewed": false
+  },
+  "47741": {
+   "section": "G",
+   "official": "Retail sale of hearing aids",
+   "plain": "Sells hearing aids to the public",
+   "vague": false,
+   "reviewed": false
+  },
+  "47749": {
+   "section": "G",
+   "official": "Retail sale of medical and orthopaedic goods in specialised stores (not incl. hearing aids) not elsewhere classified",
+   "plain": "Runs shops selling other medical and orthopaedic goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "47750": {
+   "section": "G",
+   "official": "Retail sale of cosmetic and toilet articles in specialised stores",
+   "plain": "Runs shops selling cosmetics and toiletries",
+   "vague": false,
+   "reviewed": false
+  },
+  "47760": {
+   "section": "G",
+   "official": "Retail sale of flowers, plants, seeds, fertilisers, pet animals and pet food in specialised stores",
+   "plain": "Runs shops selling flowers, plants, seeds, fertilisers, pets and pet food",
+   "vague": false,
+   "reviewed": false
+  },
+  "47770": {
+   "section": "G",
+   "official": "Retail sale of watches and jewellery in specialised stores",
+   "plain": "Runs shops selling watches and jewellery",
+   "vague": false,
+   "reviewed": false
+  },
+  "47781": {
+   "section": "G",
+   "official": "Retail sale in commercial art galleries",
+   "plain": "Runs commercial art galleries that sell art",
+   "vague": false,
+   "reviewed": false
+  },
+  "47782": {
+   "section": "G",
+   "official": "Retail sale by opticians",
+   "plain": "Sells glasses and other goods as an optician",
+   "vague": false,
+   "reviewed": false
+  },
+  "47789": {
+   "section": "G",
+   "official": "Other retail sale of new goods in specialised stores (not commercial art galleries and opticians)",
+   "plain": "Runs shops selling other new goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "47791": {
+   "section": "G",
+   "official": "Retail sale of antiques including antique books in stores",
+   "plain": "Runs shops selling antiques, including antique books",
+   "vague": false,
+   "reviewed": false
+  },
+  "47799": {
+   "section": "G",
+   "official": "Retail sale of other second-hand goods in stores (not incl. antiques)",
+   "plain": "Runs shops selling other second-hand goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "47810": {
+   "section": "G",
+   "official": "Retail sale via stalls and markets of food, beverages and tobacco products",
+   "plain": "Sells food, drink and tobacco from market stalls",
+   "vague": false,
+   "reviewed": false
+  },
+  "47820": {
+   "section": "G",
+   "official": "Retail sale via stalls and markets of textiles, clothing and footwear",
+   "plain": "Sells textiles, clothing and footwear from market stalls",
+   "vague": false,
+   "reviewed": false
+  },
+  "47890": {
+   "section": "G",
+   "official": "Retail sale via stalls and markets of other goods",
+   "plain": "Sells other goods from market stalls",
+   "vague": false,
+   "reviewed": false
+  },
+  "47910": {
+   "section": "G",
+   "official": "Retail sale via mail order houses or via Internet",
+   "plain": "Sells goods to the public by mail order or online",
+   "vague": false,
+   "reviewed": false
+  },
+  "47990": {
+   "section": "G",
+   "official": "Other retail sale not in stores, stalls or markets",
+   "plain": "Sells goods to the public in other ways, not from shops or stalls",
+   "vague": false,
+   "reviewed": false
+  },
+  "49100": {
+   "section": "H",
+   "official": "Passenger rail transport, interurban",
+   "plain": "Runs passenger trains between towns and cities",
+   "vague": false,
+   "reviewed": false
+  },
+  "49200": {
+   "section": "H",
+   "official": "Freight rail transport",
+   "plain": "Carries freight by rail",
+   "vague": false,
+   "reviewed": false
+  },
+  "49311": {
+   "section": "H",
+   "official": "Urban and suburban passenger railway transportation by underground, metro and similar systems",
+   "plain": "Runs underground, metro and similar railways in towns and cities",
+   "vague": false,
+   "reviewed": false
+  },
+  "49319": {
+   "section": "H",
+   "official": "Other urban, suburban or metropolitan passenger land transport (not underground, metro or similar)",
+   "plain": "Runs other passenger transport by land in and around towns and cities",
+   "vague": false,
+   "reviewed": false
+  },
+  "49320": {
+   "section": "H",
+   "official": "Taxi operation",
+   "plain": "Runs taxis",
+   "vague": false,
+   "reviewed": false
+  },
+  "49390": {
+   "section": "H",
+   "official": "Other passenger land transport",
+   "plain": "Runs other passenger transport by land",
+   "vague": false,
+   "reviewed": false
+  },
+  "49410": {
+   "section": "H",
+   "official": "Freight transport by road",
+   "plain": "Carries freight by road",
+   "vague": false,
+   "reviewed": false
+  },
+  "49420": {
+   "section": "H",
+   "official": "Removal services",
+   "plain": "Moves people's homes and businesses",
+   "vague": false,
+   "reviewed": false
+  },
+  "49500": {
+   "section": "H",
+   "official": "Transport via pipeline",
+   "plain": "Transports goods through pipelines",
+   "vague": false,
+   "reviewed": false
+  },
+  "50100": {
+   "section": "H",
+   "official": "Sea and coastal passenger water transport",
+   "plain": "Carries passengers by sea and along the coast",
+   "vague": false,
+   "reviewed": false
+  },
+  "50200": {
+   "section": "H",
+   "official": "Sea and coastal freight water transport",
+   "plain": "Carries freight by sea and along the coast",
+   "vague": false,
+   "reviewed": false
+  },
+  "50300": {
+   "section": "H",
+   "official": "Inland passenger water transport",
+   "plain": "Carries passengers on rivers, canals and lakes",
+   "vague": false,
+   "reviewed": false
+  },
+  "50400": {
+   "section": "H",
+   "official": "Inland freight water transport",
+   "plain": "Carries freight on rivers, canals and lakes",
+   "vague": false,
+   "reviewed": false
+  },
+  "51101": {
+   "section": "H",
+   "official": "Scheduled passenger air transport",
+   "plain": "Runs scheduled passenger flights",
+   "vague": false,
+   "reviewed": false
+  },
+  "51102": {
+   "section": "H",
+   "official": "Non-scheduled passenger air transport",
+   "plain": "Runs passenger flights that are not scheduled, such as charters",
+   "vague": false,
+   "reviewed": false
+  },
+  "51210": {
+   "section": "H",
+   "official": "Freight air transport",
+   "plain": "Carries freight by air",
+   "vague": false,
+   "reviewed": false
+  },
+  "51220": {
+   "section": "H",
+   "official": "Space transport",
+   "plain": "Provides transport into space",
+   "vague": false,
+   "reviewed": false
+  },
+  "52101": {
+   "section": "H",
+   "official": "Operation of warehousing and storage facilities for water transport activities",
+   "plain": "Runs warehouses and storage for sea and river transport",
+   "vague": false,
+   "reviewed": false
+  },
+  "52102": {
+   "section": "H",
+   "official": "Operation of warehousing and storage facilities for air transport activities",
+   "plain": "Runs warehouses and storage for air transport",
+   "vague": false,
+   "reviewed": false
+  },
+  "52103": {
+   "section": "H",
+   "official": "Operation of warehousing and storage facilities for land transport activities",
+   "plain": "Runs warehouses and storage for land transport",
+   "vague": false,
+   "reviewed": false
+  },
+  "52211": {
+   "section": "H",
+   "official": "Operation of rail freight terminals",
+   "plain": "Runs rail freight terminals",
+   "vague": false,
+   "reviewed": false
+  },
+  "52212": {
+   "section": "H",
+   "official": "Operation of rail passenger facilities at railway stations",
+   "plain": "Runs passenger facilities at railway stations",
+   "vague": false,
+   "reviewed": false
+  },
+  "52213": {
+   "section": "H",
+   "official": "Operation of bus and coach passenger facilities at bus and coach stations",
+   "plain": "Runs passenger facilities at bus and coach stations",
+   "vague": false,
+   "reviewed": false
+  },
+  "52219": {
+   "section": "H",
+   "official": "Other service activities incidental to land transportation, not elsewhere classified",
+   "plain": "Provides other services that support land transport",
+   "vague": false,
+   "reviewed": false
+  },
+  "52220": {
+   "section": "H",
+   "official": "Service activities incidental to water transportation",
+   "plain": "Provides services that support water transport",
+   "vague": false,
+   "reviewed": false
+  },
+  "52230": {
+   "section": "H",
+   "official": "Service activities incidental to air transportation",
+   "plain": "Provides services that support air transport",
+   "vague": false,
+   "reviewed": false
+  },
+  "52241": {
+   "section": "H",
+   "official": "Cargo handling for water transport activities",
+   "plain": "Loads and unloads cargo for water transport",
+   "vague": false,
+   "reviewed": false
+  },
+  "52242": {
+   "section": "H",
+   "official": "Cargo handling for air transport activities",
+   "plain": "Loads and unloads cargo for air transport",
+   "vague": false,
+   "reviewed": false
+  },
+  "52243": {
+   "section": "H",
+   "official": "Cargo handling for land transport activities",
+   "plain": "Loads and unloads cargo for land transport",
+   "vague": false,
+   "reviewed": false
+  },
+  "52290": {
+   "section": "H",
+   "official": "Other transportation support activities",
+   "plain": "Provides other transport support services",
+   "vague": false,
+   "reviewed": false
+  },
+  "53100": {
+   "section": "H",
+   "official": "Postal activities under universal service obligation",
+   "plain": "Provides postal services under the legal duty to serve every address",
+   "vague": false,
+   "reviewed": false
+  },
+  "53201": {
+   "section": "H",
+   "official": "Licensed carriers",
+   "plain": "Delivers post and parcels as a licensed carrier",
+   "vague": false,
+   "reviewed": false
+  },
+  "53202": {
+   "section": "H",
+   "official": "Unlicensed carrier",
+   "plain": "Delivers post and parcels as an unlicensed carrier",
+   "vague": false,
+   "reviewed": false
+  },
+  "55100": {
+   "section": "I",
+   "official": "Hotels and similar accommodation",
+   "plain": "Runs hotels and similar accommodation",
+   "vague": false,
+   "reviewed": false
+  },
+  "55201": {
+   "section": "I",
+   "official": "Holiday centres and villages",
+   "plain": "Runs holiday centres and holiday villages",
+   "vague": false,
+   "reviewed": false
+  },
+  "55202": {
+   "section": "I",
+   "official": "Youth hostels",
+   "plain": "Runs youth hostels",
+   "vague": false,
+   "reviewed": false
+  },
+  "55209": {
+   "section": "I",
+   "official": "Other holiday and other collective accommodation",
+   "plain": "Runs other holiday and group accommodation",
+   "vague": false,
+   "reviewed": false
+  },
+  "55300": {
+   "section": "I",
+   "official": "Recreational vehicle parks, trailer parks and camping grounds",
+   "plain": "Runs caravan parks, holiday vehicle parks and campsites",
+   "vague": false,
+   "reviewed": false
+  },
+  "55900": {
+   "section": "I",
+   "official": "Other accommodation",
+   "plain": "Provides other accommodation",
+   "vague": false,
+   "reviewed": false
+  },
+  "56101": {
+   "section": "I",
+   "official": "Licensed restaurants",
+   "plain": "Runs restaurants licensed to sell alcohol",
+   "vague": false,
+   "reviewed": false
+  },
+  "56102": {
+   "section": "I",
+   "official": "Unlicensed restaurants and cafes",
+   "plain": "Runs restaurants and cafes not licensed to sell alcohol",
+   "vague": false,
+   "reviewed": false
+  },
+  "56103": {
+   "section": "I",
+   "official": "Take-away food shops and mobile food stands",
+   "plain": "Runs take-away food shops and mobile food stands",
+   "vague": false,
+   "reviewed": false
+  },
+  "56210": {
+   "section": "I",
+   "official": "Event catering activities",
+   "plain": "Caters for events",
+   "vague": false,
+   "reviewed": false
+  },
+  "56290": {
+   "section": "I",
+   "official": "Other food services",
+   "plain": "Provides other food services",
+   "vague": false,
+   "reviewed": false
+  },
+  "56301": {
+   "section": "I",
+   "official": "Licensed clubs",
+   "plain": "Runs clubs licensed to sell alcohol",
+   "vague": false,
+   "reviewed": false
+  },
+  "56302": {
+   "section": "I",
+   "official": "Public houses and bars",
+   "plain": "Runs pubs and bars",
+   "vague": false,
+   "reviewed": false
+  },
+  "58110": {
+   "section": "J",
+   "official": "Book publishing",
+   "plain": "Publishes books",
+   "vague": false,
+   "reviewed": false
+  },
+  "58120": {
+   "section": "J",
+   "official": "Publishing of directories and mailing lists",
+   "plain": "Publishes directories and mailing lists",
+   "vague": false,
+   "reviewed": false
+  },
+  "58130": {
+   "section": "J",
+   "official": "Publishing of newspapers",
+   "plain": "Publishes newspapers",
+   "vague": false,
+   "reviewed": false
+  },
+  "58141": {
+   "section": "J",
+   "official": "Publishing of learned journals",
+   "plain": "Publishes academic and research journals",
+   "vague": false,
+   "reviewed": false
+  },
+  "58142": {
+   "section": "J",
+   "official": "Publishing of consumer and business journals and periodicals",
+   "plain": "Publishes magazines and other consumer and business periodicals",
+   "vague": false,
+   "reviewed": false
+  },
+  "58190": {
+   "section": "J",
+   "official": "Other publishing activities",
+   "plain": "Publishes other material",
+   "vague": false,
+   "reviewed": false
+  },
+  "58210": {
+   "section": "J",
+   "official": "Publishing of computer games",
+   "plain": "Publishes computer games",
+   "vague": false,
+   "reviewed": false
+  },
+  "58290": {
+   "section": "J",
+   "official": "Other software publishing",
+   "plain": "Publishes other software",
+   "vague": false,
+   "reviewed": false
+  },
+  "59111": {
+   "section": "J",
+   "official": "Motion picture production activities",
+   "plain": "Produces films",
+   "vague": false,
+   "reviewed": false
+  },
+  "59112": {
+   "section": "J",
+   "official": "Video production activities",
+   "plain": "Produces videos",
+   "vague": false,
+   "reviewed": false
+  },
+  "59113": {
+   "section": "J",
+   "official": "Television programme production activities",
+   "plain": "Produces television programmes",
+   "vague": false,
+   "reviewed": false
+  },
+  "59120": {
+   "section": "J",
+   "official": "Motion picture, video and television programme post-production activities",
+   "plain": "Edits and finishes films, videos and television programmes",
+   "vague": false,
+   "reviewed": false
+  },
+  "59131": {
+   "section": "J",
+   "official": "Motion picture distribution activities",
+   "plain": "Distributes films",
+   "vague": false,
+   "reviewed": false
+  },
+  "59132": {
+   "section": "J",
+   "official": "Video distribution activities",
+   "plain": "Distributes videos",
+   "vague": false,
+   "reviewed": false
+  },
+  "59133": {
+   "section": "J",
+   "official": "Television programme distribution activities",
+   "plain": "Distributes television programmes",
+   "vague": false,
+   "reviewed": false
+  },
+  "59140": {
+   "section": "J",
+   "official": "Motion picture projection activities",
+   "plain": "Runs cinemas",
+   "vague": false,
+   "reviewed": false
+  },
+  "59200": {
+   "section": "J",
+   "official": "Sound recording and music publishing activities",
+   "plain": "Records sound and publishes music",
+   "vague": false,
+   "reviewed": false
+  },
+  "60100": {
+   "section": "J",
+   "official": "Radio broadcasting",
+   "plain": "Broadcasts radio",
+   "vague": false,
+   "reviewed": false
+  },
+  "60200": {
+   "section": "J",
+   "official": "Television programming and broadcasting activities",
+   "plain": "Makes television schedules and broadcasts television",
+   "vague": false,
+   "reviewed": false
+  },
+  "61100": {
+   "section": "J",
+   "official": "Wired telecommunications activities",
+   "plain": "Provides telecoms services over wired networks",
+   "vague": false,
+   "reviewed": false
+  },
+  "61200": {
+   "section": "J",
+   "official": "Wireless telecommunications activities",
+   "plain": "Provides telecoms services over wireless networks",
+   "vague": false,
+   "reviewed": false
+  },
+  "61300": {
+   "section": "J",
+   "official": "Satellite telecommunications activities",
+   "plain": "Provides telecoms services by satellite",
+   "vague": false,
+   "reviewed": false
+  },
+  "61900": {
+   "section": "J",
+   "official": "Other telecommunications activities",
+   "plain": "Provides other telecoms services",
+   "vague": false,
+   "reviewed": false
+  },
+  "62011": {
+   "section": "J",
+   "official": "Ready-made interactive leisure and entertainment software development",
+   "plain": "Develops ready-made games and entertainment software",
+   "vague": false,
+   "reviewed": false
+  },
+  "62012": {
+   "section": "J",
+   "official": "Business and domestic software development",
+   "plain": "Develops software for businesses and homes",
+   "vague": false,
+   "reviewed": false
+  },
+  "62020": {
+   "section": "J",
+   "official": "Information technology consultancy activities",
+   "plain": "Gives IT advice",
+   "vague": false,
+   "reviewed": false
+  },
+  "62030": {
+   "section": "J",
+   "official": "Computer facilities management activities",
+   "plain": "Runs and manages computer systems for clients",
+   "vague": false,
+   "reviewed": false
+  },
+  "62090": {
+   "section": "J",
+   "official": "Other information technology service activities",
+   "plain": "Provides other IT services",
+   "vague": false,
+   "reviewed": false
+  },
+  "63110": {
+   "section": "J",
+   "official": "Data processing, hosting and related activities",
+   "plain": "Processes data, provides hosting and offers related services",
+   "vague": false,
+   "reviewed": false
+  },
+  "63120": {
+   "section": "J",
+   "official": "Web portals",
+   "plain": "Runs web portals",
+   "vague": false,
+   "reviewed": false
+  },
+  "63910": {
+   "section": "J",
+   "official": "News agency activities",
+   "plain": "Runs a news agency",
+   "vague": false,
+   "reviewed": false
+  },
+  "63990": {
+   "section": "J",
+   "official": "Other information service activities not elsewhere classified",
+   "plain": "Provides other information services",
+   "vague": true,
+   "reviewed": false
+  },
+  "64110": {
+   "section": "K",
+   "official": "Central banking",
+   "plain": "Acts as a central bank",
+   "vague": false,
+   "reviewed": false
+  },
+  "64191": {
+   "section": "K",
+   "official": "Banks",
+   "plain": "Is a bank",
+   "vague": false,
+   "reviewed": false
+  },
+  "64192": {
+   "section": "K",
+   "official": "Building societies",
+   "plain": "Is a building society",
+   "vague": false,
+   "reviewed": false
+  },
+  "64201": {
+   "section": "K",
+   "official": "Activities of agricultural holding companies",
+   "plain": "Is a holding company for a group in farming",
+   "vague": false,
+   "reviewed": false
+  },
+  "64202": {
+   "section": "K",
+   "official": "Activities of production holding companies",
+   "plain": "Is a holding company for a group that makes goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "64203": {
+   "section": "K",
+   "official": "Activities of construction holding companies",
+   "plain": "Is a holding company for a group in construction",
+   "vague": false,
+   "reviewed": false
+  },
+  "64204": {
+   "section": "K",
+   "official": "Activities of distribution holding companies",
+   "plain": "Is a holding company for a group in distribution",
+   "vague": false,
+   "reviewed": false
+  },
+  "64205": {
+   "section": "K",
+   "official": "Activities of financial services holding companies",
+   "plain": "Is a holding company for a group in financial services",
+   "vague": false,
+   "reviewed": false
+  },
+  "64209": {
+   "section": "K",
+   "official": "Activities of other holding companies not elsewhere classified",
+   "plain": "Is a holding company for a group in another sector",
+   "vague": true,
+   "reviewed": false
+  },
+  "64301": {
+   "section": "K",
+   "official": "Activities of investment trusts",
+   "plain": "Is an investment trust",
+   "vague": false,
+   "reviewed": false
+  },
+  "64302": {
+   "section": "K",
+   "official": "Activities of unit trusts",
+   "plain": "Is a unit trust",
+   "vague": false,
+   "reviewed": false
+  },
+  "64303": {
+   "section": "K",
+   "official": "Activities of venture and development capital companies",
+   "plain": "Invests venture or development capital in businesses",
+   "vague": false,
+   "reviewed": false
+  },
+  "64304": {
+   "section": "K",
+   "official": "Activities of open-ended investment companies",
+   "plain": "Is an open-ended investment company",
+   "vague": false,
+   "reviewed": false
+  },
+  "64305": {
+   "section": "K",
+   "official": "Activities of property unit trusts",
+   "plain": "Is a property unit trust",
+   "vague": false,
+   "reviewed": false
+  },
+  "64306": {
+   "section": "K",
+   "official": "Activities of real estate investment trusts",
+   "plain": "Is a real estate investment trust",
+   "vague": false,
+   "reviewed": false
+  },
+  "64910": {
+   "section": "K",
+   "official": "Financial leasing",
+   "plain": "Provides finance leases",
+   "vague": false,
+   "reviewed": false
+  },
+  "64921": {
+   "section": "K",
+   "official": "Credit granting by non-deposit taking finance houses and other specialist consumer credit grantors",
+   "plain": "Lends money as a finance house or consumer credit lender that takes no deposits",
+   "vague": false,
+   "reviewed": false
+  },
+  "64922": {
+   "section": "K",
+   "official": "Activities of mortgage finance companies",
+   "plain": "Lends mortgages as a mortgage finance company",
+   "vague": false,
+   "reviewed": false
+  },
+  "64929": {
+   "section": "K",
+   "official": "Other credit granting not elsewhere classified",
+   "plain": "Provides other credit",
+   "vague": false,
+   "reviewed": false
+  },
+  "64991": {
+   "section": "K",
+   "official": "Security dealing on own account",
+   "plain": "Trades shares and other securities with its own money",
+   "vague": false,
+   "reviewed": false
+  },
+  "64992": {
+   "section": "K",
+   "official": "Factoring",
+   "plain": "Buys invoices from businesses (factoring)",
+   "vague": false,
+   "reviewed": false
+  },
+  "64999": {
+   "section": "K",
+   "official": "Financial intermediation not elsewhere classified",
+   "plain": "Provides other financial services",
+   "vague": true,
+   "reviewed": false
+  },
+  "65110": {
+   "section": "K",
+   "official": "Life insurance",
+   "plain": "Provides life insurance",
+   "vague": false,
+   "reviewed": false
+  },
+  "65120": {
+   "section": "K",
+   "official": "Non-life insurance",
+   "plain": "Provides insurance other than life insurance",
+   "vague": false,
+   "reviewed": false
+  },
+  "65201": {
+   "section": "K",
+   "official": "Life reinsurance",
+   "plain": "Reinsures life insurance",
+   "vague": false,
+   "reviewed": false
+  },
+  "65202": {
+   "section": "K",
+   "official": "Non-life reinsurance",
+   "plain": "Reinsures insurance other than life insurance",
+   "vague": false,
+   "reviewed": false
+  },
+  "65300": {
+   "section": "K",
+   "official": "Pension funding",
+   "plain": "Runs pension funds",
+   "vague": false,
+   "reviewed": false
+  },
+  "66110": {
+   "section": "K",
+   "official": "Administration of financial markets",
+   "plain": "Runs financial markets",
+   "vague": false,
+   "reviewed": false
+  },
+  "66120": {
+   "section": "K",
+   "official": "Security and commodity contracts dealing activities",
+   "plain": "Deals in securities and commodity contracts for clients",
+   "vague": false,
+   "reviewed": false
+  },
+  "66190": {
+   "section": "K",
+   "official": "Activities auxiliary to financial intermediation not elsewhere classified",
+   "plain": "Provides other services that support financial services",
+   "vague": true,
+   "reviewed": false
+  },
+  "66210": {
+   "section": "K",
+   "official": "Risk and damage evaluation",
+   "plain": "Assesses risks and damage for insurers",
+   "vague": false,
+   "reviewed": false
+  },
+  "66220": {
+   "section": "K",
+   "official": "Activities of insurance agents and brokers",
+   "plain": "Acts as an insurance agent or broker",
+   "vague": false,
+   "reviewed": false
+  },
+  "66290": {
+   "section": "K",
+   "official": "Other activities auxiliary to insurance and pension funding",
+   "plain": "Provides other services that support insurance and pensions",
+   "vague": false,
+   "reviewed": false
+  },
+  "66300": {
+   "section": "K",
+   "official": "Fund management activities",
+   "plain": "Manages investment funds",
+   "vague": false,
+   "reviewed": false
+  },
+  "68100": {
+   "section": "L",
+   "official": "Buying and selling of own real estate",
+   "plain": "Buys and sells property that it owns",
+   "vague": true,
+   "reviewed": false
+  },
+  "68201": {
+   "section": "L",
+   "official": "Renting and operating of Housing Association real estate",
+   "plain": "Rents out and runs housing association property",
+   "vague": false,
+   "reviewed": false
+  },
+  "68202": {
+   "section": "L",
+   "official": "Letting and operating of conference and exhibition centres",
+   "plain": "Lets and runs conference and exhibition centres",
+   "vague": false,
+   "reviewed": false
+  },
+  "68209": {
+   "section": "L",
+   "official": "Other letting and operating of own or leased real estate",
+   "plain": "Lets and runs other property that it owns or leases",
+   "vague": false,
+   "reviewed": false
+  },
+  "68310": {
+   "section": "L",
+   "official": "Real estate agencies",
+   "plain": "Acts as an estate agent",
+   "vague": false,
+   "reviewed": false
+  },
+  "68320": {
+   "section": "L",
+   "official": "Management of real estate on a fee or contract basis",
+   "plain": "Manages property for others for a fee or under contract",
+   "vague": false,
+   "reviewed": false
+  },
+  "69101": {
+   "section": "M",
+   "official": "Barristers at law",
+   "plain": "Works as a barrister",
+   "vague": false,
+   "reviewed": false
+  },
+  "69102": {
+   "section": "M",
+   "official": "Solicitors",
+   "plain": "Works as a solicitor",
+   "vague": false,
+   "reviewed": false
+  },
+  "69109": {
+   "section": "M",
+   "official": "Activities of patent and copyright agents; other legal activities not elsewhere classified",
+   "plain": "Acts as a patent or copyright agent, or provides other legal services",
+   "vague": false,
+   "reviewed": false
+  },
+  "69201": {
+   "section": "M",
+   "official": "Accounting and auditing activities",
+   "plain": "Prepares and audits accounts",
+   "vague": false,
+   "reviewed": false
+  },
+  "69202": {
+   "section": "M",
+   "official": "Bookkeeping activities",
+   "plain": "Keeps books and records for businesses",
+   "vague": false,
+   "reviewed": false
+  },
+  "69203": {
+   "section": "M",
+   "official": "Tax consultancy",
+   "plain": "Gives tax advice",
+   "vague": false,
+   "reviewed": false
+  },
+  "70100": {
+   "section": "M",
+   "official": "Activities of head offices",
+   "plain": "Acts as the head office of a company or group",
+   "vague": false,
+   "reviewed": false
+  },
+  "70210": {
+   "section": "M",
+   "official": "Public relations and communications activities",
+   "plain": "Provides public relations and communications services",
+   "vague": false,
+   "reviewed": false
+  },
+  "70221": {
+   "section": "M",
+   "official": "Financial management",
+   "plain": "Gives advice on financial management",
+   "vague": false,
+   "reviewed": false
+  },
+  "70229": {
+   "section": "M",
+   "official": "Management consultancy activities other than financial management",
+   "plain": "Gives management advice, other than on financial management",
+   "vague": true,
+   "reviewed": false
+  },
+  "71111": {
+   "section": "M",
+   "official": "Architectural activities",
+   "plain": "Designs buildings as an architect",
+   "vague": false,
+   "reviewed": false
+  },
+  "71112": {
+   "section": "M",
+   "official": "Urban planning and landscape architectural activities",
+   "plain": "Plans towns and designs landscapes",
+   "vague": false,
+   "reviewed": false
+  },
+  "71121": {
+   "section": "M",
+   "official": "Engineering design activities for industrial process and production",
+   "plain": "Designs engineering for industrial processes and production",
+   "vague": false,
+   "reviewed": false
+  },
+  "71122": {
+   "section": "M",
+   "official": "Engineering related scientific and technical consulting activities",
+   "plain": "Gives scientific and technical advice on engineering",
+   "vague": false,
+   "reviewed": false
+  },
+  "71129": {
+   "section": "M",
+   "official": "Other engineering activities",
+   "plain": "Provides other engineering services",
+   "vague": false,
+   "reviewed": false
+  },
+  "71200": {
+   "section": "M",
+   "official": "Technical testing and analysis",
+   "plain": "Carries out technical testing and analysis",
+   "vague": false,
+   "reviewed": false
+  },
+  "72110": {
+   "section": "M",
+   "official": "Research and experimental development on biotechnology",
+   "plain": "Researches and develops biotechnology",
+   "vague": false,
+   "reviewed": false
+  },
+  "72190": {
+   "section": "M",
+   "official": "Other research and experimental development on natural sciences and engineering",
+   "plain": "Researches and develops in other natural sciences and engineering",
+   "vague": false,
+   "reviewed": false
+  },
+  "72200": {
+   "section": "M",
+   "official": "Research and experimental development on social sciences and humanities",
+   "plain": "Researches and develops in social sciences and humanities",
+   "vague": false,
+   "reviewed": false
+  },
+  "73110": {
+   "section": "M",
+   "official": "Advertising agencies",
+   "plain": "Runs an advertising agency",
+   "vague": false,
+   "reviewed": false
+  },
+  "73120": {
+   "section": "M",
+   "official": "Media representation services",
+   "plain": "Sells advertising space and time for media owners",
+   "vague": false,
+   "reviewed": false
+  },
+  "73200": {
+   "section": "M",
+   "official": "Market research and public opinion polling",
+   "plain": "Carries out market research and opinion polls",
+   "vague": false,
+   "reviewed": false
+  },
+  "74100": {
+   "section": "M",
+   "official": "Specialised design activities",
+   "plain": "Provides specialist design, such as fashion, graphic or interior design",
+   "vague": false,
+   "reviewed": false
+  },
+  "74201": {
+   "section": "M",
+   "official": "Portrait photographic activities",
+   "plain": "Takes portrait photographs",
+   "vague": false,
+   "reviewed": false
+  },
+  "74202": {
+   "section": "M",
+   "official": "Other specialist photography",
+   "plain": "Provides other specialist photography",
+   "vague": false,
+   "reviewed": false
+  },
+  "74203": {
+   "section": "M",
+   "official": "Film processing",
+   "plain": "Processes photographic film",
+   "vague": false,
+   "reviewed": false
+  },
+  "74209": {
+   "section": "M",
+   "official": "Photographic activities not elsewhere classified",
+   "plain": "Provides other photographic services",
+   "vague": false,
+   "reviewed": false
+  },
+  "74300": {
+   "section": "M",
+   "official": "Translation and interpretation activities",
+   "plain": "Translates and interprets",
+   "vague": false,
+   "reviewed": false
+  },
+  "74901": {
+   "section": "M",
+   "official": "Environmental consulting activities",
+   "plain": "Gives environmental advice",
+   "vague": false,
+   "reviewed": false
+  },
+  "74902": {
+   "section": "M",
+   "official": "Quantity surveying activities",
+   "plain": "Works as a quantity surveyor",
+   "vague": false,
+   "reviewed": false
+  },
+  "74909": {
+   "section": "M",
+   "official": "Other professional, scientific and technical activities not elsewhere classified",
+   "plain": "Provides other professional, scientific and technical services",
+   "vague": true,
+   "reviewed": false
+  },
+  "74990": {
+   "section": "M",
+   "official": "Non-trading company",
+   "plain": "Is a company that does not trade",
+   "vague": true,
+   "reviewed": false
+  },
+  "75000": {
+   "section": "M",
+   "official": "Veterinary activities",
+   "plain": "Provides veterinary services",
+   "vague": false,
+   "reviewed": false
+  },
+  "77110": {
+   "section": "N",
+   "official": "Renting and leasing of cars and light motor vehicles",
+   "plain": "Rents out and leases cars and light motor vehicles",
+   "vague": false,
+   "reviewed": false
+  },
+  "77120": {
+   "section": "N",
+   "official": "Renting and leasing of trucks and other heavy vehicles",
+   "plain": "Rents out and leases lorries and other heavy vehicles",
+   "vague": false,
+   "reviewed": false
+  },
+  "77210": {
+   "section": "N",
+   "official": "Renting and leasing of recreational and sports goods",
+   "plain": "Rents out and leases leisure and sports goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "77220": {
+   "section": "N",
+   "official": "Renting of video tapes and disks",
+   "plain": "Rents out videos and discs",
+   "vague": false,
+   "reviewed": false
+  },
+  "77291": {
+   "section": "N",
+   "official": "Renting and leasing of media entertainment equipment",
+   "plain": "Rents out and leases audio and video equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "77299": {
+   "section": "N",
+   "official": "Renting and leasing of other personal and household goods",
+   "plain": "Rents out and leases other personal and household goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "77310": {
+   "section": "N",
+   "official": "Renting and leasing of agricultural machinery and equipment",
+   "plain": "Rents out and leases farm machinery and equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "77320": {
+   "section": "N",
+   "official": "Renting and leasing of construction and civil engineering machinery and equipment",
+   "plain": "Rents out and leases construction and civil engineering machinery and equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "77330": {
+   "section": "N",
+   "official": "Renting and leasing of office machinery and equipment (including computers)",
+   "plain": "Rents out and leases office machines and equipment, including computers",
+   "vague": false,
+   "reviewed": false
+  },
+  "77341": {
+   "section": "N",
+   "official": "Renting and leasing of passenger water transport equipment",
+   "plain": "Rents out and leases boats and ships for passengers",
+   "vague": false,
+   "reviewed": false
+  },
+  "77342": {
+   "section": "N",
+   "official": "Renting and leasing of freight water transport equipment",
+   "plain": "Rents out and leases boats and ships for freight",
+   "vague": false,
+   "reviewed": false
+  },
+  "77351": {
+   "section": "N",
+   "official": "Renting and leasing of air passenger transport equipment",
+   "plain": "Rents out and leases aircraft for passengers",
+   "vague": false,
+   "reviewed": false
+  },
+  "77352": {
+   "section": "N",
+   "official": "Renting and leasing of freight air transport equipment",
+   "plain": "Rents out and leases aircraft for freight",
+   "vague": false,
+   "reviewed": false
+  },
+  "77390": {
+   "section": "N",
+   "official": "Renting and leasing of other machinery, equipment and tangible goods not elsewhere classified",
+   "plain": "Rents out and leases other machinery, equipment and goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "77400": {
+   "section": "N",
+   "official": "Leasing of intellectual property and similar products, except copyright works",
+   "plain": "Leases out intellectual property, such as patents and trademarks, but not copyright works",
+   "vague": false,
+   "reviewed": false
+  },
+  "78101": {
+   "section": "N",
+   "official": "Motion picture, television and other theatrical casting activities",
+   "plain": "Casts actors for film, television and theatre",
+   "vague": false,
+   "reviewed": false
+  },
+  "78109": {
+   "section": "N",
+   "official": "Other activities of employment placement agencies",
+   "plain": "Runs an employment agency that finds people jobs",
+   "vague": false,
+   "reviewed": false
+  },
+  "78200": {
+   "section": "N",
+   "official": "Temporary employment agency activities",
+   "plain": "Supplies temporary staff",
+   "vague": false,
+   "reviewed": false
+  },
+  "78300": {
+   "section": "N",
+   "official": "Human resources provision and management of human resources functions",
+   "plain": "Supplies staff and manages human resources for other businesses",
+   "vague": false,
+   "reviewed": false
+  },
+  "79110": {
+   "section": "N",
+   "official": "Travel agency activities",
+   "plain": "Runs a travel agency",
+   "vague": false,
+   "reviewed": false
+  },
+  "79120": {
+   "section": "N",
+   "official": "Tour operator activities",
+   "plain": "Runs a tour operator",
+   "vague": false,
+   "reviewed": false
+  },
+  "79901": {
+   "section": "N",
+   "official": "Activities of tourist guides",
+   "plain": "Works as a tourist guide",
+   "vague": false,
+   "reviewed": false
+  },
+  "79909": {
+   "section": "N",
+   "official": "Other reservation service activities not elsewhere classified",
+   "plain": "Provides other booking services",
+   "vague": false,
+   "reviewed": false
+  },
+  "80100": {
+   "section": "N",
+   "official": "Private security activities",
+   "plain": "Provides private security",
+   "vague": false,
+   "reviewed": false
+  },
+  "80200": {
+   "section": "N",
+   "official": "Security systems service activities",
+   "plain": "Provides security systems services",
+   "vague": false,
+   "reviewed": false
+  },
+  "80300": {
+   "section": "N",
+   "official": "Investigation activities",
+   "plain": "Carries out private investigations",
+   "vague": false,
+   "reviewed": false
+  },
+  "81100": {
+   "section": "N",
+   "official": "Combined facilities support activities",
+   "plain": "Provides a mix of support services for buildings and facilities",
+   "vague": false,
+   "reviewed": false
+  },
+  "81210": {
+   "section": "N",
+   "official": "General cleaning of buildings",
+   "plain": "Cleans buildings",
+   "vague": false,
+   "reviewed": false
+  },
+  "81221": {
+   "section": "N",
+   "official": "Window cleaning services",
+   "plain": "Cleans windows",
+   "vague": false,
+   "reviewed": false
+  },
+  "81222": {
+   "section": "N",
+   "official": "Specialised cleaning services",
+   "plain": "Provides specialist cleaning",
+   "vague": false,
+   "reviewed": false
+  },
+  "81223": {
+   "section": "N",
+   "official": "Furnace and chimney cleaning services",
+   "plain": "Cleans furnaces and chimneys",
+   "vague": false,
+   "reviewed": false
+  },
+  "81229": {
+   "section": "N",
+   "official": "Other building and industrial cleaning activities",
+   "plain": "Provides other cleaning for buildings and industry",
+   "vague": false,
+   "reviewed": false
+  },
+  "81291": {
+   "section": "N",
+   "official": "Disinfecting and exterminating services",
+   "plain": "Disinfects and provides pest control",
+   "vague": false,
+   "reviewed": false
+  },
+  "81299": {
+   "section": "N",
+   "official": "Other cleaning services",
+   "plain": "Provides other cleaning services",
+   "vague": false,
+   "reviewed": false
+  },
+  "81300": {
+   "section": "N",
+   "official": "Landscape service activities",
+   "plain": "Provides landscaping services",
+   "vague": false,
+   "reviewed": false
+  },
+  "82110": {
+   "section": "N",
+   "official": "Combined office administrative service activities",
+   "plain": "Provides a mix of office administration services",
+   "vague": false,
+   "reviewed": false
+  },
+  "82190": {
+   "section": "N",
+   "official": "Photocopying, document preparation and other specialised office support activities",
+   "plain": "Photocopies, prepares documents and provides other office support",
+   "vague": false,
+   "reviewed": false
+  },
+  "82200": {
+   "section": "N",
+   "official": "Activities of call centres",
+   "plain": "Runs call centres",
+   "vague": false,
+   "reviewed": false
+  },
+  "82301": {
+   "section": "N",
+   "official": "Activities of exhibition and fair organisers",
+   "plain": "Organises exhibitions and trade fairs",
+   "vague": false,
+   "reviewed": false
+  },
+  "82302": {
+   "section": "N",
+   "official": "Activities of conference organisers",
+   "plain": "Organises conferences",
+   "vague": false,
+   "reviewed": false
+  },
+  "82911": {
+   "section": "N",
+   "official": "Activities of collection agencies",
+   "plain": "Collects debts or payments for others",
+   "vague": false,
+   "reviewed": false
+  },
+  "82912": {
+   "section": "N",
+   "official": "Activities of credit bureaus",
+   "plain": "Provides credit reports as a credit reference agency",
+   "vague": false,
+   "reviewed": false
+  },
+  "82920": {
+   "section": "N",
+   "official": "Packaging activities",
+   "plain": "Packs goods for others",
+   "vague": false,
+   "reviewed": false
+  },
+  "82990": {
+   "section": "N",
+   "official": "Other business support service activities not elsewhere classified",
+   "plain": "Provides other business support services",
+   "vague": true,
+   "reviewed": false
+  },
+  "84110": {
+   "section": "O",
+   "official": "General public administration activities",
+   "plain": "Carries out general public administration",
+   "vague": false,
+   "reviewed": false
+  },
+  "84120": {
+   "section": "O",
+   "official": "Regulation of health care, education, cultural and other social services, not incl. social security",
+   "plain": "Regulates health, education, culture and other social services, but not social security",
+   "vague": false,
+   "reviewed": false
+  },
+  "84130": {
+   "section": "O",
+   "official": "Regulation of and contribution to more efficient operation of businesses",
+   "plain": "Regulates businesses and helps them run more efficiently",
+   "vague": false,
+   "reviewed": false
+  },
+  "84210": {
+   "section": "O",
+   "official": "Foreign affairs",
+   "plain": "Handles foreign affairs",
+   "vague": false,
+   "reviewed": false
+  },
+  "84220": {
+   "section": "O",
+   "official": "Defence activities",
+   "plain": "Carries out defence activities",
+   "vague": false,
+   "reviewed": false
+  },
+  "84230": {
+   "section": "O",
+   "official": "Justice and judicial activities",
+   "plain": "Provides justice and court services",
+   "vague": false,
+   "reviewed": false
+  },
+  "84240": {
+   "section": "O",
+   "official": "Public order and safety activities",
+   "plain": "Keeps public order and safety",
+   "vague": false,
+   "reviewed": false
+  },
+  "84250": {
+   "section": "O",
+   "official": "Fire service activities",
+   "plain": "Provides fire services",
+   "vague": false,
+   "reviewed": false
+  },
+  "84300": {
+   "section": "O",
+   "official": "Compulsory social security activities",
+   "plain": "Runs compulsory social security",
+   "vague": false,
+   "reviewed": false
+  },
+  "85100": {
+   "section": "P",
+   "official": "Pre-primary education",
+   "plain": "Provides nursery and pre-school education",
+   "vague": false,
+   "reviewed": false
+  },
+  "85200": {
+   "section": "P",
+   "official": "Primary education",
+   "plain": "Provides primary education",
+   "vague": false,
+   "reviewed": false
+  },
+  "85310": {
+   "section": "P",
+   "official": "General secondary education",
+   "plain": "Provides general secondary education",
+   "vague": false,
+   "reviewed": false
+  },
+  "85320": {
+   "section": "P",
+   "official": "Technical and vocational secondary education",
+   "plain": "Provides technical and vocational secondary education",
+   "vague": false,
+   "reviewed": false
+  },
+  "85410": {
+   "section": "P",
+   "official": "Post-secondary non-tertiary education",
+   "plain": "Provides education after school that is below degree level",
+   "vague": false,
+   "reviewed": false
+  },
+  "85421": {
+   "section": "P",
+   "official": "First-degree level higher education",
+   "plain": "Provides higher education at first-degree level",
+   "vague": false,
+   "reviewed": false
+  },
+  "85422": {
+   "section": "P",
+   "official": "Post-graduate level higher education",
+   "plain": "Provides postgraduate education",
+   "vague": false,
+   "reviewed": false
+  },
+  "85510": {
+   "section": "P",
+   "official": "Sports and recreation education",
+   "plain": "Teaches sports and leisure activities",
+   "vague": false,
+   "reviewed": false
+  },
+  "85520": {
+   "section": "P",
+   "official": "Cultural education",
+   "plain": "Teaches cultural subjects, such as music, art or dance",
+   "vague": false,
+   "reviewed": false
+  },
+  "85530": {
+   "section": "P",
+   "official": "Driving school activities",
+   "plain": "Runs a driving school",
+   "vague": false,
+   "reviewed": false
+  },
+  "85590": {
+   "section": "P",
+   "official": "Other education not elsewhere classified",
+   "plain": "Provides other education",
+   "vague": false,
+   "reviewed": false
+  },
+  "85600": {
+   "section": "P",
+   "official": "Educational support services",
+   "plain": "Provides services that support education",
+   "vague": false,
+   "reviewed": false
+  },
+  "86101": {
+   "section": "Q",
+   "official": "Hospital activities",
+   "plain": "Runs hospitals",
+   "vague": false,
+   "reviewed": false
+  },
+  "86102": {
+   "section": "Q",
+   "official": "Medical nursing home activities",
+   "plain": "Runs medical nursing homes",
+   "vague": false,
+   "reviewed": false
+  },
+  "86210": {
+   "section": "Q",
+   "official": "General medical practice activities",
+   "plain": "Works as a general medical practice, such as a GP surgery",
+   "vague": false,
+   "reviewed": false
+  },
+  "86220": {
+   "section": "Q",
+   "official": "Specialists medical practice activities",
+   "plain": "Works as a specialist medical practice",
+   "vague": false,
+   "reviewed": false
+  },
+  "86230": {
+   "section": "Q",
+   "official": "Dental practice activities",
+   "plain": "Runs dental practices",
+   "vague": false,
+   "reviewed": false
+  },
+  "86900": {
+   "section": "Q",
+   "official": "Other human health activities",
+   "plain": "Provides other health services",
+   "vague": false,
+   "reviewed": false
+  },
+  "87100": {
+   "section": "Q",
+   "official": "Residential nursing care facilities",
+   "plain": "Provides nursing care in residential homes",
+   "vague": false,
+   "reviewed": false
+  },
+  "87200": {
+   "section": "Q",
+   "official": "Residential care activities for learning difficulties, mental health and substance abuse",
+   "plain": "Provides residential care for people with learning difficulties, mental health needs or addictions",
+   "vague": false,
+   "reviewed": false
+  },
+  "87300": {
+   "section": "Q",
+   "official": "Residential care activities for the elderly and disabled",
+   "plain": "Provides residential care for older and disabled people",
+   "vague": false,
+   "reviewed": false
+  },
+  "87900": {
+   "section": "Q",
+   "official": "Other residential care activities not elsewhere classified",
+   "plain": "Provides other residential care",
+   "vague": false,
+   "reviewed": false
+  },
+  "88100": {
+   "section": "Q",
+   "official": "Social work activities without accommodation for the elderly and disabled",
+   "plain": "Provides social work for older and disabled people, without accommodation",
+   "vague": false,
+   "reviewed": false
+  },
+  "88910": {
+   "section": "Q",
+   "official": "Child day-care activities",
+   "plain": "Provides childcare during the day",
+   "vague": false,
+   "reviewed": false
+  },
+  "88990": {
+   "section": "Q",
+   "official": "Other social work activities without accommodation not elsewhere classified",
+   "plain": "Provides other social work without accommodation",
+   "vague": false,
+   "reviewed": false
+  },
+  "90010": {
+   "section": "R",
+   "official": "Performing arts",
+   "plain": "Performs in the arts, such as theatre, music or dance",
+   "vague": false,
+   "reviewed": false
+  },
+  "90020": {
+   "section": "R",
+   "official": "Support activities to performing arts",
+   "plain": "Provides support services for live performances",
+   "vague": false,
+   "reviewed": false
+  },
+  "90030": {
+   "section": "R",
+   "official": "Artistic creation",
+   "plain": "Creates artistic works",
+   "vague": false,
+   "reviewed": false
+  },
+  "90040": {
+   "section": "R",
+   "official": "Operation of arts facilities",
+   "plain": "Runs arts venues, such as theatres and concert halls",
+   "vague": false,
+   "reviewed": false
+  },
+  "91011": {
+   "section": "R",
+   "official": "Library activities",
+   "plain": "Runs libraries",
+   "vague": false,
+   "reviewed": false
+  },
+  "91012": {
+   "section": "R",
+   "official": "Archives activities",
+   "plain": "Runs archives",
+   "vague": false,
+   "reviewed": false
+  },
+  "91020": {
+   "section": "R",
+   "official": "Museums activities",
+   "plain": "Runs museums",
+   "vague": false,
+   "reviewed": false
+  },
+  "91030": {
+   "section": "R",
+   "official": "Operation of historical sites and buildings and similar visitor attractions",
+   "plain": "Runs historic sites and buildings and similar visitor attractions",
+   "vague": false,
+   "reviewed": false
+  },
+  "91040": {
+   "section": "R",
+   "official": "Botanical and zoological gardens and nature reserves activities",
+   "plain": "Runs botanical gardens, zoos and nature reserves",
+   "vague": false,
+   "reviewed": false
+  },
+  "92000": {
+   "section": "R",
+   "official": "Gambling and betting activities",
+   "plain": "Runs gambling and betting services",
+   "vague": false,
+   "reviewed": false
+  },
+  "93110": {
+   "section": "R",
+   "official": "Operation of sports facilities",
+   "plain": "Runs sports facilities",
+   "vague": false,
+   "reviewed": false
+  },
+  "93120": {
+   "section": "R",
+   "official": "Activities of sport clubs",
+   "plain": "Runs sports clubs",
+   "vague": false,
+   "reviewed": false
+  },
+  "93130": {
+   "section": "R",
+   "official": "Fitness facilities",
+   "plain": "Runs gyms and fitness facilities",
+   "vague": false,
+   "reviewed": false
+  },
+  "93191": {
+   "section": "R",
+   "official": "Activities of racehorse owners",
+   "plain": "Owns racehorses",
+   "vague": false,
+   "reviewed": false
+  },
+  "93199": {
+   "section": "R",
+   "official": "Other sports activities",
+   "plain": "Carries out other sports activities",
+   "vague": false,
+   "reviewed": false
+  },
+  "93210": {
+   "section": "R",
+   "official": "Activities of amusement parks and theme parks",
+   "plain": "Runs amusement parks and theme parks",
+   "vague": false,
+   "reviewed": false
+  },
+  "93290": {
+   "section": "R",
+   "official": "Other amusement and recreation activities not elsewhere classified",
+   "plain": "Provides other amusement and leisure activities",
+   "vague": false,
+   "reviewed": false
+  },
+  "94110": {
+   "section": "S",
+   "official": "Activities of business and employers membership organisations",
+   "plain": "Runs a membership body for businesses or employers",
+   "vague": false,
+   "reviewed": false
+  },
+  "94120": {
+   "section": "S",
+   "official": "Activities of professional membership organisations",
+   "plain": "Runs a membership body for a profession",
+   "vague": false,
+   "reviewed": false
+  },
+  "94200": {
+   "section": "S",
+   "official": "Activities of trade unions",
+   "plain": "Acts as a trade union",
+   "vague": false,
+   "reviewed": false
+  },
+  "94910": {
+   "section": "S",
+   "official": "Activities of religious organisations",
+   "plain": "Runs a religious organisation",
+   "vague": false,
+   "reviewed": false
+  },
+  "94920": {
+   "section": "S",
+   "official": "Activities of political organisations",
+   "plain": "Runs a political organisation",
+   "vague": false,
+   "reviewed": false
+  },
+  "94990": {
+   "section": "S",
+   "official": "Activities of other membership organisations not elsewhere classified",
+   "plain": "Runs another kind of membership organisation",
+   "vague": false,
+   "reviewed": false
+  },
+  "95110": {
+   "section": "S",
+   "official": "Repair of computers and peripheral equipment",
+   "plain": "Repairs computers and computer equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "95120": {
+   "section": "S",
+   "official": "Repair of communication equipment",
+   "plain": "Repairs communication equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "95210": {
+   "section": "S",
+   "official": "Repair of consumer electronics",
+   "plain": "Repairs consumer electronics",
+   "vague": false,
+   "reviewed": false
+  },
+  "95220": {
+   "section": "S",
+   "official": "Repair of household appliances and home and garden equipment",
+   "plain": "Repairs household appliances and home and garden equipment",
+   "vague": false,
+   "reviewed": false
+  },
+  "95230": {
+   "section": "S",
+   "official": "Repair of footwear and leather goods",
+   "plain": "Repairs footwear and leather goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "95240": {
+   "section": "S",
+   "official": "Repair of furniture and home furnishings",
+   "plain": "Repairs furniture and home furnishings",
+   "vague": false,
+   "reviewed": false
+  },
+  "95250": {
+   "section": "S",
+   "official": "Repair of watches, clocks and jewellery",
+   "plain": "Repairs watches, clocks and jewellery",
+   "vague": false,
+   "reviewed": false
+  },
+  "95290": {
+   "section": "S",
+   "official": "Repair of personal and household goods not elsewhere classified",
+   "plain": "Repairs other personal and household goods",
+   "vague": false,
+   "reviewed": false
+  },
+  "96010": {
+   "section": "S",
+   "official": "Washing and (dry-)cleaning of textile and fur products",
+   "plain": "Washes and dry-cleans clothes, textiles and furs",
+   "vague": false,
+   "reviewed": false
+  },
+  "96020": {
+   "section": "S",
+   "official": "Hairdressing and other beauty treatment",
+   "plain": "Provides hairdressing and other beauty treatments",
+   "vague": false,
+   "reviewed": false
+  },
+  "96030": {
+   "section": "S",
+   "official": "Funeral and related activities",
+   "plain": "Arranges funerals and provides related services",
+   "vague": false,
+   "reviewed": false
+  },
+  "96040": {
+   "section": "S",
+   "official": "Physical well-being activities",
+   "plain": "Provides physical well-being services, such as spas and saunas",
+   "vague": false,
+   "reviewed": false
+  },
+  "96090": {
+   "section": "S",
+   "official": "Other service activities not elsewhere classified",
+   "plain": "Provides other personal services",
+   "vague": true,
+   "reviewed": false
+  },
+  "97000": {
+   "section": "T",
+   "official": "Activities of households as employers of domestic personnel",
+   "plain": "Employs domestic staff for a household",
+   "vague": false,
+   "reviewed": false
+  },
+  "98000": {
+   "section": "T",
+   "official": "Residents property management",
+   "plain": "Manages a residential property on behalf of its residents",
+   "vague": false,
+   "reviewed": false
+  },
+  "98100": {
+   "section": "T",
+   "official": "Undifferentiated goods-producing activities of private households for own use",
+   "plain": "Produces a mix of goods for a household's own use",
+   "vague": false,
+   "reviewed": false
+  },
+  "98200": {
+   "section": "T",
+   "official": "Undifferentiated service-producing activities of private households for own use",
+   "plain": "Provides a mix of services for a household's own use",
+   "vague": false,
+   "reviewed": false
+  },
+  "99000": {
+   "section": "U",
+   "official": "Activities of extraterritorial organisations and bodies",
+   "plain": "Is an international organisation or a similar body outside national law",
+   "vague": false,
+   "reviewed": false
+  },
+  "99999": {
+   "section": "U",
+   "official": "Dormant Company",
+   "plain": "Is a dormant company",
+   "vague": false,
+   "reviewed": false
+  }
+ }
+}
