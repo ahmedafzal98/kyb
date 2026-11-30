@@ -5,6 +5,10 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+
+/** Outline buttons on the Midnight header band: white text, a faint white border. */
+const ON_DARK = "border-white/20 bg-white/5 text-on-dark hover:bg-white/10 hover:text-on-dark";
 
 export async function copySummary(text: string): Promise<boolean> {
   try {
@@ -54,7 +58,8 @@ export function usePrintExpansion() {
 
 /** Copy summary, Download PDF and Refresh: buttons on wider screens, a "More actions"
  * menu on phones. */
-export function ReportActions({ summary, refreshHref }: { summary: string; refreshHref: string }) {
+export function ReportActions({ summary, refreshHref, tone = "light" }: { summary: string; refreshHref: string; tone?: "light" | "dark" }) {
+  const outline = tone === "dark" ? ON_DARK : undefined;
   const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
   usePrintExpansion();
 
@@ -67,16 +72,16 @@ export function ReportActions({ summary, refreshHref }: { summary: string; refre
     <div className="flex items-center gap-1 print:hidden">
       <div className="hidden flex-col items-end gap-1 md:flex">
         <div className="flex items-center gap-1">
-          <Button variant="outline" size="lg" onClick={onCopy} aria-label="Copy summary">
+          <Button variant="outline" size="lg" className={cn("min-h-11", outline)} onClick={onCopy} aria-label="Copy summary">
             {copied === "done" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             <span className="hidden lg:inline">{copied === "done" ? "Copied" : "Copy summary"}</span>
           </Button>
-          <Button variant="outline" size="lg" onClick={printReport} aria-label="Download PDF"
+          <Button variant="outline" size="lg" className={cn("min-h-11", outline)} onClick={printReport} aria-label="Download PDF"
             aria-describedby="pdf-hint" title={PDF_HINT}>
             <Download aria-hidden="true" />
             <span className="hidden lg:inline">Download PDF</span>
           </Button>
-          <Button size="lg" asChild>
+          <Button variant={tone === "dark" ? "outline" : "default"} size="lg" className={cn("min-h-11", outline)} asChild>
             {/* A plain link, so the browser does not prefetch fresh data on its own */}
             <a href={refreshHref} aria-label="Refresh data from Companies House">
               <RefreshCw aria-hidden="true" />
@@ -84,12 +89,12 @@ export function ReportActions({ summary, refreshHref }: { summary: string; refre
             </a>
           </Button>
         </div>
-        <p id="pdf-hint" className="text-xs text-muted-foreground">{PDF_HINT_SHORT} when the print window opens</p>
+        <p id="pdf-hint" className={cn("text-xs", tone === "dark" ? "text-on-dark-muted" : "text-muted-foreground")}>{PDF_HINT_SHORT} when the print window opens</p>
       </div>
       <div className="md:hidden">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon-lg" aria-label="More actions">
+            <Button variant="outline" size="icon-lg" className={cn("size-11", outline)} aria-label="More actions">
               <Ellipsis aria-hidden="true" />
             </Button>
           </DropdownMenuTrigger>

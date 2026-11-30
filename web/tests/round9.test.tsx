@@ -87,7 +87,7 @@ describe("2. expanders look and act like buttons", () => {
     const button = screen.getByRole("button", { name: "Show how they control it" });
     expect(button).toHaveAttribute("aria-expanded", "false");
     expect(button.querySelector("svg")).not.toBeNull();
-    for (const name of ["min-h-10", "border", "rounded-lg", "hover:bg-secondary", "focus-visible:ring-3"]) {
+    for (const name of ["min-h-11", "border", "rounded-[10px]", "hover:bg-tint", "focus-visible:ring-3"]) {
       expect(button.className.split(" ")).toContain(name);
     }
     const details = button.closest("details")!;

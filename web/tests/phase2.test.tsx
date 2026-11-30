@@ -82,11 +82,12 @@ describe("ownership tree", () => {
     const button = within(tree()).getByRole("button", { name: "Hide owners of EXAMPLE GROUP LIMITED" });
     expect(button).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(button);
-    expect(within(tree()).queryByText("Example Inc.")).not.toBeInTheDocument();
+    // Hidden on screen (CSS on data-closed), still in the page so printing shows every owner
+    expect(within(tree()).getByText("Example Inc.").closest("[data-closed]")).not.toBeNull();
     const again = within(tree()).getByRole("button", { name: "Show 2 owners of EXAMPLE GROUP LIMITED" });
     expect(again).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(again);
-    expect(within(tree()).getByText("Example Inc.")).toBeInTheDocument();
+    expect(within(tree()).getByText("Example Inc.").closest("[data-closed]")).toBeNull();
   });
 
   it("is a list on phones and a top-down chart only on wide screens", () => {

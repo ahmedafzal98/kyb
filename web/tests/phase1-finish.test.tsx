@@ -91,10 +91,11 @@ describe("top bar actions", () => {
     expect(within(bar).getByRole("link", { name: "Refresh data from Companies House" })).toHaveAttribute("href", "/company/00445790?refresh=1");
   });
 
-  it("key findings are a grid of cards on wider screens", () => {
+  it("key findings are chips that wrap, each at least 44px tall", () => {
     render(<ReportView report={LOW} />);
-    const list = screen.getByRole("heading", { name: "Key findings" }).closest("section")!.querySelector("ul")!;
-    expect(list.className).toMatch(/sm:grid-cols-2 lg:grid-cols-3/);
+    const list = screen.getByRole("list", { name: "Checks" });
+    expect(list.className).toMatch(/flex-wrap/);
+    for (const chip of within(list).getAllByRole("button")) expect(chip.className).toContain("min-h-11");
   });
 });
 

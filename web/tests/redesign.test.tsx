@@ -71,7 +71,11 @@ describe("key findings", () => {
     const list = screen.getByRole("heading", { name: "Key findings" }).closest("section")!;
     for (const label of ["Company status", "Age", "Filings", "Registered address", "Ownership identified",
       "Overseas or secrecy-jurisdiction owners", "Directors' history", "Recent changes", "UK Sanctions List"]) {
-      const link = within(list).getAllByText(label).find((el) => el.closest("a"))!.closest("a")!;
+      // Each check is a chip; choosing it shows its finding and a link to its section
+      const chip = within(list).getByRole("button", { name: new RegExp(`: ${label}$`) });
+      fireEvent.click(chip);
+      expect(chip).toHaveAttribute("aria-pressed", "true");
+      const link = within(list).getByRole("link", { name: new RegExp(`^Go to section: ${label}`) });
       expect(container.querySelector(link.getAttribute("href")!)).not.toBeNull();
     }
   });

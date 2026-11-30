@@ -1,5 +1,6 @@
 import { Building2, Globe, MapPin, OctagonX, TriangleAlert } from "lucide-react";
 
+import { InView } from "./InView";
 import { Term } from "./Term";
 import { ControlSummary } from "./ControlSummary";
 import { StateOwnerBadge } from "./StateOwnerBadge";
@@ -76,22 +77,22 @@ export function OtherCompaniesBar({ a, group }: { a: Appointments | null; group:
   // "outside" only means something when some companies are in the same group
   const outside = a.same_group ? "outside, " : "";
   const segments = [
-    { key: "group", n: a.same_group, colour: "var(--info-border)", label: `same group (${group})` },
-    { key: "active", n: outActive, colour: "#94a3b8", label: `${outside}active` },
-    { key: "dissolved", n: outDissolved, colour: "var(--medium)", label: `${outside}dissolved` },
-    { key: "other", n: outOther, colour: "#cbd5e1", label: `${outside}${OTHER_STATUS}` },
+    { key: "group", n: a.same_group, colour: "var(--tint-strong)", label: `same group (${group})` },
+    { key: "active", n: outActive, colour: "var(--signal)", label: `${outside}active` },
+    { key: "dissolved", n: outDissolved, colour: "var(--midnight)", label: `${outside}dissolved` },
+    { key: "other", n: outOther, colour: "#94a3b8", label: `${outside}${OTHER_STATUS}` },
   ].filter((s) => s.n > 0);
   return (
     <div className="mt-3">
-      <p className="text-xs text-foreground">{text}</p>
+      <p className="text-sm font-semibold text-foreground">{text}</p>
       {a.total > 0 && (
         <>
-          <div className="mt-1 flex h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true" data-testid="companies-bar">
+          <div className="mt-2 flex h-2.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true" data-testid="companies-bar">
             {segments.map((s) => (
               <span key={s.key} data-segment={s.key} style={{ width: `${(s.n / a.total) * 100}%`, background: s.colour }} />
             ))}
           </div>
-          <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-muted-foreground" aria-hidden="true">
+          <p className="mt-1.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground" aria-hidden="true">
             {segments.map((s) => (
               <span key={s.key} className="inline-flex items-center gap-1">
                 <span className="inline-block size-2 rounded-full" style={{ background: s.colour }} />{s.label}
@@ -121,7 +122,7 @@ export function PeopleCards({ report }: { report: Report }) {
   const members = report.active_officers.length > 0 && report.active_officers.every((o) => /^(corporate-)?llp-/.test(o.role ?? ""));
   const heading = members ? officersHeading(status).replace("Officers", "Members").replace("officers", "members") : officersHeading(status);
   return (
-    <>
+    <InView className="grow-bars">
       <h3 className="mb-3 font-semibold text-foreground">
         {partnership && cards.length === 0 ? "Partners" : `${heading} (${cards.length})`}
       </h3>
@@ -132,7 +133,7 @@ export function PeopleCards({ report }: { report: Report }) {
             : "No officers are listed."}
         </p>
       )}
-      <ul className="grid gap-3">
+      <ul className="grid items-start gap-3.5 md:grid-cols-2">
         {cards.map((card, i) => {
           const company = isCompanyRole(card.officers[0].role);
           const owner = ownerFor(card, report.active_pscs);
@@ -145,7 +146,7 @@ export function PeopleCards({ report }: { report: Report }) {
           const roles = [...card.label.split(/, | and /), ...(owner ? [ownerRole(owner)] : [])];
           const due = card.officers.find((o) => o.identity_verification === "not_yet_due")?.identity_verification_due_on;
           return (
-            <li key={i} id={`person-${i}`} className="scroll-mt-40 rounded-xl border bg-card p-4 shadow-xs print:break-inside-avoid print:shadow-none">
+            <li key={i} id={`person-${i}`} className="scroll-mt-40 rounded-[14px] border bg-card p-4 print:break-inside-avoid">
               <div className="flex gap-3">
                 <Avatar name={card.name} company={company} />
                 <div className="min-w-0 flex-1">
@@ -182,13 +183,13 @@ export function PeopleCards({ report }: { report: Report }) {
               : "None filed."}
         </p>
       )}
-      <ul className="grid gap-3">
+      <ul className="grid items-start gap-3.5 md:grid-cols-2">
         {report.active_pscs.map((p, i) => {
           const merged = cards.findIndex((card) => ownerFor(card, report.active_pscs) === p);
           if (merged >= 0) {
             // Already shown with their officer roles: point to that card instead of repeating it
             return (
-              <li key={i} className="flex items-center gap-3 rounded-xl border border-dashed bg-card px-4 py-3 text-sm">
+              <li key={i} className="flex items-center gap-3 rounded-[14px] border border-dashed bg-card px-4 py-3 text-sm">
                 <Avatar name={cards[merged].name} company={false} />
                 <span>
                   <span className="font-semibold text-foreground">{cards[merged].name}</span>
@@ -204,7 +205,7 @@ export function PeopleCards({ report }: { report: Report }) {
           const registered = p.identification?.country_registered;
           const law = (p.kind ?? "").startsWith("legal-person") ? p.identification?.legal_authority : null;
           return (
-            <li key={i} className="rounded-xl border bg-card p-4 shadow-xs print:break-inside-avoid print:shadow-none">
+            <li key={i} className="rounded-[14px] border bg-card p-4 print:break-inside-avoid">
               <div className="flex gap-3">
                 <Avatar name={name} company={!individual} />
                 <div className="min-w-0 flex-1">
@@ -226,6 +227,6 @@ export function PeopleCards({ report }: { report: Report }) {
           );
         })}
       </ul>
-    </>
+    </InView>
   );
 }

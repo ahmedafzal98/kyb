@@ -5,11 +5,11 @@ import { useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** The look of every "Show ..." / "Hide ..." control in the report: a bordered button with a
- * chevron that turns, at least 40px tall. Also used by the red flags' Collapsible trigger. */
+/** The look of every "Show ..." / "Hide ..." control in the report: a tinted button with a
+ * chevron that turns, at least 44px tall. Also used by the red flags' Collapsible trigger. */
 export const EXPANDER_BUTTON = cn(
-  "inline-flex min-h-10 cursor-pointer select-none items-center gap-1.5 rounded-lg border border-border bg-secondary/60",
-  "px-3 py-1.5 text-left text-sm font-medium text-link transition-colors hover:bg-secondary hover:border-primary/40",
+  "inline-flex min-h-11 cursor-pointer select-none items-center gap-1.5 rounded-[10px] border border-tint-strong bg-[#f5f8ff]",
+  "px-3.5 py-2 text-left text-sm font-semibold text-tint-text transition-colors hover:bg-tint",
   "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
   "list-none [&::-webkit-details-marker]:hidden",
 );

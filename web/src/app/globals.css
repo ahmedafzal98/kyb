@@ -180,9 +180,53 @@
 }
 .blue-glow { border-radius: 999px; background: radial-gradient(circle, rgb(47 91 255 / .35), rgb(47 91 255 / 0) 65%); }
 
+/* ---------- Report page motion ----------
+   All of it at most 0.6s, and none of it moves while someone reads. */
+/* Sections below the screen slide in once, when they reach it. data-inview is only set after
+   hydration, and never under "reduce motion" (src/components/report/InView.tsx), so the
+   page is complete without JavaScript and in print. */
+.reveal[data-inview="false"] { opacity: 0; transform: translateY(16px); }
+.reveal[data-inview="true"] { transition: opacity .5s ease, transform .5s ease; }
+/* The risk score counts up from 0 when the page first paints. CSS only, so nothing jumps
+   when the page hydrates; without the animation the real number shows (.count-value). */
+@property --count { syntax: "<integer>"; initial-value: 0; inherits: false; }
+.count-up { --count: var(--score); counter-reset: count var(--count); }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .count-up { animation: count-up .6s ease-out both; }
+  .count-up > .count-value { display: none; }
+  .count-up::after { content: counter(count); }
+}
+@keyframes count-up { from { --count: 0; } }
+/* The score bar: the three risk bands, and a marker that slides to the score */
+.score-bands { background: linear-gradient(90deg, var(--low) 0 25%, var(--medium) 25% 50%, var(--high) 50% 100%); }
+.score-marker { left: var(--at); }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .score-marker { animation: score-marker .6s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes score-marker { from { left: 0; } }
+/* The ownership tree draws in: lines first, then the owners */
+.org-draw[data-inview="false"] .org-box,
+.org-draw[data-inview="false"] .org-children::before,
+.org-draw[data-inview="false"] .org-node::before,
+.org-draw[data-inview="false"] .org-node::after { opacity: 0; }
+.org-draw[data-inview="true"] .org-tree > .org-node > .org-box { animation: fade-up .4s ease both; }
+.org-draw[data-inview="true"] .org-children::before,
+.org-draw[data-inview="true"] .org-children > .org-node::after { transform-origin: top; animation: draw-y .3s ease-out .15s both; }
+.org-draw[data-inview="true"] .org-children > .org-node::before { animation: draw-x .3s ease-out .25s both; }
+.org-draw[data-inview="true"] .org-children .org-box { animation: fade-up .4s ease .2s both; }
+@keyframes draw-y { from { transform: scaleY(0); } }
+@keyframes draw-x { from { transform: scaleX(0); } }
+/* The people's other-companies bars grow from the left */
+.grow-bars[data-inview="true"] [data-segment] { transform-origin: left; animation: grow-x .5s ease-out both; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+/* The 24-month strip ticks in from the left */
+.heat[data-inview="true"] .heat-cell { animation: fade-up .3s ease both; animation-delay: calc(var(--i) * 12ms); }
+
 /* Motion off under "reduce motion" and in print: everything is shown in its final state */
 @media (prefers-reduced-motion: reduce) {
   .fade-up, .tick-in { animation: none; opacity: 1; transform: none; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .org-draw .org-box, .org-draw .org-children::before, .org-draw .org-node::before, .org-draw .org-node::after { opacity: 1 !important; }
   .pulse-dot, .scan-line { animation: none; }
   .scan-line { display: none; }
   .lift:hover, .press:active { transform: none; }
@@ -191,6 +235,8 @@
 @media print {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .fade-up, .tick-in { opacity: 1 !important; transform: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .org-draw .org-box, .org-draw .org-children::before, .org-draw .org-node::before, .org-draw .org-node::after { opacity: 1 !important; }
   .scan-line { display: none !important; }
 }
 
@@ -221,6 +267,9 @@
 .org-children { margin-left: 1rem; padding-left: 1rem; border-left: 2px solid var(--border); }
 .org-node { margin-top: 0.75rem; }
 .org-node > .org-box { max-width: 28rem; }
+/* A closed branch stays in the page, so printing still shows every owner */
+.org-children[data-closed] { display: none !important; }
+@media print { .org-children[data-closed] { display: block !important; } }
 
 @media screen and (min-width: 768px) {
   .org-tree { display: flex; justify-content: center; min-width: max-content; }

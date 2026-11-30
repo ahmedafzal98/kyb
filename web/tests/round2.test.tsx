@@ -26,17 +26,18 @@ describe("1. hard-stop gauge", () => {
     expect(within(container.querySelector("figcaption")!).getByText("0-24 Low").className).not.toMatch(/bg-low /);
   });
 
-  it("fills the whole arc in the High colour", () => {
+  it("puts the marker at the end of the High band", () => {
     const { container } = render(<ScoreGauge score={5} level="High" hardStop />);
-    const paths = container.querySelectorAll("path");
-    expect(paths[1].getAttribute("stroke")).toBe("var(--high)");
+    expect(container.querySelector("[data-marker]")).toHaveAttribute("data-marker", "100");
+    expect(container.querySelector("[data-score-bar]")!.className).toContain("score-bands");
   });
 
   it("other gauges show the score large, and highlight their own band", () => {
     const { container } = render(<ScoreGauge score={35} level="Medium" hardStop={false} />);
     expect(screen.getByRole("img")).toHaveTextContent("35out of 100");
     expect(within(container.querySelector("figcaption")!).getByText("25-49 Medium").className).toMatch(/bg-medium/);
-    expect(container.querySelectorAll("path")[1].getAttribute("stroke")).toBe("var(--medium)");
+    expect(container.querySelector(".count-up")!.closest("p")!.className).toContain("text-medium-text");
+    expect(container.querySelector("[data-marker]")).toHaveAttribute("data-marker", "35");
   });
 });
 
@@ -106,8 +107,10 @@ describe("6. ownership colours and legend", () => {
   it("has a legend in words above the tree", () => {
     render(<ReportView report={report} />);
     const legend = screen.getByRole("list", { name: "What the colours mean" });
-    expect(within(legend).getAllByRole("listitem").map((li) => li.textContent)).toEqual(
+    // The words, without the glossary "?" that explains a secrecy jurisdiction
+    expect(within(legend).getAllByRole("listitem").map((li) => li.childNodes[2].textContent)).toEqual(
       ["Real person found", "Listed company", "Overseas", "Secrecy jurisdiction, unexplained or loop"]);
+    expect(within(legend).getByRole("button", { name: "What does “Secrecy jurisdiction” mean?" })).toBeInTheDocument();
   });
 });
 

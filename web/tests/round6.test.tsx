@@ -170,12 +170,14 @@ describe("waitlist form", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("try again in a minute");
   });
 
-  it("is at the end of the report, after the questions, and is not printed", () => {
+  it("is the side column's 'Watch this company' card, after the facts, and is not printed", () => {
     const { container } = render(<ReportView report={MEDIUM} />);
     const form = container.querySelector("[data-waitlist]")!;
     expect(form.className).toContain("print:hidden");
+    expect(form.closest("aside")).not.toBeNull();
+    expect(form).toHaveAttribute("id", "watch");
     const all = container.textContent ?? "";
-    expect(all.indexOf("Join the waitlist")).toBeGreaterThan(all.indexOf("Was this report useful?"));
+    expect(all.indexOf("Join the waitlist")).toBeGreaterThan(all.indexOf("Company summary"));
   });
 
   it("checks email addresses", () => {

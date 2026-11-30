@@ -5,7 +5,8 @@ import { CircleHelp } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { GLOSSARY, type GlossaryKey } from "@/lib/glossary";
 
-/** A "?" next to a term. It opens on click, tap or Enter, so it works on phones and keyboards. */
+/** A "?" next to a term. It opens on click, tap or Enter, so it works on phones and keyboards;
+ * an invisible 44px area around the icon makes it easy to tap. */
 export function Term({ id, children }: { id: GlossaryKey; children?: React.ReactNode }) {
   const entry = GLOSSARY[id];
   return (
@@ -14,7 +15,7 @@ export function Term({ id, children }: { id: GlossaryKey; children?: React.React
       <Popover>
         <PopoverTrigger
           aria-label={`What does “${entry.term}” mean?`}
-          className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:text-link"
+          className="relative inline-flex size-5 items-center justify-center rounded-full text-muted-foreground before:absolute before:-inset-3 before:content-[''] hover:text-link"
         >
           <CircleHelp aria-hidden="true" className="size-4" />
         </PopoverTrigger>

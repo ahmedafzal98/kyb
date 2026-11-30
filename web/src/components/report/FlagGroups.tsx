@@ -37,7 +37,7 @@ function FlagCard({ flag, names, Icon, chip, tone, label, company }: {
     </div>
   );
   return (
-    <li className={cn("rounded-xl border bg-card p-4 shadow-xs print:break-inside-avoid print:shadow-none", tone)}>
+    <li className={cn("rounded-[14px] border bg-card px-4 py-4 sm:px-[18px] print:break-inside-avoid", tone)}>
       <div className="flex flex-wrap items-center gap-2">
         <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold", chip)}>
           <Icon aria-hidden="true" className="size-3.5" /> {label}
@@ -46,7 +46,7 @@ function FlagCard({ flag, names, Icon, chip, tone, label, company }: {
           {flag.severity === "hard_stop" ? "Always High" : `${flag.points} ${flag.points === 1 ? "point" : "points"}`}
         </span>
       </div>
-      <p className="mt-2 font-semibold text-foreground">{withDisplayNames(headline(flag), names)}</p>
+      <p className="mt-2 font-heading text-[17px] font-semibold leading-snug text-foreground">{withDisplayNames(headline(flag), names)}</p>
       {why && (
         <p className="mt-1 text-sm text-muted-foreground"><span className="font-medium text-foreground">Why this matters: </span>{why}</p>
       )}
@@ -57,9 +57,9 @@ function FlagCard({ flag, names, Icon, chip, tone, label, company }: {
       )}
       {hasDetails && (
         <Collapsible open={open} onOpenChange={setOpen} className="mt-3">
-          <CollapsibleTrigger className={cn(EXPANDER_BUTTON, "print:hidden")}>
+          <CollapsibleTrigger className={cn(EXPANDER_BUTTON, "flex w-full justify-between gap-3 print:hidden")}>
+            <span>{open ? "Hide" : "Show"} details and evidence</span>
             <ExpanderChevron open={open} />
-            {open ? "Hide" : "Show"} details and evidence
           </CollapsibleTrigger>
           <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down print:hidden">
             {details}
@@ -86,7 +86,7 @@ export function FlagGroups({ flags, names: nameList, checked, company }: {
           if (!group.length) return null;
           return (
             <div key={severity}>
-              <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              <h3 className="mb-2 flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.06em] text-muted-foreground">
                 <Icon aria-hidden="true" className="size-4" /> {title} ({group.length})
               </h3>
               <ul className="space-y-3">

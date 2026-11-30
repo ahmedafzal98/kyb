@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useBotCheck } from "@/components/BotCheck";
 import { Button } from "@/components/ui/button";
 import { SITE } from "@/lib/site";
+import { cn } from "@/lib/utils";
 import { INTERESTS, MAX_EMAIL, isEmail } from "@/lib/waitlist";
 
 type State = { kind: "idle" | "sending" | "done" } | { kind: "error"; message: string };
@@ -15,7 +16,14 @@ const RETRY = "We could not add you just now. Please try again in a minute.";
  * the chosen interest and consent are sent: never the company being viewed. */
 export const WAITLIST_TITLE = "Want an email if this company's directors, owners or status change? Join the waitlist.";
 
-export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "" }: { title?: string; initialInterest?: string }) {
+export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "", intro, id, tone = "card" }: {
+  title?: string; initialInterest?: string;
+  /** A line under the title */
+  intro?: string;
+  id?: string;
+  /** "tint": the report's "Watch this company" card */
+  tone?: "card" | "tint";
+}) {
   const [email, setEmail] = useState("");
   const [interest, setInterest] = useState(initialInterest);
   const [consent, setConsent] = useState(false);
@@ -24,7 +32,7 @@ export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "" }: {
 
   if (state.kind === "done") {
     return (
-      <p role="status" className="rounded-2xl border bg-card p-5 text-sm shadow-xs sm:p-6 print:hidden">
+      <p role="status" id={id} className={cn("scroll-mt-40 rounded-[18px] border p-5 text-sm sm:p-6 print:hidden", tone === "tint" ? "border-tint-strong bg-tint text-tint-text" : "bg-card")}>
         Thank you: you are on the waitlist. We will only email you about the option you chose.
       </p>
     );
@@ -48,20 +56,23 @@ export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "" }: {
   }
 
   return (
-    <section aria-labelledby="waitlist-title" className="min-w-0 rounded-2xl border bg-card p-5 text-sm shadow-xs [overflow-wrap:anywhere] sm:p-6 print:hidden" data-waitlist>
-      <h2 id="waitlist-title" className="font-sans font-semibold text-foreground">{title}</h2>
+    <section id={id} aria-labelledby="waitlist-title" data-waitlist
+      className={cn("min-w-0 scroll-mt-40 rounded-[18px] border p-5 text-sm [overflow-wrap:anywhere] sm:p-6 print:hidden",
+        tone === "tint" ? "border-tint-strong bg-tint" : "bg-card")}>
+      <h2 id="waitlist-title" className={cn("font-semibold", tone === "tint" ? "text-base text-[#1e1b4b]" : "font-sans text-foreground")}>{title}</h2>
+      {intro && <p className="mt-1 text-sm text-tint-text">{intro}</p>}
       <form className="relative mt-4 space-y-4" noValidate onSubmit={onSubmit}>
         <div>
           <label htmlFor="waitlist-email" className="font-medium text-foreground">Email address</label>
           <input id="waitlist-email" type="email" autoComplete="email" maxLength={MAX_EMAIL} value={email}
             onChange={(e) => setEmail(e.target.value)} required
-            className="mt-1 block w-full max-w-md rounded-lg border bg-background px-3 py-2 text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
+            className="mt-1 block min-h-11 w-full max-w-md rounded-[10px] border border-input bg-background px-3 py-2 text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
         </div>
         <fieldset>
           <legend className="font-medium text-foreground">I am most interested in</legend>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
             {INTERESTS.map(([value, label]) => (
-              <label key={value} className="inline-flex min-h-9 items-center gap-2">
+              <label key={value} className="inline-flex min-h-11 items-center gap-2">
                 <input type="radio" name="waitlist-interest" value={value} checked={interest === value}
                   onChange={() => setInterest(value)} className="size-4 accent-primary" />
                 {label}
@@ -80,7 +91,7 @@ export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "" }: {
           </span>
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" size="lg" disabled={state.kind === "sending"}>
+          <Button type="submit" size="lg" className="h-11 w-full sm:w-auto" disabled={state.kind === "sending"}>
             {state.kind === "sending" ? "Joining…" : "Join the waitlist"}
           </Button>
           {state.kind === "error" && <p role="alert" className="text-sm text-high-text">{state.message}</p>}

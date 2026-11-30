@@ -3,6 +3,7 @@
 import { Building2, ChevronDown, CircleHelp, Globe, Landmark, Repeat, ShieldAlert, UserRound } from "lucide-react";
 import { useState } from "react";
 
+import { EXPANDER_BUTTON } from "@/components/Expander";
 import { companyUrl, statusLabel } from "@/lib/format";
 import { type EndTone, countNodes } from "@/lib/ownershipView";
 import { displayPersonName } from "@/lib/people";
@@ -10,6 +11,8 @@ import type { OwnershipNode } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { ControlSummary } from "./ControlSummary";
+import { InView } from "./InView";
+import { Term } from "./Term";
 import { StateOwnerBadge } from "./StateOwnerBadge";
 
 export interface TreeItem {
@@ -48,6 +51,7 @@ export function TreeLegend() {
           <li key={tone} className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className="inline-block size-2.5 rounded-sm" style={{ background: colour }} />
             <Icon aria-hidden="true" className="size-3.5" style={{ color: colour }} />{label}
+            {tone === "secrecy" && <Term id="secrecyJurisdiction"><span className="sr-only">Secrecy jurisdiction</span></Term>}
           </li>
         );
       })}
@@ -61,13 +65,14 @@ function Box({ item, open, onToggle }: { item: TreeItem; open: boolean; onToggle
   const name = (node.end === "person" ? displayPersonName(node.company_name) : node.company_name) || "Name not available";
   const hidden = item.children.reduce((n, c) => n + countNodes(c.node), 0);
   return (
-    <div className={cn("org-box rounded-xl border bg-card p-3 text-left shadow-xs print:shadow-none", tone?.box)}>
+    <div className={cn("org-box rounded-[14px] border bg-card p-3.5 text-left", node.depth === 0 && "border-2 border-midnight", tone?.box)}>
       <div className="flex items-start gap-2">
         <span aria-hidden="true" className="mt-0.5 text-muted-foreground">
           {node.end === "person" ? <UserRound className="size-4" /> : <Building2 className="size-4" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold leading-snug text-foreground">{name}</p>
+          <p className="font-bold leading-snug text-foreground">{name}</p>
+          {node.depth === 0 && <p className="text-xs text-muted-foreground">This company</p>}
           <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             {node.company_number && (
               <a href={companyUrl(node.company_number)} target="_blank" rel="noopener noreferrer" className="link font-semibold">
@@ -95,8 +100,8 @@ function Box({ item, open, onToggle }: { item: TreeItem; open: boolean; onToggle
       )}
       {item.children.length > 0 && (
         <button type="button" onClick={onToggle} aria-expanded={open}
-          className="mt-2 flex items-center gap-1 text-xs font-semibold text-link hover:text-foreground print:hidden">
-          <ChevronDown aria-hidden="true" className={cn("size-3.5 transition-transform", !open && "-rotate-90")} />
+          className={cn(EXPANDER_BUTTON, "mt-2.5 flex w-full justify-between gap-2 print:hidden")}>
+          <ChevronDown aria-hidden="true" className={cn("order-last size-4 shrink-0 transition-transform", !open && "-rotate-90")} />
           {open ? "Hide owners" : `Show ${hidden} ${hidden === 1 ? "owner" : "owners"}`}
           <span className="sr-only"> of {name}</span>
         </button>
@@ -110,8 +115,9 @@ function Branch({ item }: { item: TreeItem }) {
   return (
     <li className="org-node">
       <Box item={item} open={open} onToggle={() => setOpen((o) => !o)} />
-      {item.children.length > 0 && open && (
-        <ul className="org-children">
+      {/* Closed branches stay in the page, hidden on screen, so printing shows every owner */}
+      {item.children.length > 0 && (
+        <ul className="org-children" data-closed={!open || undefined}>
           {item.children.map((child, i) => <Branch key={i} item={child} />)}
         </ul>
       )}
@@ -123,10 +129,10 @@ function Branch({ item }: { item: TreeItem }) {
  * indented list on phones, for screen readers and in print. */
 export function OwnershipTree({ root }: { root: TreeItem }) {
   return (
-    <div className="org-scroll -mx-4 overflow-x-auto px-4 pb-2">
+    <InView className="org-draw org-scroll -mx-4 overflow-x-auto px-4 pb-2">
       <ul className="org-tree" aria-label="Ownership chain, from this company up to its owners">
         <Branch item={root} />
       </ul>
-    </div>
+    </InView>
   );
 }

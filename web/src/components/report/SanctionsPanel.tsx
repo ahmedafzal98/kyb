@@ -1,5 +1,6 @@
 import { ExternalLink, OctagonX, ShieldCheck, ShieldQuestion, TriangleAlert } from "lucide-react";
 
+import { Expander } from "@/components/Expander";
 import { formatDate, plainWording, sentenceCase, words } from "@/lib/format";
 import { displayPersonName, withDisplayNames } from "@/lib/people";
 import type { Report, SanctionsMatch } from "@/lib/types";
@@ -107,16 +108,17 @@ export function SanctionsPanel({ report, names }: { report: Report; names: Map<s
         </div>
       </div>
       {s.checked && (s.subjects?.length ?? 0) > 0 && (
-        <div className="mt-4">
-          <p className="text-sm font-medium text-foreground">{s.names_checked} names checked:</p>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
+        <Expander label={`the ${s.names_checked} names we checked`} className="mt-3" contentClassName="mt-2.5">
+          <p className="sr-only">{s.names_checked} names checked:</p>
+          <ul className="flex flex-wrap gap-1.5">
             {s.subjects!.map((x, i) => (
-              <li key={i} title={x.role} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs text-secondary-foreground">
-                {x.kind === "person" ? displayPersonName(x.name) : x.name}<span className="sr-only"> ({x.role})</span>
+              <li key={i} className="rounded-full bg-secondary px-2.5 py-1 text-[13px] text-secondary-foreground">
+                <span className="font-semibold">{x.kind === "person" ? displayPersonName(x.name) : x.name}</span>
+                <span className="text-muted-foreground"> · {x.role}</span>
               </li>
             ))}
           </ul>
-        </div>
+        </Expander>
       )}
       {s.matches.length > 0 && (
         <ul className="mt-4 space-y-3">{groups.map((g) => <MatchCard key={g[0].list_entry_id} group={g} names={names} />)}</ul>

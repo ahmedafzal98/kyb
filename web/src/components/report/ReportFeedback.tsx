@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useBotCheck } from "@/components/BotCheck";
 import { Button } from "@/components/ui/button";
 import type { BotFields } from "@/lib/botCheck";
+import { cn } from "@/lib/utils";
 import { MAX_COMMENT, PURPOSES, type FeedbackAnswer } from "@/lib/feedback";
 
 interface Context { companyType: string | null; riskLevel: string }
@@ -26,7 +27,7 @@ function context({ companyType, riskLevel }: Context) {
   return { company_type: companyType, risk_level: riskLevel };
 }
 
-const BOX = "rounded-2xl border bg-card p-5 text-sm shadow-xs sm:p-6";
+const BOX = "rounded-[18px] border bg-card p-5 text-sm";
 
 /** "Why are you checking this company?": optional, one click, then thanks. */
 export function PurposeQuestion(props: Context) {
@@ -40,7 +41,7 @@ export function PurposeQuestion(props: Context) {
       <p className="mt-1 text-muted-foreground">Optional. One click helps us improve these reports.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {PURPOSES.map(([value, label]) => (
-          <Button key={value} variant="outline" size="lg" onClick={() => {
+          <Button key={value} variant="outline" size="lg" className="h-11" onClick={() => {
             setDone(true);
             void postFeedback({ kind: "purpose", answer: value, ...context(props) }, bot.fields());
           }}>{label}</Button>
@@ -65,7 +66,7 @@ export function UsefulQuestion(props: Context) {
         <h2 id="useful-title" className="font-semibold text-foreground">Was this report useful?</h2>
         <div className="mt-3 flex gap-2">
           {(["yes", "no"] as const).map((value) => (
-            <Button key={value} variant="outline" size="lg" onClick={() => {
+            <Button key={value} variant="outline" size="lg" className="h-11" onClick={() => {
               setAnswer(value);
               void postFeedback({ kind: "useful", answer: value, ...context(props) }, bot.fields());
             }}>
@@ -98,7 +99,7 @@ export function UsefulQuestion(props: Context) {
           <p id="feedback-note" className="text-xs text-muted-foreground">
             Please don&apos;t include personal details. {comment.length}/{MAX_COMMENT}
           </p>
-          <Button type="submit" size="lg" disabled={!text}>Send comment</Button>
+          <Button type="submit" size="lg" className="h-11" disabled={!text}>Send comment</Button>
         </div>
       </form>
     </section>
@@ -106,9 +107,9 @@ export function UsefulQuestion(props: Context) {
 }
 
 /** Both questions, at the end of the report. Never printed. */
-export function ReportFeedback(props: Context) {
+export function ReportFeedback({ stacked = false, ...props }: Context & { stacked?: boolean }) {
   return (
-    <div className="grid items-start gap-4 md:grid-cols-2 print:hidden" data-feedback>
+    <div className={cn("grid items-start gap-4 print:hidden", !stacked && "md:grid-cols-2")} data-feedback>
       <PurposeQuestion {...props} />
       <UsefulQuestion {...props} />
     </div>

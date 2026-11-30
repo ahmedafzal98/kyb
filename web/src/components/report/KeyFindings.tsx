@@ -1,54 +1,78 @@
-import { CircleAlert, CircleCheck, CircleMinus, CircleX } from "lucide-react";
+"use client";
 
-import { Reveal } from "./Reveal";
+import { CircleAlert, CircleCheck, CircleMinus, CircleX } from "lucide-react";
+import { useState } from "react";
+
 import { Term } from "./Term";
-import { type CheckStatus, keyFindings } from "@/lib/findings";
+import { type CheckStatus, type Finding, keyFindings } from "@/lib/findings";
 import type { Report } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const STATUS: Record<CheckStatus, { Icon: typeof CircleCheck; label: string; className: string; card: string }> = {
-  pass: { Icon: CircleCheck, label: "Pass", className: "text-low-text", card: "border-border bg-card" },
-  warn: { Icon: CircleAlert, label: "Warning", className: "text-medium-text", card: "border-medium-border bg-medium-soft" },
-  fail: { Icon: CircleX, label: "Fail", className: "text-high-text", card: "border-high-border bg-high-soft" },
-  na: { Icon: CircleMinus, label: "Not applicable", className: "text-muted-foreground", card: "border-border bg-muted/40" },
+const STATUS: Record<CheckStatus, { Icon: typeof CircleCheck; label: string; className: string }> = {
+  pass: { Icon: CircleCheck, label: "Pass", className: "text-low-text" },
+  warn: { Icon: CircleAlert, label: "Warning", className: "text-medium-text" },
+  fail: { Icon: CircleX, label: "Fail", className: "text-high-text" },
+  na: { Icon: CircleMinus, label: "Not applicable", className: "text-muted-foreground" },
 };
 
+/** The check to show first: the first failure, else the first warning, else the first check. */
+export function firstToShow(findings: Finding[]): number {
+  const at = (s: CheckStatus) => findings.findIndex((f) => f.status === s);
+  return Math.max(at("fail") >= 0 ? at("fail") : at("warn"), 0);
+}
+
+/** Every check as a chip; the chosen one's finding below it, with a link to its section.
+ * Printing shows every finding instead. */
 export function KeyFindings({ report }: { report: Report }) {
   const findings = keyFindings(report);
-  const counts = (s: CheckStatus) => findings.filter((f) => f.status === s).length;
+  const [picked, setPicked] = useState(() => firstToShow(findings));
+  const count = (s: CheckStatus) => findings.filter((f) => f.status === s).length;
+  const current = findings[picked] ?? findings[0];
+  const warnings = count("warn");
   return (
-    <Reveal delay={0.05}>
-      <section aria-labelledby="findings-title" className="mt-6 rounded-2xl border bg-card p-6 shadow-sm print:shadow-none">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="findings-title" className="text-lg font-semibold text-foreground">Key findings</h2>
-          <p className="text-sm text-muted-foreground">
-            {counts("pass")} passed · {counts("warn")} {counts("warn") === 1 ? "warning" : "warnings"} · {counts("fail")} failed
-            {counts("na") > 0 && ` · ${counts("na")} not applicable`}
+    <section aria-labelledby="findings-title" data-findings>
+      <h2 id="findings-title" className="text-xs font-bold uppercase tracking-[0.06em] text-muted-foreground">Key findings</h2>
+      <p className="mt-1 text-sm font-semibold text-foreground">
+        {findings.length} checks: <span className="text-low-text">{count("pass")} passed</span>
+        {" · "}<span className="text-medium-text">{warnings} {warnings === 1 ? "warning" : "warnings"}</span>
+        {" · "}<span className="text-high-text">{count("fail")} failed</span>
+        {count("na") > 0 && ` · ${count("na")} not applicable`}
+        <span className="font-normal text-muted-foreground print:hidden">. Choose one to see what we found.</span>
+      </p>
+      <ul className="mt-2 flex flex-wrap gap-1.5 print:hidden" aria-label="Checks">
+        {findings.map((f, i) => {
+          const { Icon, label, className } = STATUS[f.status];
+          const on = i === picked;
+          return (
+            <li key={f.id}>
+              <button type="button" aria-pressed={on} onClick={() => setPicked(i)} data-check={f.id}
+                className={cn("press inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold text-foreground transition-colors",
+                  on ? "border-midnight bg-secondary" : "border-border bg-card hover:border-tint-strong hover:bg-tint/50")}>
+                <Icon aria-hidden="true" className={cn("size-4 shrink-0", className)} />
+                <span className="sr-only">{label}: </span>{f.label}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {current && (
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-[#f8fafd] px-3.5 py-3 print:hidden"
+          aria-live="polite" data-finding-detail>
+          <p className="min-w-0 text-foreground">
+            <span className="font-bold">{current.label}:</span> {current.detail}
+            {current.term && <> <Term id={current.term}><span className="sr-only">{current.label}</span></Term></>}
           </p>
+          <a href={`#${current.section}`} aria-label={`Go to section: ${current.label}`} className="link arrow-link text-sm font-semibold">
+            Go to section <span className="arrow" aria-hidden="true">→</span>
+          </a>
         </div>
-        {/* A list on phones, a grid of cards on wider screens */}
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {findings.map((f) => {
-            const { Icon, label, className, card } = STATUS[f.status];
-            return (
-              <li key={f.id} className={cn("relative rounded-xl border print:break-inside-avoid", card)}>
-                <a href={`#${f.section}`} className="flex h-full items-start gap-3 rounded-xl p-3 pr-9 hover:bg-muted/60">
-                  <Icon aria-hidden="true" className={cn("mt-0.5 size-5 shrink-0", className)} />
-                  <span className="flex-1">
-                    <span className="sr-only">{label}: </span>
-                    <span className="flex flex-wrap items-center gap-x-2">
-                      <span className="font-medium text-foreground">{f.label}</span>
-                      <span className={cn("text-xs font-semibold", className)} aria-hidden="true">{label}</span>
-                    </span>
-                    <span className="mt-0.5 block text-sm text-muted-foreground">{f.detail}</span>
-                  </span>
-                </a>
-                {f.term && <span className="absolute right-2 top-3"><Term id={f.term}><span className="sr-only">{f.label}</span></Term></span>}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    </Reveal>
+      )}
+      {/* Printing and "Save as PDF": every finding, as a list (hidden on screen and from screen readers) */}
+      <ul className="mt-2 hidden space-y-1 text-sm print:block" aria-hidden="true" data-print-findings>
+        {findings.map((f) => (
+          <li key={f.id}><span className="font-semibold">{STATUS[f.status].label}</span> · {f.label}: {f.detail}</li>
+        ))}
+      </ul>
+    </section>
   );
 }

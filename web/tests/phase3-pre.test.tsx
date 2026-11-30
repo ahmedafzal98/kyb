@@ -19,14 +19,15 @@ describe("other companies: same group first", () => {
       "117 other companies: 110 in the same group (Tesco), 7 outside it (4 active, 3 dissolved)");
   });
 
-  it("the bar puts the same group first in a calm colour; only dissolved companies outside the group warn", () => {
+  it("the bar puts the same group first in a calm colour; only dissolved companies outside the group stand out", () => {
     const { container } = render(<OtherCompaniesBar a={TESCO_LIKE} group="Tesco" />);
     const segments = [...container.querySelectorAll("[data-segment]")] as HTMLElement[];
     expect(segments.map((s) => s.dataset.segment)).toEqual(["group", "active", "dissolved"]);
-    expect(segments[0].style.background).toBe("var(--info-border)");
+    expect(segments[0].style.background).toBe("var(--tint-strong)");
     expect(segments[0].style.width).toBe(`${(110 / 117) * 100}%`);
-    // the 52 dissolved companies inside the group are not shown in a warning colour
-    expect(segments.filter((s) => s.style.background === "var(--medium)").map((s) => s.style.width)).toEqual([`${(3 / 117) * 100}%`]);
+    // the 52 dissolved companies inside the group are not singled out; risk colours are for risk only
+    expect(segments.filter((s) => s.style.background === "var(--midnight)").map((s) => s.style.width)).toEqual([`${(3 / 117) * 100}%`]);
+    expect(segments.some((s) => /--(low|medium|high)/.test(s.style.background))).toBe(false);
     expect(container).toHaveTextContent("same group (Tesco)");
     expect(container).toHaveTextContent("outside, dissolved");
   });
@@ -68,7 +69,7 @@ describe("mobile top bar", () => {
 
   it("the section tabs show how many red flags there are", () => {
     render(<ReportView report={{ ...LOW, red_flags: [{ code: "X", severity: "medium", points: 15, reason: "r", evidence: [] }] }} />);
-    expect(screen.getByRole("link", { name: "Red flags 1 red flags" })).toHaveAttribute("href", "#flags");
+    expect(screen.getByRole("link", { name: "Red flags 1 red flag" })).toHaveAttribute("href", "#flags");
   });
 
   it.each([
