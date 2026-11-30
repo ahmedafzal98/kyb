@@ -1,0 +1,149 @@
+{
+ "normal": {
+  "sentence": "Runs supermarkets and general stores selling mainly food, drink or tobacco. A public company since 1947, with its registered office in Welwyn Garden City.",
+  "sector": "Retail",
+  "sic": [
+   {
+    "code": "47110",
+    "official": "Retail sale in non-specialised stores with food, beverages or tobacco predominating",
+    "plain": "Runs supermarkets and general stores selling mainly food, drink or tobacco"
+   }
+  ],
+  "vague": false,
+  "dormant": false,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
+ "vague": {
+  "sentence": "It describes its work only in very general terms (“Provides other business support services”), so this doesn't tell you much about what it actually does. A private company since 2019, with its registered office in London.",
+  "sector": "Business support services",
+  "sic": [
+   {
+    "code": "82990",
+    "official": "Other business support service activities not elsewhere classified",
+    "plain": "Provides other business support services"
+   }
+  ],
+  "vague": true,
+  "dormant": false,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
+ "dormant": {
+  "sentence": "It says it is dormant: not trading. A private company since 2019, with its registered office in London.",
+  "sector": "Dormant",
+  "sic": [
+   {
+    "code": "99999",
+    "official": "Dormant Company",
+    "plain": "Is a dormant company"
+   }
+  ],
+  "vague": false,
+  "dormant": true,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
+ "no_sic": {
+  "sentence": "It hasn't given a business activity. A private company since 2019, with its registered office in London.",
+  "sector": null,
+  "sic": [],
+  "vague": false,
+  "dormant": false,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
+ "four_codes": {
+  "sentence": "Builds homes. A private company since 2019, with its registered office in London.",
+  "sector": "Construction",
+  "sic": [
+   {
+    "code": "41202",
+    "official": "Construction of domestic buildings",
+    "plain": "Builds homes"
+   },
+   {
+    "code": "43999",
+    "official": "Other specialised construction activities not elsewhere classified",
+    "plain": "Carries out other specialist building work"
+   },
+   {
+    "code": "68100",
+    "official": "Buying and selling of own real estate",
+    "plain": "Buys and sells property that it owns"
+   },
+   {
+    "code": "41201",
+    "official": "Construction of commercial buildings",
+    "plain": "Builds commercial buildings"
+   }
+  ],
+  "vague": false,
+  "dormant": false,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
+ "sic_2003": {
+  "sentence": "It uses an older (2003) business code: “Other business activities”. A private company since 2019, with its registered office in London.",
+  "sector": null,
+  "sic": [
+   {
+    "code": "7487",
+    "official": "Other business activities",
+    "plain": null
+   }
+  ],
+  "vague": false,
+  "dormant": false,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
+ "unknown": {
+  "sentence": "It gave a business code we do not recognise (12345). A private company since 2019, with its registered office in London.",
+  "sector": null,
+  "sic": [
+   {
+    "code": "12345",
+    "official": null,
+    "plain": null
+   }
+  ],
+  "vague": false,
+  "dormant": false,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
+ "previous_name": {
+  "sentence": "Runs restaurants licensed to sell alcohol. A private company since 2019, with its registered office in London. Previously called NGX TRADING LTD until September 2025.",
+  "sector": "Hotels and food",
+  "sic": [
+   {
+    "code": "56101",
+    "official": "Licensed restaurants",
+    "plain": "Runs restaurants licensed to sell alcohol"
+   }
+  ],
+  "vague": false,
+  "dormant": false,
+  "previous_name": {
+   "name": "NGX TRADING LTD",
+   "until": "2025-09-02"
+  },
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
+ "dissolved": {
+  "sentence": "Sells goods to the public by mail order or online. A private company set up in 2019, now dissolved, with its registered office in London.",
+  "sector": "Retail",
+  "sic": [
+   {
+    "code": "47910",
+    "official": "Retail sale via mail order houses or via Internet",
+    "plain": "Sells goods to the public by mail order or online"
+   }
+  ],
+  "vague": false,
+  "dormant": false,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ }
+}

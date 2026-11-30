@@ -56,6 +56,21 @@
   ],
   "dissolution": null
  },
+ "business": {
+  "sentence": "Runs supermarkets and general stores selling mainly food, drink or tobacco. A public company since 1947, with its registered office in Welwyn Garden City.",
+  "sector": "Retail",
+  "sic": [
+   {
+    "code": "47110",
+    "official": "Retail sale in non-specialised stores with food, beverages or tobacco predominating",
+    "plain": "Runs supermarkets and general stores selling mainly food, drink or tobacco"
+   }
+  ],
+  "vague": false,
+  "dormant": false,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
  "active_officers": [
   {
    "name": "TAYLOR, Christopher Jon",

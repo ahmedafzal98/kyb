@@ -45,7 +45,8 @@ describe.each(REPORTS)("the %s report", (_, report) => {
     expect(header.className).toMatch(/bg-midnight/);
     expect(within(header as HTMLElement).getByRole("heading", { level: 1 })).toHaveTextContent(report.company.company_name);
     const ids = [...container.querySelectorAll("section[id]")].map((s) => s.id);
-    expect(ids).toEqual(["verdict", "flags", "ownership", "people", "timeline", "sanctions", "summary", "watch"]);
+    // "What this company does" comes first, before the verdict (Round 14)
+    expect(ids).toEqual(["business", "verdict", "flags", "ownership", "people", "timeline", "sanctions", "summary", "watch"]);
     // The main column, then the side column
     const aside = screen.getByRole("complementary", { name: "More about this company" });
     for (const id of ["summary", "watch"]) expect(aside.querySelector(`#${id}`)).not.toBeNull();

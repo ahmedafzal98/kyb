@@ -4,6 +4,7 @@ import re
 from datetime import date, datetime, timezone
 
 from kyb import rules, sanctions, sic
+from kyb.business import describe_business
 from kyb.cache import ResponseCache
 from kyb.client import CompaniesHouseClient, api_settings
 from kyb.config import load_settings
@@ -233,6 +234,8 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
     return {
         "risk": assess(red_flags, summary, tree.root, officer_records),
         "company": summary,
+        # What the company says it does: information only, never part of the score
+        "business": describe_business(company, today),
         "active_officers": officer_records,
         "officer_check_notes": checks.notes,
         "total_officers": len(raw["officers"]),

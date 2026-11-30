@@ -98,8 +98,23 @@ export interface SanctionsMatch {
   matched_on: string;
 }
 
+/** What the company says it does (kyb/business.py). Information only: never part of the score. */
+export interface Business {
+  sentence: string;
+  /** From the main SIC code's section; null without a SIC 2007 code */
+  sector: string | null;
+  /** Up to four codes; the first is the main one. plain is null for old (2003) and unknown codes */
+  sic: { code: string; official: string | null; plain: string | null }[];
+  vague: boolean;
+  dormant: boolean;
+  previous_name: { name: string; until: string } | null;
+  source_note: string;
+}
+
 export interface Report {
   risk: { level: Level; score: number; explanation: string };
+  /** Missing from reports made before Round 14 */
+  business?: Business | null;
   company: {
     company_number: string;
     company_name: string;

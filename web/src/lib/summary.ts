@@ -16,6 +16,7 @@ export function summaryText(report: Report): string {
   const d = report.data_source;
   const lines = [
     `Company check: ${c.company_name} (company number ${c.company_number})`,
+    ...(report.business ? [`What it does: ${report.business.sentence} (${report.business.source_note})`] : []),
     `Risk: ${report.risk.level} (score ${report.risk.score} of 100; bands 0-24 Low, 25-49 Medium, 50+ High)`,
     ...(stop ? [hardStopText(stop, c)] : []),
     `Suggested next step: ${NEXT_STEP[verdict(report)]}`,

@@ -54,6 +54,15 @@
   "previous_company_names": [],
   "dissolution": null
  },
+ "business": {
+  "sentence": "It hasn't given a business activity. A limited partnership since 2016, with its registered office in Douglas.",
+  "sector": null,
+  "sic": [],
+  "vague": false,
+  "dormant": false,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
  "active_officers": [],
  "officer_check_notes": [],
  "total_officers": 0,

@@ -61,6 +61,21 @@
    "link": "https://find-and-update.company-information.service.gov.uk/company/16630719/filing-history/MzUwNTgzNDc0OWFkaXF6a2N4/document?format=pdf&download=0"
   }
  },
+ "business": {
+  "sentence": "Sells goods to the public by mail order or online. A private company set up in 2025, now dissolved, with its registered office in Cardiff.",
+  "sector": "Retail",
+  "sic": [
+   {
+    "code": "47910",
+    "official": "Retail sale via mail order houses or via Internet",
+    "plain": "Sells goods to the public by mail order or online"
+   }
+  ],
+  "vague": false,
+  "dormant": false,
+  "previous_name": null,
+  "source_note": "As described by the company to Companies House. Companies House does not check this."
+ },
  "active_officers": [
   {
    "name": "ASHRAF, Muhammad",

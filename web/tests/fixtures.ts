@@ -1,6 +1,12 @@
-import type { Flag, Report } from "@/lib/types";
+import type { Business, Flag, Report } from "@/lib/types";
+
+import CASES from "./fixtures/business_cases.json";
+
+/** "What this company does" for each kind of profile, made by the engine (scripts/make_web_fixtures.py). */
+export const BUSINESS = CASES as Record<string, Business>;
 
 const base: Report = {
+  business: BUSINESS.normal,
   risk: { level: "Low", score: 0, explanation: "Low risk: the company is 78 years old, its filings are up to date, and its ownership ends at a listed company." },
   company: {
     company_number: "00445790", company_name: "TESCO PLC", company_status: "active", type: "plc",
@@ -57,6 +63,7 @@ export const HIGH_HARD_STOP: Report = {
   ...base,
   risk: { level: "High", score: 15, explanation: "High risk: its status is 'dissolved' and Companies House moved it to its default address." },
   company: { ...base.company, company_number: "16630719", company_name: "ASHRAF ECOMMERCE LTD", company_status: "dissolved" },
+  business: BUSINESS.dissolved,
   red_flags: [
     flag("ADDRESS_ISSUE", "medium", 15, "Companies House moved the company to its default address; registered office address is in dispute"),
     flag("NOT_ACTIVE", "hard_stop", 0, "Company status is 'dissolved', not active", [{ field: "company_status", value: "dissolved" }]),

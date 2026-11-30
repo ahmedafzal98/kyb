@@ -1,7 +1,9 @@
 """Writes web/tests/fixtures/all_flags.json: one example of every flag the engine can
 raise, built with the real rule functions and made-up names. The website tests use it to
-check that every kind of flag and evidence renders. tests/test_web_fixtures.py fails if
-the file is out of date: run `.venv/bin/python scripts/make_web_fixtures.py` to refresh it.
+check that every kind of flag and evidence renders. Also writes business_cases.json: the
+"What this company does" result for each kind of profile, from kyb/business.py.
+tests/test_web_fixtures.py fails if either file is out of date: run
+`.venv/bin/python scripts/make_web_fixtures.py` to refresh them.
 """
 import json
 import sys
@@ -11,9 +13,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from kyb import rules  # noqa: E402
+from kyb.business import describe_business  # noqa: E402
 from kyb.thresholds import load_thresholds  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / "web" / "tests" / "fixtures" / "all_flags.json"
+BUSINESS_OUT = OUT.parent / "business_cases.json"
 TODAY = date(2026, 11, 27)
 
 
@@ -87,7 +91,28 @@ def build() -> list[dict]:
     return [f for f in flags if f]
 
 
+def build_business() -> dict[str, dict]:
+    """One "What this company does" result per case, with made-up profiles."""
+    base = {"type": "ltd", "date_of_creation": "2019-03-04", "company_status": "active",
+            "registered_office_address": {"locality": "LONDON"}}
+    cases = {
+        "normal": {"sic_codes": ["47110"], "type": "plc", "date_of_creation": "1947-11-27",
+                   "registered_office_address": {"locality": "WELWYN GARDEN CITY"}},
+        "vague": {"sic_codes": ["82990"]},
+        "dormant": {"sic_codes": ["99999"]},
+        "no_sic": {"sic_codes": []},
+        "four_codes": {"sic_codes": ["41202", "43999", "68100", "41201", "43210"]},
+        "sic_2003": {"sic_codes": ["7487"]},
+        "unknown": {"sic_codes": ["12345"]},
+        "previous_name": {"sic_codes": ["56101"], "previous_company_names": [
+            {"name": "NGX TRADING LTD", "effective_from": "2019-03-04", "ceased_on": "2025-09-02"}]},
+        "dissolved": {"sic_codes": ["47910"], "company_status": "dissolved"},
+    }
+    return {name: describe_business({**base, **profile}, TODAY) for name, profile in cases.items()}
+
+
 if __name__ == "__main__":
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(build(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Wrote {OUT}")
+    BUSINESS_OUT.write_text(json.dumps(build_business(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Wrote {OUT} and {BUSINESS_OUT}")

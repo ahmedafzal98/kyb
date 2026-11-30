@@ -1,3 +1,4 @@
+import { BusinessCard } from "./report/BusinessCard";
 import { FlagGroups } from "./report/FlagGroups";
 import { KeepDigging } from "./report/KeepDigging";
 import { OwnershipTree, TreeLegend, type TreeItem } from "./report/OwnershipTree";
@@ -183,6 +184,8 @@ export function ReportView({ report }: { report: Report }) {
           {c.date_of_cessation && <span className="text-muted-foreground">{ceasedLabel(c.company_status)} {formatDate(c.date_of_cessation)}</span>}
           <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">{companyTypeName(c.type)}</span>
         </div>
+        {/* What the company says it does: before the verdict, and never part of the score */}
+        {report.business && <BusinessCard business={report.business} />}
         <VerdictCard report={report} />
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_21.5rem]">
           <div className="min-w-0 space-y-6">
