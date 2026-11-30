@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { SITE } from "@/lib/site";
+
 /** The public address of this website, for link previews. KYB_SITE_URL; set it before
  * `npm run build`, because pages built ahead of time keep the value from the build. */
 export function siteUrl(): URL {
@@ -28,7 +30,7 @@ export function reportMetadata(company: { company_name: string; company_number: 
     description: REPORT_DESCRIPTION,
     robots: NO_INDEX,
     openGraph: {
-      title, description: REPORT_DESCRIPTION, type: "website", siteName: "UK Company Check",
+      title, description: REPORT_DESCRIPTION, type: "website", siteName: SITE.name, locale: "en_GB",
       ...(number ? { url: `/company/${encodeURIComponent(number)}` } : {}),
     },
     twitter: { card: "summary", title, description: REPORT_DESCRIPTION },

@@ -7,8 +7,13 @@ import Link from "next/link";
 
 import { ContactEmail, LegalPage, LegalSection } from "@/components/LegalPage";
 import { ICO_URL, SITE } from "@/lib/site";
+import { alternates } from "@/lib/seo";
 
-export const metadata: Metadata = { title: `Privacy policy · ${SITE.name}` };
+export const metadata: Metadata = {
+  title: `Privacy policy · ${SITE.name}`,
+  description: `What personal data ${SITE.name} keeps, why, and for how long: no accounts, no cookies, and no IP addresses in logs.`,
+  alternates: alternates("/privacy"),
+};
 
 export default function PrivacyPage() {
   const r = SITE.retention;

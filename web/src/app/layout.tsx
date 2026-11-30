@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 // next/font downloads the fonts at build time and serves them from this website: the
 // browser never contacts Google (the privacy policy says so)
@@ -9,7 +9,10 @@ import { Suspense } from "react";
 import { AppBar, AppBarShell } from "@/components/AppBar";
 import { MotionProvider } from "@/components/MotionProvider";
 import { SiteFooter } from "@/components/SiteFooter";
+import { cssColour } from "@/lib/brandColours";
 import { siteUrl } from "@/lib/metadata";
+import { HOME_DESCRIPTION } from "@/lib/seo";
+import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -17,9 +20,15 @@ const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-displ
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
-  title: "UK Company Check",
-  description: "Search a UK company and read a plain-English report built from Companies House data and the UK Sanctions List.",
+  title: SITE.name,
+  description: HOME_DESCRIPTION,
+  applicationName: SITE.name,
+  openGraph: { siteName: SITE.name, locale: "en_GB", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
+
+/** The browser's address bar and the installed app's title bar, in Midnight. */
+export const viewport: Viewport = { themeColor: cssColour("midnight") };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -9,12 +10,23 @@ import { ScanCard } from "@/components/home/ScanCard";
 import { HeroPill } from "@/components/LiveStatus";
 import { RecentSearches } from "@/components/RecentSearches";
 import { SearchBox } from "@/components/SearchBox";
+import { siteUrl } from "@/lib/metadata";
+import { HOME_DESCRIPTION, HOME_TITLE, alternates, homeJsonLd, jsonLdText, openGraph } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
+  alternates: alternates("/"),
+  openGraph: openGraph(HOME_TITLE, HOME_DESCRIPTION, "/"),
+};
 
 const delay = (seconds: number) => ({ "--delay": `${seconds}s` }) as CSSProperties;
 
 export default function Home() {
   return (
     <>
+      {/* Structured data for search engines: data, not a script that runs */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(homeJsonLd(siteUrl().origin)) }} />
       {/* The header sits on top of the hero (see AppBar), so the grid and glow run behind it */}
       {/* z-20: the suggestions list can hang over the sections below. Only the decoration is
           clipped, never the list. */}

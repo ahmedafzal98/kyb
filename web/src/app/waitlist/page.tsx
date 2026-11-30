@@ -4,9 +4,14 @@ import { Suspense } from "react";
 import { Page } from "@/components/Page";
 import { WaitlistForm } from "@/components/report/WaitlistForm";
 import { SITE } from "@/lib/site";
+import { alternates } from "@/lib/seo";
 import { PresetWaitlistForm, WAITLIST_PAGE_TITLE } from "@/components/WaitlistPreset";
 
-export const metadata: Metadata = { title: `Join the waitlist · ${SITE.name}` };
+export const metadata: Metadata = {
+  title: `Join the waitlist · ${SITE.name}`,
+  description: "Monitoring alerts, bulk checks and API access are coming soon. Join the waitlist and we will tell you when they start.",
+  alternates: alternates("/waitlist"),
+};
 
 /** The waitlist on its own page, for the home page's "Coming soon" band and the footer. The
  * same form as on a report page. */

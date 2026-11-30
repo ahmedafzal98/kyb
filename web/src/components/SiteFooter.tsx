@@ -3,6 +3,8 @@ import { Suspense } from "react";
 
 import { FooterStatus } from "./LiveStatus";
 import { LogoMark } from "./Logo";
+import { GUIDES } from "../../content";
+import { published } from "@/lib/seo";
 import { FOOTER_DISCLAIMER, OGL, SITE } from "@/lib/site";
 
 /** Only pages and sections that exist. Home sections are linked as "/#id", so they work
@@ -18,6 +20,8 @@ export const FOOTER_COLUMNS = [
     { href: "/#checks", text: "What we check" },
     { href: "/#quiz", text: "Spot the red flag" },
     { href: "/#faq", text: "Questions" },
+    // Only once a guide is published: drafts are never linked
+    ...(published(GUIDES).length ? [{ href: "/guides", text: "Guides" }] : []),
   ] },
   { title: "Legal", links: [
     { href: "/terms", text: "Terms of use" },

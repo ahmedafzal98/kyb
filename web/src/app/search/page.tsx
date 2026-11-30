@@ -5,8 +5,9 @@ import { Page } from "@/components/Page";
 import { SearchSkeleton } from "@/components/Skeletons";
 import { SearchResults } from "@/components/SearchResults";
 import { NO_INDEX } from "@/lib/metadata";
+import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Search · UK Company Check", robots: NO_INDEX };
+export const metadata: Metadata = { title: `Search · ${SITE.name}`, robots: NO_INDEX };
 
 /** The search field is in the top bar on this page. */
 export default function SearchPage(props: PageProps<"/search">) {

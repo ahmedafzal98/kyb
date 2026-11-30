@@ -4,8 +4,13 @@ import Link from "next/link";
 
 import { ContactEmail, LegalPage, LegalSection } from "@/components/LegalPage";
 import { OGL, SITE } from "@/lib/site";
+import { alternates } from "@/lib/seo";
 
-export const metadata: Metadata = { title: `Terms of use · ${SITE.name}` };
+export const metadata: Metadata = {
+  title: `Terms of use · ${SITE.name}`,
+  description: `The terms of use of ${SITE.name}: what the checks show, what they do not, and the public data they come from.`,
+  alternates: alternates("/terms"),
+};
 
 export default function TermsPage() {
   return (
