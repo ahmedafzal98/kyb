@@ -1,0 +1,37 @@
+# Keep secrets, local data and build junk out of every image.
+# Both images are built from the repository root.
+
+.git
+.github
+.venv
+.pytest_cache
+.cache
+.data
+backups
+design
+__pycache__
+**/__pycache__
+
+# Secrets (never baked into an image)
+.env
+.env.*
+!.env.production.example
+web/.env*
+
+# Downloaded sanctions list: mounted from the host, not copied into the image
+data/sanctions
+
+# Website build output and dependencies (rebuilt inside the image)
+web/node_modules
+web/.next
+web/tests
+web/coverage
+web/*.tsbuildinfo
+
+# Deployment files are not needed inside the images
+deploy
+DEPLOY.md
+Caddyfile
+docker-compose.yml
+Dockerfile.api
+Dockerfile.web

@@ -14,3 +14,9 @@ web/.next/
 
 # Design mockups, kept locally
 design/
+
+# Production settings for the server (never commit)
+.env.production
+
+# Database backups made by deploy/backup-sqlite.sh (contain hashed API keys)
+backups/

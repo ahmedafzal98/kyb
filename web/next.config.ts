@@ -13,6 +13,8 @@ const production = process.env.KYB_ENV?.trim().toLowerCase() === "production";
 export const RETENTION_LIMITS = readFileSync(join(process.cwd(), "..", "data", "retention.json"), "utf8");
 
 const nextConfig: NextConfig = {
+  // Self-contained server folder for the Docker image (see Dockerfile.web)
+  output: "standalone",
   env: { KYB_RETENTION_LIMITS: RETENTION_LIMITS },
   cacheComponents: true,
   partialPrefetching: true,

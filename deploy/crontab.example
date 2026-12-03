@@ -1,0 +1,19 @@
+# Scheduled jobs for the KYB server.
+# Install into ROOT's crontab, so the backup can read the data folders:
+#   sudo crontab -e        (then paste the lines below, and edit the folder path)
+# Check them with:  sudo crontab -l
+#
+# Change /home/ubuntu/KYB to the folder where the repository is cloned.
+# Logs hold status lines and counts only: no search text and no company data.
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Every day 03:10: delete data past the retention limits, and free disk space
+10 3 * * * /home/ubuntu/KYB/deploy/cleanup.sh >> /var/log/kyb-cleanup.log 2>&1
+
+# Every day 03:30: timestamped SQLite backup (keeps the newest 14, see BACKUP_KEEP)
+30 3 * * * /home/ubuntu/KYB/deploy/backup-sqlite.sh >> /var/log/kyb-backup.log 2>&1
+
+# Every Monday 04:00: refresh the UK Sanctions List and restart the API
+0 4 * * 1 /home/ubuntu/KYB/deploy/update-sanctions.sh >> /var/log/kyb-sanctions.log 2>&1

@@ -1,0 +1,21 @@
+# Caddy: automatic HTTPS for the domain in KYB_DOMAIN (set in .env.production, e.g. a DuckDNS name).
+# Caddy gets and renews the certificate itself; ports 80 and 443 must reach this server.
+
+{$KYB_DOMAIN} {
+	# Access log is OFF: there is no `log` directive, so Caddy writes no per-request line.
+	# (Search text and company numbers must not be stored. Errors still go to `docker compose logs caddy`.)
+
+	encode zstd gzip
+
+	# The API's public routes. /v1/* refuses every request without a valid X-API-Key;
+	# /health only shows the service status and the sanctions list date.
+	@api path /v1/* /health
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	# Everything else is the website
+	handle {
+		reverse_proxy web:3000
+	}
+}

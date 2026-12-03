@@ -1,0 +1,50 @@
+# syntax=docker/dockerfile:1
+# Next.js 16 website (web/), standalone output. Build from the repository root:
+#   docker build -f Dockerfile.web --build-arg KYB_SITE_URL=https://your-domain .
+
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-slim AS deps
+WORKDIR /app/web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+FROM node:${NODE_VERSION}-slim AS build
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    KYB_ENV=production
+# Baked into the pages at build time (link previews), so it must be set before the build
+ARG KYB_SITE_URL
+ENV KYB_SITE_URL=${KYB_SITE_URL}
+
+WORKDIR /app
+# next.config.ts reads ../data/retention.json at build time
+COPY data ./data
+WORKDIR /app/web
+COPY --from=deps /app/web/node_modules ./node_modules
+COPY web ./
+RUN npm run build
+
+FROM node:${NODE_VERSION}-slim AS runtime
+
+ARG APP_UID=10001
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000
+
+RUN groupadd --system --gid ${APP_UID} kyb \
+ && useradd --system --uid ${APP_UID} --gid kyb --no-create-home --shell /usr/sbin/nologin kyb
+
+WORKDIR /app/web
+COPY --from=build --chown=kyb:kyb /app/web/.next/standalone ./
+COPY --from=build --chown=kyb:kyb /app/web/.next/static ./.next/static
+COPY --from=build --chown=kyb:kyb /app/web/public ./public
+
+USER kyb
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"
+
+CMD ["node", "server.js"]

@@ -1,0 +1,89 @@
+# KYB production stack for one server (AWS EC2 t3.small: 2 GB RAM + 2 GB swap).
+#
+# Run from the repository folder, always with the production settings file:
+#   docker compose --env-file .env.production up -d --build
+#
+# Data survives rebuilds: the databases and the sanctions list are host folders
+# (./.data, ./.cache, ./data/sanctions), and Caddy's certificates are named volumes.
+# Never run `docker compose down -v` on the server: it deletes the named volumes.
+
+# Container logs go to journald, so the 30-day retention in deploy/setup-server.sh applies
+# to them too. `docker compose logs api` still works.
+x-logs: &logs
+  driver: journald
+  options:
+    tag: "kyb-{{.Name}}"
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  api:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: kyb-api:latest
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      KYB_ENV: production
+    volumes:
+      - ./.data:/app/.data
+      - ./.cache:/app/.cache
+      - ./data/sanctions:/app/data/sanctions
+    # Not published: only Caddy reaches it, over the compose network
+    expose:
+      - "8000"
+    mem_limit: 512m
+    memswap_limit: 512m
+    logging: *logs
+
+  web:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        KYB_SITE_URL: ${KYB_SITE_URL:?Set KYB_SITE_URL in .env.production}
+    image: kyb-web:latest
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      KYB_ENV: production
+      # Inside the compose network the website reaches the API by service name
+      KYB_API_URL: http://api:8000
+    expose:
+      - "3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 640m
+    memswap_limit: 640m
+    logging: *logs
+
+  caddy:
+    <<: *hardening
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      KYB_DOMAIN: ${KYB_DOMAIN:?Set KYB_DOMAIN in .env.production}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - api
+    mem_limit: 128m
+    memswap_limit: 128m
+    logging: *logs
+
+volumes:
+  caddy_data:
+  caddy_config:
