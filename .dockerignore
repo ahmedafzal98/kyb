@@ -15,7 +15,6 @@ __pycache__
 # Secrets (never baked into an image)
 .env
 .env.*
-!.env.production.example
 web/.env*
 
 # Downloaded sanctions list: mounted from the host, not copied into the image

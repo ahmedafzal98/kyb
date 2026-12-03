@@ -5,15 +5,15 @@
 # archives (default 14). Run as root from crontab, so it can read the data folder.
 #
 # The backups contain hashed API keys and the waitlist emails: keep them off shared storage.
-# .env.production is NOT in the backup; keep a separate copy of it somewhere safe.
+# .env.api and .env.web are NOT in the backup; keep separate copies of them somewhere safe.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-# BACKUP_KEEP from the environment, else from .env.production, else 14
+# BACKUP_KEEP from the environment, else from .env.api, else 14
 keep_from_file=""
-if [[ -f .env.production ]]; then
-  keep_from_file="$(sed -n 's/^BACKUP_KEEP=//p' .env.production | tail -n 1)"
+if [[ -f .env.api ]]; then
+  keep_from_file="$(sed -n 's/^BACKUP_KEEP=//p' .env.api | tail -n 1)"
 fi
 KEEP="${BACKUP_KEEP:-${keep_from_file:-14}}"
 if ! [[ "$KEEP" =~ ^[0-9]+$ ]] || (( KEEP < 1 )); then

@@ -1,7 +1,11 @@
 # KYB production stack for one server (AWS EC2 t3.small: 2 GB RAM + 2 GB swap).
 #
-# Run from the repository folder, always with the production settings file:
-#   docker compose --env-file .env.production up -d --build
+# Two settings files, one per container:
+#   .env.api  -> the api container only (Companies House key and API settings)
+#   .env.web  -> the web container (website settings and the website's API key)
+# Compose also reads .env.web for ${...} substitution (the domain and the site address),
+# so always pass it with --env-file:
+#   docker compose --env-file .env.web up -d --build
 #
 # Data survives rebuilds: the databases and the sanctions list are host folders
 # (./.data, ./.cache, ./data/sanctions), and Caddy's certificates are named volumes.
@@ -26,7 +30,8 @@ services:
       dockerfile: Dockerfile.api
     image: kyb-api:latest
     restart: unless-stopped
-    env_file: .env.production
+    # Only the API's own settings: the website never sees the Companies House key
+    env_file: .env.api
     environment:
       KYB_ENV: production
     volumes:
@@ -46,10 +51,11 @@ services:
       context: .
       dockerfile: Dockerfile.web
       args:
-        KYB_SITE_URL: ${KYB_SITE_URL:?Set KYB_SITE_URL in .env.production}
+        KYB_SITE_URL: ${KYB_SITE_URL:?Set KYB_SITE_URL in .env.web}
     image: kyb-web:latest
     restart: unless-stopped
-    env_file: .env.production
+    # Only website settings: no Companies House key here
+    env_file: .env.web
     environment:
       KYB_ENV: production
       # Inside the compose network the website reaches the API by service name
@@ -67,8 +73,9 @@ services:
     <<: *hardening
     image: caddy:2-alpine
     restart: unless-stopped
+    # Caddy gets the domain and nothing else (no settings file, no keys)
     environment:
-      KYB_DOMAIN: ${KYB_DOMAIN:?Set KYB_DOMAIN in .env.production}
+      KYB_DOMAIN: ${KYB_DOMAIN:?Set KYB_DOMAIN in .env.web}
     ports:
       - "80:80"
       - "443:443"

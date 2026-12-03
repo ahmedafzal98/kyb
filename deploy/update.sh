@@ -5,7 +5,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-COMPOSE=(docker compose --env-file .env.production)
+COMPOSE=(docker compose --env-file .env.web)
 
 echo "Pulling the latest code"
 git pull --ff-only origin main

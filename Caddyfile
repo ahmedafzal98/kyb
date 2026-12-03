@@ -1,4 +1,4 @@
-# Caddy: automatic HTTPS for the domain in KYB_DOMAIN (set in .env.production, e.g. a DuckDNS name).
+# Caddy: automatic HTTPS for the domain in KYB_DOMAIN (set in .env.web, e.g. a DuckDNS name).
 # Caddy gets and renews the certificate itself; ports 80 and 443 must reach this server.
 
 {$KYB_DOMAIN} {

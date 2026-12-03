@@ -4,7 +4,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-COMPOSE=(docker compose --env-file .env.production)
+COMPOSE=(docker compose --env-file .env.web)
 
 echo "Downloading the UK Sanctions List: $(date -Is)"
 "${COMPOSE[@]}" run --rm --no-deps api python main.py sanctions update

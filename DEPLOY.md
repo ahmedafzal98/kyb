@@ -20,7 +20,8 @@ on the server, or copied from your computer:
 
 | Path | What it is | How to get it on the server |
 |---|---|---|
-| `.env.production` | Secrets and settings (Companies House key, website API key, domain) | Created by `setup-server.sh` from `.env.production.example`, then filled in by hand. Never copy it into git. |
+| `.env.api` | API secrets and settings (Companies House key, backup count) | Created by `setup-server.sh` from `.env.api.example`, then filled in by hand. Never copy it into git. |
+| `.env.web` | Website settings, the website's API key, and the domain | Created by `setup-server.sh` from `.env.web.example`, then filled in by hand. Never copy it into git. |
 | `data/sanctions/` | The UK Sanctions List (`UK-Sanctions-List.xml`, `index.json`, `meta.json`) | Downloaded on the server with `deploy/update-sanctions.sh` (see section 3). Refreshed weekly by cron. |
 | `.data/` | SQLite databases: API keys (hashed), feedback, waitlist | Created on first use. A new server starts empty; do not copy the laptop copy unless you need its keys or data. |
 | `.cache/` | SQLite cache of Companies House responses (24 hours) | Created on first use. Never copy it. |
@@ -28,6 +29,9 @@ on the server, or copied from your computer:
 | Caddy certificates | Docker named volume `caddy_data` | Created automatically on first start. |
 
 The `.env` file on your computer is for local development and is not used on the server.
+
+The two settings files are split on purpose: the Companies House key is in `.env.api`, which only
+the API container reads. The website container reads `.env.web`, which has no Companies House key.
 
 ## 2. Server setup (once)
 
@@ -38,22 +42,22 @@ The `.env` file on your computer is for local development and is not used on the
    ```bash
    git clone https://github.com/ahmedafzal98/kyb.git ~/KYB
    cd ~/KYB
-   git checkout deploy-docker        # until it is merged into main
    sudo ./deploy/setup-server.sh
    ```
    The script installs Docker and the Compose plugin, adds 2 GB of swap, allows only ports
    22, 80 and 443 through `ufw`, keeps system logs (journald) for 30 days, and creates the
    host folders with the owner the containers use (UID 10001). It is safe to run again.
    Log out and back in afterwards so the `docker` group applies.
-3. **Settings.** Edit `.env.production`:
-   - `COMPANIES_HOUSE_API_KEY`: your Companies House key.
-   - `KYB_DOMAIN`: the DuckDNS name, without `https://`.
-   - `KYB_SITE_URL`: `https://` plus the same name. It is baked into the website at build time,
-     so set it before the first build.
-   - `KYB_API_KEY`: leave empty for now; it is filled in in step 5.
+3. **Settings.** Edit two files (both mode 600):
+   - `.env.api`: `COMPANIES_HOUSE_API_KEY`, your Companies House key.
+   - `.env.web`:
+     - `KYB_DOMAIN`: the DuckDNS name, without `https://`. Caddy reads it from here.
+     - `KYB_SITE_URL`: `https://` plus the same name. It is baked into the website at build time,
+       so set it before the first build.
+     - `KYB_API_KEY`: leave empty for now; it is filled in in step 5.
 
-   Keep the file at mode 600. `.env.production.example` lists every variable, and what is
-   secret is marked in it.
+   The `.env.api.example` and `.env.web.example` files list every variable, and what is secret
+   is marked in each.
 
 ## 3. Sanctions list
 
@@ -72,8 +76,8 @@ reply.
 
 ```bash
 cd ~/KYB
-docker compose --env-file .env.production build      # the website build takes a few minutes
-docker compose --env-file .env.production up -d
+docker compose --env-file .env.web build      # the website build takes a few minutes
+docker compose --env-file .env.web up -d
 ```
 
 The first build uses swap heavily. If the build is killed, check `free -h`, then run it again.
@@ -81,12 +85,12 @@ The first build uses swap heavily. If the build is killed, check `free -h`, then
 ## 5. Create the website's API key
 
 The website sends this key to the API. Create it once, put the printed value into
-`KYB_API_KEY` in `.env.production`, then restart the website:
+`KYB_API_KEY` in `.env.web`, then restart the website:
 
 ```bash
-docker compose --env-file .env.production run --rm --no-deps api python main.py apikey create website
-# copy the key shown, paste it into .env.production as KYB_API_KEY=...
-docker compose --env-file .env.production up -d web
+docker compose --env-file .env.web run --rm --no-deps api python main.py apikey create website
+# copy the key shown, paste it into .env.web as KYB_API_KEY=...
+docker compose --env-file .env.web up -d web
 ```
 
 The key is shown only once; the server keeps only its hash. If it is lost, create a new key
@@ -98,10 +102,10 @@ Run these on the server, then from your own computer:
 
 ```bash
 # Every service is running; api and web report "healthy"
-docker compose --env-file .env.production ps
+docker compose --env-file .env.web ps
 
 # The API is up and the sanctions list is loaded (available: true, published_on: ...)
-docker compose --env-file .env.production exec api python -c \
+docker compose --env-file .env.web exec api python -c \
   "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/health').read().decode())"
 
 # Only ports 22, 80 and 443 listen on the public address
@@ -118,7 +122,7 @@ curl -m 5 http://YOUR.SERVER.IP:8000/health || echo "port 8000 is closed, as int
 curl -sI http://yourname.duckdns.org/            # redirects to https://
 ```
 
-The access log is off: after a few requests, `docker compose --env-file .env.production logs --tail 20 caddy`
+The access log is off: after a few requests, `docker compose --env-file .env.web logs --tail 20 caddy`
 should show no request lines. Only errors and start-up messages appear there.
 
 ## 7. Updating
@@ -147,24 +151,24 @@ Plain `down` and `up` are safe.
 ### Restoring a backup
 
 ```bash
-sudo docker compose --env-file .env.production stop api web   # run from ~/KYB
+sudo docker compose --env-file .env.web stop api web   # run from ~/KYB
 sudo tar -xzf backups/kyb-YYYYmmdd-HHMMSS.tar.gz -C .data      # overwrites the databases
 sudo chown -R 10001:10001 .data
-docker compose --env-file .env.production up -d api web
+docker compose --env-file .env.web up -d api web
 ```
 
-Keep a copy of `.env.production` somewhere else. The backups do not contain it.
+Keep a copy of `.env.api` and `.env.web` somewhere else. The backups do not contain them.
 
 ## Troubleshooting
 
-- **`api` keeps restarting:** `docker compose --env-file .env.production logs --tail 50 api`.
-  The usual cause is an empty `COMPANIES_HOUSE_API_KEY` (production refuses to start without it).
+- **`api` keeps restarting:** `docker compose --env-file .env.web logs --tail 50 api`.
+  The usual cause is an empty `COMPANIES_HOUSE_API_KEY` in `.env.api` (production refuses to start without it).
 - **`web` restarts:** it refuses to start if `KYB_API_URL`, `KYB_API_KEY` or `KYB_SITE_URL` is
-  empty in production. Check `.env.production`, then `up -d web`.
+  empty in production. Check `.env.web`, then `up -d web`.
 - **No certificate:** the DNS name must point at this server, and ports 80 and 443 must be
   open to the internet. `docker compose logs caddy` shows the ACME error.
 - **Build killed or very slow:** check `free -h` and `swapon --show`. The 2 GB swap from
   `setup-server.sh` must be active.
-- **Container logs:** follow them with `docker compose --env-file .env.production logs -f api`.
+- **Container logs:** follow them with `docker compose --env-file .env.web logs -f api`.
   The containers write to journald, which keeps them for 30 days (`journalctl -u docker` shows
   the Docker daemon's own messages).
