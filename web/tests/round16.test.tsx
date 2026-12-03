@@ -55,7 +55,7 @@ describe("disqualified directors: wording", () => {
     expect(line.text).toMatch(/^Possible match: same name and birth month\/year\./);
     expect(line.text).toContain("1 Mar 2020");
     expect(line.text).toContain("1 Mar 2030");
-    expect(line.text).toContain("section 6");
+    expect(line.text).toContain("unfit conduct as a director of an insolvent company (CDDA 1986, s6)");
     expect(line.text).toContain("born May 1970");
     expect(line.link?.href).toBe("https://find-and-update.company-information.service.gov.uk/disqualified-officers/natural/abc123");
     for (const code of ["DIRECTOR_DISQUALIFIED", "DIRECTOR_PREVIOUSLY_DISQUALIFIED"]) {

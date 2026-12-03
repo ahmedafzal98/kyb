@@ -56,7 +56,7 @@ def test_current_disqualification_is_high_with_dates_reason_and_link():
     reason = flag["reason"]
     assert "possible match: same name and birth month/year" in reason
     assert "2020-03-01" in reason and "2030-03-01" in reason
-    assert "Company Directors Disqualification Act 1986, section 6" in reason
+    assert "unfit conduct as a director of an insolvent company (CDDA 1986, s6), by undertaking" in reason
     assert "https://find-and-update.company-information.service.gov.uk/disqualified-officers/natural/abc123" in reason
     assert "same person" not in reason
     case = flag["evidence"][0]
@@ -102,9 +102,16 @@ def test_api_error_marks_check_as_not_done():
     assert checks.summary["checked"] is False and checks.flags == []
 
 
-def test_reason_text_without_undertaking():
-    assert reason_text({"reason": {"act": "company-directors-disqualification-act-1986", "section": "2"}}) == \
-        "Company Directors Disqualification Act 1986, section 2 (conviction of an indictable offence)"
+def test_reason_text_shows_the_act_section_next_to_the_plain_text():
+    cdda = "company-directors-disqualification-act-1986"
+    assert reason_text({"reason": {"act": cdda, "section": "2"}}) == \
+        "conviction of an indictable offence (CDDA 1986, s2)"
+    # A section without a plain-English description still shows its reference
+    assert reason_text({"reason": {"act": cdda, "section": "9A"}}) == \
+        "Company Directors Disqualification Act 1986 (CDDA 1986, s9A)"
+    assert reason_text({"reason": {"act": "company-directors-disqualification-northern-ireland-order-2002",
+                                   "article": "9"}}) == \
+        "Company Directors Disqualification (Northern Ireland) Order 2002 (CDDO (NI) 2002, art9)"
 
 
 def test_report_includes_flag_and_summary():

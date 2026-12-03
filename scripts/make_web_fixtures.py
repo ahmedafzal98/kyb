@@ -59,8 +59,8 @@ def build() -> list[dict]:
                     "date_of_birth": {"year": 1970, "month": 5}, "register_name": "Jane Anne SMITH",
                     "officer_id": "abc123", "match_basis": rules.MATCH_BASIS,
                     "url": rules.DISQUALIFIED_URL.format("abc123")}
-    period = {"from": "2020-03-01", "reason": "Company Directors Disqualification Act 1986, section 6 "
-              "(unfit conduct as a director of an insolvent company), by undertaking",
+    period = {"from": "2020-03-01", "reason": "unfit conduct as a director of an insolvent company "
+              "(CDDA 1986, s6), by undertaking",
               "company_names": ["FAILED TRADING LTD"]}
     profile = {"company_status": "dissolved", "date_of_creation": "2026-08-01",
                "accounts": {"overdue": True}, "confirmation_statement": {"overdue": True},

@@ -32,20 +32,32 @@ SECTIONS = {
 }
 
 
+# Short forms for the reference shown next to the plain text, as in "(CDDA 1986, s6)"
+SHORT_ACTS = {
+    CDDA: "CDDA 1986",
+    "company-directors-disqualification-northern-ireland-order-2002": "CDDO (NI) 2002",
+}
+
+
 def _words(text: str) -> str:
     return text.replace("-", " ").capitalize()
 
 
 def reason_text(item: dict) -> str:
-    """'Company Directors Disqualification Act 1986, section 6 (unfit conduct ...), by undertaking'."""
+    """Plain text with the Act section next to it:
+    'unfit conduct as a director of an insolvent company (CDDA 1986, s6), by undertaking'."""
     reason = section(item, "reason")
     act = reason.get("act")
+    article = bool(reason.get("article"))
     number = str(reason.get("section") or reason.get("article") or "").strip()
-    parts = [ACTS.get(act, _words(act)) if act else ""]
+    long_name = ACTS.get(act, _words(act)) if act else ""
     if number:
-        parts.append(f"{'article' if reason.get('article') else 'section'} {number}"
-                     + (f" ({SECTIONS[number]})" if act in (None, CDDA) and number in SECTIONS else ""))
-    text = ", ".join(p for p in parts if p)
+        plain = SECTIONS[number] if act in (None, CDDA) and number in SECTIONS and not article else long_name
+        short = SHORT_ACTS.get(act, long_name) if act else ""
+        ref = ", ".join(p for p in (short, f"{'art' if article else 's'}{number}") if p)
+        text = f"{plain} ({ref})" if plain else ref
+    else:
+        text = long_name
     if item.get("undertaken_on"):
         text += (", " if text else "") + "by undertaking"
     return text

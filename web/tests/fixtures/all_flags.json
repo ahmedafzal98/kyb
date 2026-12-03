@@ -636,7 +636,7 @@
   "code": "DIRECTOR_DISQUALIFIED",
   "severity": "high",
   "points": 50,
-  "reason": "A director (Jane Anne SMITH) is a possible match: same name and birth month/year with Jane Anne SMITH on the Companies House disqualified directors register: disqualified from 2020-03-01 until 2030-03-01 (Company Directors Disqualification Act 1986, section 6 (unfit conduct as a director of an insolvent company), by undertaking); see https://find-and-update.company-information.service.gov.uk/disqualified-officers/natural/abc123; a person must confirm",
+  "reason": "A director (Jane Anne SMITH) is a possible match: same name and birth month/year with Jane Anne SMITH on the Companies House disqualified directors register: disqualified from 2020-03-01 until 2030-03-01 (unfit conduct as a director of an insolvent company (CDDA 1986, s6), by undertaking); see https://find-and-update.company-information.service.gov.uk/disqualified-officers/natural/abc123; a person must confirm",
   "evidence": [
    {
     "field": "disqualification",
@@ -655,7 +655,7 @@
      "disqualifications": [
       {
        "from": "2020-03-01",
-       "reason": "Company Directors Disqualification Act 1986, section 6 (unfit conduct as a director of an insolvent company), by undertaking",
+       "reason": "unfit conduct as a director of an insolvent company (CDDA 1986, s6), by undertaking",
        "company_names": [
         "FAILED TRADING LTD"
        ],
@@ -671,7 +671,7 @@
   "code": "DIRECTOR_PREVIOUSLY_DISQUALIFIED",
   "severity": "medium",
   "points": 15,
-  "reason": "A director (Jane Anne SMITH) is a possible match: same name and birth month/year with Jane Anne SMITH on the Companies House disqualified directors register: disqualified from 2020-03-01 until 2024-03-01 (Company Directors Disqualification Act 1986, section 6 (unfit conduct as a director of an insolvent company), by undertaking); see https://find-and-update.company-information.service.gov.uk/disqualified-officers/natural/abc123; a person must confirm",
+  "reason": "A director (Jane Anne SMITH) is a possible match: same name and birth month/year with Jane Anne SMITH on the Companies House disqualified directors register: disqualified from 2020-03-01 until 2024-03-01 (unfit conduct as a director of an insolvent company (CDDA 1986, s6), by undertaking); see https://find-and-update.company-information.service.gov.uk/disqualified-officers/natural/abc123; a person must confirm",
   "evidence": [
    {
     "field": "disqualification",
@@ -690,7 +690,7 @@
      "disqualifications": [
       {
        "from": "2020-03-01",
-       "reason": "Company Directors Disqualification Act 1986, section 6 (unfit conduct as a director of an insolvent company), by undertaking",
+       "reason": "unfit conduct as a director of an insolvent company (CDDA 1986, s6), by undertaking",
        "company_names": [
         "FAILED TRADING LTD"
        ],
