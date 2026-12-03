@@ -166,7 +166,7 @@ export function keyFindings(report: Report): Finding[] {
   if (register) {
     const disqualified = line("disqualified", "Disqualified directors", "people",
       ["DIRECTOR_DISQUALIFIED", "DIRECTOR_PREVIOUSLY_DISQUALIFIED"],
-      `None found (${countText(register.people_checked, "person", "people")} checked)`);
+      `None found (${countText(register.people_checked, "name", "names")} checked)`);
     if (!register.checked && disqualified.status === "pass") {
       disqualified.status = "warn";
       disqualified.detail = "Not checked: the register could not be searched";

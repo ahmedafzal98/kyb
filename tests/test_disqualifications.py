@@ -32,7 +32,11 @@ def record(until):
 class RegisterClient:
     def __init__(self, items=(), detail=None, error=False):
         self.items, self.detail, self.error = list(items), detail, error
-        self.searches, self.details = [], []
+        self.searches, self.details, self.corporate_details = [], [], []
+
+    def get_disqualified_corporate_officer(self, officer_id):
+        self.corporate_details.append(officer_id)
+        return self.detail
 
     def search_disqualified_officers(self, name, limit=20):
         if self.error:
@@ -89,10 +93,10 @@ def test_director_who_is_also_an_owner_is_searched_once():
     assert checks.summary == {"checked": True, "people_checked": 1, "notes": []}
 
 
-def test_secretaries_corporate_directors_and_people_without_birth_date_are_skipped():
+def test_secretaries_and_people_without_birth_date_are_skipped():
     client = RegisterClient([])
     run(client, officers=[{**DIRECTOR, "officer_role": "secretary"},
-                          {"name": "ACME LTD", "officer_role": "corporate-director"},
+                          {"name": "ACME LTD", "officer_role": "corporate-secretary"},
                           {**DIRECTOR, "date_of_birth": None}])
     assert client.searches == []
 
@@ -123,3 +127,77 @@ def test_report_includes_flag_and_summary():
     assert "DIRECTOR_DISQUALIFIED" in [f["code"] for f in report["red_flags"]]
     assert report["disqualifications"]["checked"] is True
     assert report["risk"]["level"] == "High"
+
+
+# ---------- Corporate directors and corporate owners ----------
+
+CORPORATE_DIRECTOR = {"name": "ACME HOLDINGS LIMITED", "officer_role": "corporate-director"}
+CORPORATE_OWNER = {"name": "Acme Holdings Ltd", "kind": "corporate-entity-person-with-significant-control"}
+
+
+def company_hit(title="ACME HOLDINGS LTD", officer_id="corp9"):
+    return {"title": title, "kind": "searchresults#disqualified-officer",
+            "links": {"self": f"/disqualified-officers/corporate/{officer_id}"}}
+
+
+def company_record(until):
+    return {"name": "ACME HOLDINGS LTD", "company_number": "01234567", "disqualifications": [{
+        "disqualified_from": "2023-01-01", "disqualified_until": until,
+        "reason": {"act": "company-directors-disqualification-act-1986", "section": "8"},
+        "company_names": ["ACME TRADING LTD"]}]}
+
+
+def test_corporate_director_current_match_says_same_name_only():
+    client = RegisterClient([company_hit()], company_record("2031-01-01"))
+    [flag] = run(client, officers=[CORPORATE_DIRECTOR]).flags
+    assert (flag["code"], flag["points"]) == ("DIRECTOR_DISQUALIFIED", 50)
+    assert "possible match: same name with" in flag["reason"]
+    assert "birth" not in flag["reason"]
+    assert "(CDDA 1986, s8)" in flag["reason"]
+    assert "https://find-and-update.company-information.service.gov.uk/disqualified-officers/corporate/corp9" \
+        in flag["reason"]
+    value = flag["evidence"][0]["value"]
+    assert (value["role"], value["subject_kind"], value["match_basis"]) == \
+        ("a corporate director", "company", "possible match: same name")
+    assert client.corporate_details == ["corp9"] and client.details == []
+
+
+def test_corporate_owner_ended_disqualification_is_medium():
+    checks = run(RegisterClient([company_hit()], company_record("2024-01-01")), officers=[],
+                 pscs=[CORPORATE_OWNER])
+    [flag] = checks.flags
+    assert (flag["code"], flag["severity"], flag["points"]) == ("DIRECTOR_PREVIOUSLY_DISQUALIFIED", "medium", 15)
+    assert flag["evidence"][0]["value"]["role"] == "a corporate owner"
+
+
+def test_disqualification_with_no_end_date_counts_as_current():
+    sanctioned = company_record(None)
+    sanctioned["disqualifications"][0]["reason"] = {"act": "company-directors-disqualification-act-1986",
+                                                    "section": "3A"}
+    [flag] = run(RegisterClient([company_hit()], sanctioned), officers=[CORPORATE_DIRECTOR]).flags
+    assert flag["code"] == "DIRECTOR_DISQUALIFIED"
+    assert "until no end date given" in flag["reason"] and "(CDDA 1986, s3A)" in flag["reason"]
+    [person_flag] = run(RegisterClient([hit()], record(None))).flags
+    assert person_flag["code"] == "DIRECTOR_DISQUALIFIED"
+
+
+def test_company_name_must_match_exactly_after_normalising():
+    client = RegisterClient([company_hit("ACME HOLDINGS (UK) LTD"), company_hit("ACME LTD")],
+                            company_record("2031-01-01"))
+    assert run(client, officers=[CORPORATE_DIRECTOR]).flags == []
+    assert client.corporate_details == []
+
+
+def test_person_register_entries_are_ignored_for_a_company_and_the_reverse():
+    # A person's entry with the company's name, and a company's entry with the person's name
+    company_side = RegisterClient([hit(title="ACME HOLDINGS LIMITED")], company_record("2031-01-01"))
+    assert run(company_side, officers=[CORPORATE_DIRECTOR]).flags == []
+    person_side = RegisterClient([company_hit(title="John Paul SMITH")], record("2030-03-01"))
+    assert run(person_side).flags == []
+
+
+def test_corporate_director_that_is_also_an_owner_is_searched_once():
+    client = RegisterClient([])
+    checks = run(client, officers=[CORPORATE_DIRECTOR], pscs=[CORPORATE_OWNER])
+    assert client.searches == ["ACME HOLDINGS LIMITED"]
+    assert checks.summary["people_checked"] == 1

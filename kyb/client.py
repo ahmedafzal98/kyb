@@ -257,3 +257,7 @@ class CompaniesHouseClient:
     def get_disqualified_officer(self, officer_id: str) -> dict | None:
         """A disqualified person's record, with every disqualification, or None on 404."""
         return self._get(f"/disqualified-officers/natural/{officer_id}")
+
+    def get_disqualified_corporate_officer(self, officer_id: str) -> dict | None:
+        """A disqualified company's record, with every disqualification, or None on 404."""
+        return self._get(f"/disqualified-officers/corporate/{officer_id}")

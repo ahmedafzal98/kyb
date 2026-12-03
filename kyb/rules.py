@@ -681,7 +681,11 @@ def all_directors_overseas(officers: list[dict], foreign_owner: bool = False) ->
 # ---------- Disqualified directors ----------
 
 DISQUALIFIED_URL = "https://find-and-update.company-information.service.gov.uk/disqualified-officers/natural/{}"
+DISQUALIFIED_CORPORATE_URL = ("https://find-and-update.company-information.service.gov.uk/"
+                              "disqualified-officers/corporate/{}")
 MATCH_BASIS = "possible match: same name and birth month/year"
+# Companies have no birth date, so only the name can be compared
+MATCH_BASIS_COMPANY = "possible match: same name"
 
 
 def _disqualification_text(case: dict, periods: list[dict]) -> str:
@@ -689,7 +693,7 @@ def _disqualification_text(case: dict, periods: list[dict]) -> str:
         f"disqualified from {p.get('from') or 'an unknown date'} until {p.get('until') or 'no end date given'}"
         + (f" ({p['reason']})" if p.get("reason") else "")
         for p in periods)
-    return (f"{case['role'].capitalize()} ({case.get('display_name') or case['name']}) is a {MATCH_BASIS} with "
+    return (f"{case['role'].capitalize()} ({case.get('display_name') or case['name']}) is a {case.get('match_basis') or MATCH_BASIS} with "
             f"{case['register_name']} on the Companies House disqualified directors register: "
             f"{spans}; see {case['url']}; a person must confirm")
 

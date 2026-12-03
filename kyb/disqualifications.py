@@ -1,9 +1,11 @@
-"""Disqualified directors check: active directors and individual owners (PSCs) against the
-Companies House disqualified directors register.
+"""Disqualified directors check: active directors and owners (PSCs), people and companies,
+against the Companies House disqualified directors register.
 
-A register entry is a candidate only when the name matches (after normalising) AND the birth
-month and year agree. A name-only match is never flagged. Even a candidate is only a possible
-match: the register gives no identifier that links it to an officer or owner record.
+For a person, a register entry is a candidate only when the name matches (after normalising)
+AND the birth month and year agree; a name-only match is never flagged. A company has no birth
+date, so its entry is a candidate when the normalised company name is exactly the same. Even a
+candidate is only a possible match: the register gives no identifier that links it to an
+officer or owner record.
 """
 import re
 from datetime import date
@@ -14,6 +16,8 @@ from kyb.profile import parse_date, section
 from kyb.thresholds import load_thresholds
 
 NATURAL_LINK = re.compile(r"/disqualified-officers/natural/([\w-]+)")
+CORPORATE_LINK = re.compile(r"/disqualified-officers/corporate/([\w-]+)")
+CORPORATE_PSC_KINDS = ("corporate-entity-", "legal-person-")
 
 CDDA = "company-directors-disqualification-act-1986"
 ACTS = {
@@ -80,29 +84,42 @@ class DisqualificationChecks:
         self.limits = limits or load_thresholds()["disqualifications"]
         self.flags: list[dict] = []
         self.notes: list[str] = []
-        people = self._people(officers, pscs)
+        subjects = self._people(officers, pscs) + self._companies(officers, pscs)
         checked = True
-        for person in people:
+        for subject in subjects:
             try:
-                self._check(person)
+                if subject["kind"] == "company":
+                    self._check_company(subject)
+                else:
+                    self._check(subject)
             except CompaniesHouseError as e:
                 checked = False
                 self.notes.append(f"The disqualified directors register could not be searched: {e}")
                 break
-        self.summary = {"checked": checked, "people_checked": len(people), "notes": self.notes}
+        # "people_checked" counts every name searched, companies included
+        self.summary = {"checked": checked, "people_checked": len(subjects), "notes": self.notes}
+
+    @staticmethod
+    def _merge(found: list[dict], subject: dict, same) -> None:
+        """Add a subject, or add its role to the one already there: one search each."""
+        existing = next((s for s in found if same(s, subject)), None)
+        if existing is None:
+            found.append(subject)
+        elif subject["role"] not in existing["role"]:
+            existing["role"] += f" and {subject['role']}"
 
     @staticmethod
     def _people(officers: list[dict], pscs: list[dict]) -> list[dict]:
         """Directors and individual owners, each person once. Without a birth month and year
         a match could never be more than name-only, so there is nothing to search."""
         candidates = [
-            {"name": o.get("name"), "query": sanctions.companies_house_name(o.get("name")),
+            {"kind": "person", "name": o.get("name"), "query": sanctions.companies_house_name(o.get("name")),
              "role": "an LLP member" if rules.is_llp_member(o) else "a director",
              "date_of_birth": o.get("date_of_birth")}
             for o in officers
             if rules.is_director(o) and not rules.is_corporate(o) and not o.get("resigned_on")
         ] + [
-            {"name": p.get("name"), "query": p.get("name"), "role": "an owner",
+            {"kind": "person", "name": p.get("name"), "query": p.get("name"), "role": "an owner",
              "date_of_birth": p.get("date_of_birth")}
             for p in pscs
             if (p.get("kind") or "").startswith("individual") and not p.get("ceased_on")
@@ -111,13 +128,28 @@ class DisqualificationChecks:
         for person in candidates:
             if not all(_birth(section(person, "date_of_birth"))) or not rules.person_name_key(person["name"]):
                 continue
-            same = next((p for p in people if rules.same_person(p, person)), None)
-            if same:
-                if person["role"] not in same["role"]:
-                    same["role"] += f" and {person['role']}"
-                continue
-            people.append(person)
+            DisqualificationChecks._merge(people, person, rules.same_person)
         return people
+
+    @staticmethod
+    def _companies(officers: list[dict], pscs: list[dict]) -> list[dict]:
+        """Corporate directors and company or legal-person owners, each name once."""
+        candidates = [
+            {"kind": "company", "name": o.get("name"), "query": o.get("name"),
+             "role": "a corporate LLP member" if rules.is_llp_member(o) else "a corporate director"}
+            for o in officers
+            if rules.is_director(o) and rules.is_corporate(o) and not o.get("resigned_on")
+        ] + [
+            {"kind": "company", "name": p.get("name"), "query": p.get("name"), "role": "a corporate owner"}
+            for p in pscs
+            if (p.get("kind") or "").startswith(CORPORATE_PSC_KINDS) and not p.get("ceased_on")
+        ]
+        companies: list[dict] = []
+        for company in candidates:
+            company["key"] = sanctions.normalise_name(company["name"], person=False)
+            if company["key"]:
+                DisqualificationChecks._merge(companies, company, lambda a, b: a["key"] == b["key"])
+        return companies
 
     def _check(self, person: dict) -> None:
         key = rules.person_name_key(person["name"])
@@ -129,16 +161,31 @@ class DisqualificationChecks:
                 continue
             if _birth(item.get("date_of_birth")) != born:
                 continue  # name only: never flagged
-            self._flag(person, match[1], item)
+            record = self.client.get_disqualified_officer(match[1]) or {}
+            born_on = {"year": born[0], "month": born[1]}
+            self._flag(person, item, record, {
+                "date_of_birth": born_on, "officer_id": match[1], "match_basis": rules.MATCH_BASIS,
+                "url": rules.DISQUALIFIED_URL.format(match[1])})
 
-    def _flag(self, person: dict, officer_id: str, item: dict) -> None:
-        record = self.client.get_disqualified_officer(officer_id) or {}
+    def _check_company(self, company: dict) -> None:
+        items = self.client.search_disqualified_officers(company["query"], self.limits["search_results"])
+        for item in items:
+            match = CORPORATE_LINK.fullmatch(section(item, "links").get("self") or "")
+            if not match or sanctions.normalise_name(item.get("title"), person=False) != company["key"]:
+                continue
+            record = self.client.get_disqualified_corporate_officer(match[1]) or {}
+            self._flag(company, item, record, {
+                "officer_id": match[1], "match_basis": rules.MATCH_BASIS_COMPANY,
+                "url": rules.DISQUALIFIED_CORPORATE_URL.format(match[1])})
+
+    def _flag(self, subject: dict, item: dict, record: dict, details: dict) -> None:
         periods = []
         for d in record.get("disqualifications") or []:
             until = parse_date(d.get("disqualified_until"))
             periods.append({
                 "from": d.get("disqualified_from"),
                 "until": d.get("disqualified_until"),
+                # No end date (such as a sanctions disqualification, s3A) counts as in force
                 "current": until is None or until >= self.today,
                 "reason": reason_text(d),
                 "company_names": d.get("company_names") or [],
@@ -146,15 +193,12 @@ class DisqualificationChecks:
         if not periods:
             return
         case = {
-            "name": person["name"],
-            "display_name": person["query"],
-            "role": person["role"],
-            "date_of_birth": {"year": _birth(section(person, "date_of_birth"))[0],
-                              "month": _birth(section(person, "date_of_birth"))[1]},
+            "name": subject["name"],
+            "display_name": subject["query"],
+            "role": subject["role"],
+            "subject_kind": subject["kind"],
             "register_name": item.get("title"),
-            "officer_id": officer_id,
-            "match_basis": rules.MATCH_BASIS,
-            "url": rules.DISQUALIFIED_URL.format(officer_id),
+            **details,
             "disqualifications": periods,
         }
         if any(p["current"] for p in periods):

@@ -7,6 +7,13 @@ function values(flag: Flag): Values[] {
   return flag.evidence.map((e) => (typeof e.value === "object" && e.value ? (e.value as Values) : { value: e.value }));
 }
 
+/** What was compared: companies have no birth date, so only their name. */
+function disqualifiedBasis(f: Flag): string {
+  const kinds = new Set(f.evidence.map((e) => (e.value as Record<string, unknown> | null)?.subject_kind === "company"));
+  if (kinds.size > 1) return "same name, and birth month/year for people";
+  return kinds.has(true) ? "same name" : "same name and birth month/year";
+}
+
 function count(n: number, one: string, many: string): string {
   return n === 1 ? one : many.replace("{}", String(n));
 }
@@ -118,8 +125,8 @@ const HEADLINES: Record<string, (f: Flag) => string> = {
     return `The UK Sanctions List gives ${whose} (entry ${byNumber.list_entry_id}); a person must confirm`;
   },
   SANCTIONS_POSSIBLE_MATCH: (f) => `${count(f.evidence.length, "A possible match", "{} possible matches")} on the UK Sanctions List; a person must confirm`,
-  DIRECTOR_DISQUALIFIED: (f) => `${count(f.evidence.length, "Possible match", "{} possible matches")} for a currently disqualified director: same name and birth month/year`,
-  DIRECTOR_PREVIOUSLY_DISQUALIFIED: (f) => `${count(f.evidence.length, "Possible match", "{} possible matches")} for a director whose disqualification ended: same name and birth month/year`,
+  DIRECTOR_DISQUALIFIED: (f) => `${count(f.evidence.length, "Possible match", "{} possible matches")} for a currently disqualified director: ${disqualifiedBasis(f)}`,
+  DIRECTOR_PREVIOUSLY_DISQUALIFIED: (f) => `${count(f.evidence.length, "Possible match", "{} possible matches")} for a director whose disqualification ended: ${disqualifiedBasis(f)}`,
   REGULATED_SIC: () => "It lists a financial services activity",
   HIGH_RISK_ACTIVITY: () => "It lists a higher-risk activity",
   CASH_INTENSIVE_ACTIVITY: () => "It lists a cash-intensive activity",

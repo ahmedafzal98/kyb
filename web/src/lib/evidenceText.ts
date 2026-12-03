@@ -180,7 +180,7 @@ function disqualificationLines(v: Values): EvidenceLine[] {
       ? ` Companies named: ${(p.company_names as string[]).map(tidyTitle).join(", ")}.` : "";
     const until = has(p.until) ? formatDate(str(p.until)) : "no end date given";
     return {
-      text: `Possible match: same name and birth month/year. ${who} matches ${str(v.register_name)} on the ` +
+      text: `${v.subject_kind === "company" ? "Possible match: same name" : "Possible match: same name and birth month/year"}. ${who} matches ${str(v.register_name)} on the ` +
         `disqualified directors register, disqualified from ${formatDate(str(p.from))} until ${until}` +
         `${p.current ? " (in force)" : " (ended)"}${has(p.reason) ? `: ${str(p.reason)}` : ""}.${companies}`,
       link: has(v.url) ? { href: str(v.url), label: "View the register entry on Companies House" } : undefined,

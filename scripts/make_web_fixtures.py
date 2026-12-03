@@ -55,7 +55,7 @@ def build() -> list[dict]:
                      "list_entry_id": "RUS0001", "regime": "The Russia (Sanctions) (EU Exit) Regulations 2019",
                      "designated_on": "01/03/2022", "similarity": 91, "dob_comparison": "not_available",
                      "matched_on": "name"}
-    disqualified = {"name": "SMITH, Jane Anne, Mrs", "display_name": "Jane Anne SMITH", "role": "a director",
+    disqualified = {"name": "SMITH, Jane Anne, Mrs", "display_name": "Jane Anne SMITH", "role": "a director", "subject_kind": "person",
                     "date_of_birth": {"year": 1970, "month": 5}, "register_name": "Jane Anne SMITH",
                     "officer_id": "abc123", "match_basis": rules.MATCH_BASIS,
                     "url": rules.DISQUALIFIED_URL.format("abc123")}

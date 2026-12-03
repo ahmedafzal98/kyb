@@ -35,7 +35,7 @@ describe("disqualified directors: 12th key finding", () => {
     expect(findings).toHaveLength(12);
     const i = findings.findIndex((f) => f.id === "disqualified");
     expect(findings[i - 1].id).toBe("directors");
-    expect(findings[i]).toMatchObject({ label: "Disqualified directors", status: "pass", detail: "None found (3 people checked)" });
+    expect(findings[i]).toMatchObject({ label: "Disqualified directors", status: "pass", detail: "None found (3 names checked)" });
   });
 
   it("fails on a current disqualification and warns on an ended one", () => {
@@ -79,5 +79,42 @@ describe("disqualified directors: wording", () => {
   it("is in the copy summary", () => {
     expect(summaryText(withFlag("DIRECTOR_DISQUALIFIED")))
       .toContain("- Fail: Disqualified directors: Possible match: currently disqualified");
+  });
+});
+
+describe("disqualified directors: companies", () => {
+  /** The fixture flag, about a corporate director: no birth date, only the name compared. */
+  function aboutCompany(code: string): Flag {
+    const flag = flagOf(code);
+    const v = flag.evidence[0].value as Record<string, unknown>;
+    delete v.date_of_birth;
+    Object.assign(v, { name: "ACME HOLDINGS LIMITED", display_name: "ACME HOLDINGS LIMITED", role: "a corporate director",
+      subject_kind: "company", register_name: "ACME HOLDINGS LTD", match_basis: "possible match: same name",
+      url: "https://find-and-update.company-information.service.gov.uk/disqualified-officers/corporate/corp9" });
+    return flag;
+  }
+
+  it("says same name only, never birth month/year, and links to the corporate entry", () => {
+    const flag = aboutCompany("DIRECTOR_DISQUALIFIED");
+    expect(headline(flag)).toBe("Possible match for a currently disqualified director: same name");
+    const [line] = evidenceLines(flag);
+    expect(line.text).toMatch(/^Possible match: same name\. ACME HOLDINGS LIMITED \(a corporate director\) matches/);
+    expect(line.text).not.toContain("birth");
+    expect(line.link?.href).toContain("/disqualified-officers/corporate/corp9");
+  });
+
+  it("a flag about a person and a company names both bases", () => {
+    const flag = flagOf("DIRECTOR_PREVIOUSLY_DISQUALIFIED");
+    flag.evidence.push(aboutCompany("DIRECTOR_PREVIOUSLY_DISQUALIFIED").evidence[0]);
+    expect(headline(flag)).toBe("2 possible matches for a director whose disqualification ended: same name, and birth month/year for people");
+  });
+
+  it("badges a corporate owner", () => {
+    const flag = aboutCompany("DIRECTOR_DISQUALIFIED");
+    Object.assign(flag.evidence[0].value as Record<string, unknown>, { role: "a corporate owner" });
+    const report = { ...LOW, disqualifications: checked, red_flags: [flag] };
+    expect(badgesFor(report, ["ACME HOLDINGS LIMITED"], "owner", "Acme Holdings Limited").map((b) => b.text))
+      .toEqual(["Possible match: disqualified director"]);
+    expect(badgesFor(report, ["ACME HOLDINGS LIMITED"], "officer", "Acme Holdings Limited")).toEqual([]);
   });
 });

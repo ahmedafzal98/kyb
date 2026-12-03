@@ -182,6 +182,16 @@ def _director_high_risk(flag: dict) -> str:
     who = "members" if _directors(flag) == "members" else "directors"
     return f"{len(values)} {who} live in high-risk or secrecy jurisdictions ({places})"
 
+def _disqualified_basis(flag: dict) -> str:
+    """What was compared: companies have no birth date, so only their name."""
+    companies = {v.get("subject_kind") == "company" for v in _values(flag)}
+    if companies == {True}:
+        return "same name"
+    if companies == {False}:
+        return "same name and birth month/year"
+    return "same name, and birth month/year for people"
+
+
 # A short clause for each flag code. Codes without one use the flag's own reason.
 CLAUSES = {
     "NOT_ACTIVE": lambda f: f"its status is '{_values(f)[0]}'",
@@ -227,11 +237,11 @@ CLAUSES = {
     "DIRECTOR_LIVES_HIGH_RISK": _director_high_risk,
     "DIRECTOR_DISQUALIFIED": lambda f: _owners(
         f, "a director or owner is a possible match", "{} directors or owners are possible matches")
-        + " for a currently disqualified director (same name and birth month/year), "
+        + f" for a currently disqualified director ({_disqualified_basis(f)}), "
         "which a person must confirm",
     "DIRECTOR_PREVIOUSLY_DISQUALIFIED": lambda f: _owners(
         f, "a director or owner is a possible match", "{} directors or owners are possible matches")
-        + " for a director whose disqualification has ended (same name and birth month/year)",
+        + f" for a director whose disqualification has ended ({_disqualified_basis(f)})",
 }
 
 
