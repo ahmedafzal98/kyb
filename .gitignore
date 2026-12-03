@@ -8,3 +8,6 @@ data/sanctions/
 web/.env.local
 web/node_modules/
 web/.next/
+
+# macOS Finder metadata
+.DS_Store
