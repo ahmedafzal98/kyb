@@ -678,6 +678,35 @@ def all_directors_overseas(officers: list[dict], foreign_owner: bool = False) ->
     )
 
 
+# ---------- Disqualified directors ----------
+
+DISQUALIFIED_URL = "https://find-and-update.company-information.service.gov.uk/disqualified-officers/natural/{}"
+MATCH_BASIS = "possible match: same name and birth month/year"
+
+
+def _disqualification_text(case: dict, periods: list[dict]) -> str:
+    spans = "; ".join(
+        f"disqualified from {p.get('from') or 'an unknown date'} until {p.get('until') or 'no end date given'}"
+        + (f" ({p['reason']})" if p.get("reason") else "")
+        for p in periods)
+    return (f"{case['role'].capitalize()} ({case.get('display_name') or case['name']}) is a {MATCH_BASIS} with "
+            f"{case['register_name']} on the Companies House disqualified directors register: "
+            f"{spans}; see {case['url']}; a person must confirm")
+
+
+def director_disqualified(case: dict, points: int) -> dict:
+    """A possible match whose disqualification is in force today."""
+    current = [p for p in case["disqualifications"] if p.get("current")]
+    return make_flag("DIRECTOR_DISQUALIFIED", "high", points,
+                     _disqualification_text(case, current), [("disqualification", case)])
+
+
+def director_previously_disqualified(case: dict, points: int) -> dict:
+    """A possible match whose disqualifications have all ended."""
+    return make_flag("DIRECTOR_PREVIOUSLY_DISQUALIFIED", "medium", points,
+                     _disqualification_text(case, case["disqualifications"]), [("disqualification", case)])
+
+
 def find_red_flags(company: dict, today: date | None = None) -> list[dict]:
     """Run all profile rules on a company profile."""
     today = today or date.today()

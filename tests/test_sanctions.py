@@ -307,6 +307,9 @@ def test_screening_never_downloads(listdir, monkeypatch):
 # ---------- Report ----------
 
 class Client:
+    def search_disqualified_officers(self, name, limit=20): return []
+    def get_disqualified_officer(self, officer_id): return None
+
     def __init__(self, officers=(), pscs=()):
         self.officers, self.pscs = list(officers), list(pscs)
 

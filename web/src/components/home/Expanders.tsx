@@ -104,7 +104,7 @@ export function WhatWeCheck() {
   const id = useId();
   return (
     <section id="checks" aria-labelledby="checks-title" className="fade-up scroll-mt-6">
-      <Eyebrow>11 checks, one report</Eyebrow>
+      <Eyebrow>12 checks, one report</Eyebrow>
       <h2 id="checks-title" className={H2}>What we check, and what it catches</h2>
       <ul className="mt-6 grid items-start gap-3 md:grid-cols-2 lg:grid-cols-3">
         {CHECKS.map((c, i) => {

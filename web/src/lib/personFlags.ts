@@ -15,6 +15,8 @@ const BADGE: Record<string, string> = {
   OWNER_LIVES_OVERSEAS: "Lives outside the UK",
   SANCTIONS_MATCH: "Strong possible sanctions match",
   SANCTIONS_POSSIBLE_MATCH: "Possible sanctions match",
+  DIRECTOR_DISQUALIFIED: "Possible match: disqualified director",
+  DIRECTOR_PREVIOUSLY_DISQUALIFIED: "Possible match: previously disqualified",
 };
 
 export interface PersonBadge {
@@ -41,6 +43,12 @@ export function badgesFor(report: Report, names: (string | null)[], kind: "offic
         const who = String(v.who ?? "");
         const aboutRole = kind === "officer" ? who === "a director" || who === "an officer" : who === "an owner";
         return aboutRole && displayPersonName(String(v.subject_name ?? "")).toLowerCase() === shownName.toLowerCase();
+      }
+      if (e.field === "disqualification") {
+        const role = String(v.role ?? "");
+        const aboutRole = kind === "officer" ? /director|member/.test(role) : role.includes("owner");
+        return aboutRole && (raw.has(String(v.name ?? ""))
+          || displayPersonName(String(v.name ?? "")).toLowerCase() === shownName.toLowerCase());
       }
       if (kind === "officer") return e.field === "officer" && raw.has(String(v.name ?? ""));
       return e.field === "ownership" && Number(v.depth) === 0 && raw.has(String(v.owner_name ?? ""));

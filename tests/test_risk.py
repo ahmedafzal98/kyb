@@ -255,6 +255,9 @@ def test_sic_file():
 # ---------- Report and CLI ----------
 
 class FakeClient:
+    def search_disqualified_officers(self, name, limit=20): return []
+    def get_disqualified_officer(self, officer_id): return None
+
     def get_filing_history_page(self, number, categories, start, per_page=100):
         return None
 

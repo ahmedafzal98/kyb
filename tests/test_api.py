@@ -16,6 +16,9 @@ SETTINGS = {"requests_per_minute": 3, "cors_origins": ["http://localhost:3000"]}
 class EngineClient:
     """A fake Companies House client. Company 00000404 does not exist; 00000429 and
     00000502 make Companies House fail."""
+    def search_disqualified_officers(self, name, limit=20): return []
+    def get_disqualified_officer(self, officer_id): return None
+
 
     def __init__(self, use_cache):
         self.use_cache, self.call_count, self.cache_hits = use_cache, 5, 0 if not use_cache else 3

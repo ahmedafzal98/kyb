@@ -118,6 +118,8 @@ const HEADLINES: Record<string, (f: Flag) => string> = {
     return `The UK Sanctions List gives ${whose} (entry ${byNumber.list_entry_id}); a person must confirm`;
   },
   SANCTIONS_POSSIBLE_MATCH: (f) => `${count(f.evidence.length, "A possible match", "{} possible matches")} on the UK Sanctions List; a person must confirm`,
+  DIRECTOR_DISQUALIFIED: (f) => `${count(f.evidence.length, "Possible match", "{} possible matches")} for a currently disqualified director: same name and birth month/year`,
+  DIRECTOR_PREVIOUSLY_DISQUALIFIED: (f) => `${count(f.evidence.length, "Possible match", "{} possible matches")} for a director whose disqualification ended: same name and birth month/year`,
   REGULATED_SIC: () => "It lists a financial services activity",
   HIGH_RISK_ACTIVITY: () => "It lists a higher-risk activity",
   CASH_INTENSIVE_ACTIVITY: () => "It lists a cash-intensive activity",

@@ -55,6 +55,13 @@ def build() -> list[dict]:
                      "list_entry_id": "RUS0001", "regime": "The Russia (Sanctions) (EU Exit) Regulations 2019",
                      "designated_on": "01/03/2022", "similarity": 91, "dob_comparison": "not_available",
                      "matched_on": "name"}
+    disqualified = {"name": "SMITH, Jane Anne, Mrs", "display_name": "Jane Anne SMITH", "role": "a director",
+                    "date_of_birth": {"year": 1970, "month": 5}, "register_name": "Jane Anne SMITH",
+                    "officer_id": "abc123", "match_basis": rules.MATCH_BASIS,
+                    "url": rules.DISQUALIFIED_URL.format("abc123")}
+    period = {"from": "2020-03-01", "reason": "Company Directors Disqualification Act 1986, section 6 "
+              "(unfit conduct as a director of an insolvent company), by undertaking",
+              "company_names": ["FAILED TRADING LTD"]}
     profile = {"company_status": "dissolved", "date_of_creation": "2026-08-01",
                "accounts": {"overdue": True}, "confirmation_statement": {"overdue": True},
                "registered_office_is_in_dispute": True,
@@ -87,6 +94,10 @@ def build() -> list[dict]:
         rules.rapid_changes(events, date(2010, 1, 1), limits["rapid_changes"]),
         rules.sanctions_flag("match", {**sanction_case, "dob_comparison": "match"}),
         rules.sanctions_flag("possible", sanction_case),
+        rules.director_disqualified({**disqualified, "disqualifications": [
+            {**period, "until": "2030-03-01", "current": True}]}, limits["disqualifications"]["current_points"]),
+        rules.director_previously_disqualified({**disqualified, "disqualifications": [
+            {**period, "until": "2024-03-01", "current": False}]}, limits["disqualifications"]["ended_points"]),
     ]
     return [f for f in flags if f]
 

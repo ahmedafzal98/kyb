@@ -150,6 +150,8 @@ export interface Report {
     matches: SanctionsMatch[];
     summary: string;
   };
+  /** Missing in reports saved before the disqualified directors check existed. */
+  disqualifications?: { checked: boolean; people_checked: number; notes: string[] };
   red_flags: Flag[];
   limitations: string[];
   generated_at: string;

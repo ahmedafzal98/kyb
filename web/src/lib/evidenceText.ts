@@ -166,6 +166,28 @@ function simpleLine(e: Evidence, company?: Report["company"]): EvidenceLine | nu
   }
 }
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+  "October", "November", "December"];
+
+/** One sentence per disqualification of a possible match on the disqualified directors register. */
+function disqualificationLines(v: Values): EvidenceLine[] {
+  const born = asValues({ field: "", value: v.date_of_birth });
+  const bornText = has(born.year) ? `, born ${MONTHS[Number(born.month) - 1] ?? ""} ${str(born.year)}`.replace("  ", " ") : "";
+  const who = `${str(v.display_name) || str(v.name)} (${str(v.role)}${bornText})`;
+  const periods = Array.isArray(v.disqualifications) ? v.disqualifications as Values[] : [];
+  return periods.map((p) => {
+    const companies = Array.isArray(p.company_names) && p.company_names.length
+      ? ` Companies named: ${(p.company_names as string[]).map(tidyTitle).join(", ")}.` : "";
+    const until = has(p.until) ? formatDate(str(p.until)) : "no end date given";
+    return {
+      text: `Possible match: same name and birth month/year. ${who} matches ${str(v.register_name)} on the ` +
+        `disqualified directors register, disqualified from ${formatDate(str(p.from))} until ${until}` +
+        `${p.current ? " (in force)" : " (ended)"}${has(p.reason) ? `: ${str(p.reason)}` : ""}.${companies}`,
+      link: has(v.url) ? { href: str(v.url), label: "View the register entry on Companies House" } : undefined,
+    };
+  });
+}
+
 /** The sentences shown under "Details and evidence". */
 export function evidenceLines(flag: Flag, company?: Report["company"]): EvidenceLine[] {
   const out: EvidenceLine[] = [];
@@ -173,6 +195,7 @@ export function evidenceLines(flag: Flag, company?: Report["company"]): Evidence
     if (e.value === "" || (e.value === undefined)) continue;
     if (e.field === "ownership") out.push(...ownershipLines(flag, asValues(e)));
     else if (e.field === "officer") out.push(...officerLines(flag, asValues(e)));
+    else if (e.field === "disqualification") out.push(...disqualificationLines(asValues(e)));
     else {
       const line = simpleLine(e, company);
       if (line) out.push(line);

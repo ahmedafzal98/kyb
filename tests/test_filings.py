@@ -87,6 +87,9 @@ def test_descriptions():
 # ---------- Timeline ----------
 
 class FakeClient:
+    def search_disqualified_officers(self, name, limit=20): return []
+    def get_disqualified_officer(self, officer_id): return None
+
     def __init__(self, pages):
         self.pages, self.calls = pages, []
 
@@ -332,6 +335,9 @@ def test_listed_group_is_info_with_reason_and_evidence():
 
 class ListedClient:
     """A company with three changes; `owner_listed` decides where the listing is."""
+    def search_disqualified_officers(self, name, limit=20): return []
+    def get_disqualified_officer(self, officer_id): return None
+
 
     def __init__(self, self_listed=False, owner_listed=False):
         self.self_listed, self.owner_listed = self_listed, owner_listed

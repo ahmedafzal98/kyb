@@ -96,6 +96,8 @@ const SHORT: Record<string, (f: Flag) => string> = {
   SANCTIONS_MATCH: (f) => companyNumberSanctions(f)
     ? "Company number on the list: a person must confirm" : "Strong possible match: a person must confirm",
   SANCTIONS_POSSIBLE_MATCH: () => "Possible match: a person must confirm",
+  DIRECTOR_DISQUALIFIED: () => "Possible match: currently disqualified",
+  DIRECTOR_PREVIOUSLY_DISQUALIFIED: () => "Possible match: disqualification ended",
 };
 
 function shortLine(flags: Flag[], passText: string): string {
@@ -159,6 +161,18 @@ export function keyFindings(report: Report): Finding[] {
       isLimitedPartnership(c) && !report.active_officers.length ? "No directors: normal for a partnership" : "No unusual patterns"),
     line("changes", "Recent changes", "timeline", ["RAPID_CHANGES"], changesPass),
   ];
+  // Reports saved before this check existed have no result for it, so no line either
+  const register = report.disqualifications;
+  if (register) {
+    const disqualified = line("disqualified", "Disqualified directors", "people",
+      ["DIRECTOR_DISQUALIFIED", "DIRECTOR_PREVIOUSLY_DISQUALIFIED"],
+      `None found (${countText(register.people_checked, "person", "people")} checked)`);
+    if (!register.checked && disqualified.status === "pass") {
+      disqualified.status = "warn";
+      disqualified.detail = "Not checked: the register could not be searched";
+    }
+    findings.splice(findings.findIndex((f) => f.id === "directors") + 1, 0, disqualified);
+  }
   const sanctions = line("sanctions", "UK Sanctions List", "sanctions", ["SANCTIONS_MATCH", "SANCTIONS_POSSIBLE_MATCH"],
     `No matches (${countText(report.sanctions.names_checked, "name", "names")} checked)`);
   if (!report.sanctions.checked) {

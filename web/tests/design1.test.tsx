@@ -373,9 +373,10 @@ describe("“What we check” and the FAQ", () => {
     expect(buttons[1]).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("“11 checks” is the number of checks a report shows", () => {
-    expect(keyFindings(fixture("00445790"))).toHaveLength(11);
-    expect(source("src/components/home/Expanders.tsx")).toContain("11 checks, one report");
+  it("“12 checks” is the number of checks a report shows", () => {
+    const report = { ...fixture("00445790"), disqualifications: { checked: true, people_checked: 1, notes: [] } };
+    expect(keyFindings(report)).toHaveLength(12);
+    expect(source("src/components/home/Expanders.tsx")).toContain("12 checks, one report");
   });
 
   it("has the mockup's four questions, and the answers are true for the product", () => {

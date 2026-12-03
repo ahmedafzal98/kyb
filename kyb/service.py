@@ -8,6 +8,7 @@ from kyb.business import describe_business
 from kyb.cache import ResponseCache
 from kyb.client import CompaniesHouseClient, api_settings
 from kyb.config import load_settings
+from kyb.disqualifications import DisqualificationChecks
 from kyb.filings import build_timeline, dissolution_details
 from kyb.jurisdictions import classify, is_state_owner, list_version
 from kyb.officers import OfficerChecks
@@ -171,6 +172,8 @@ def limitations(screening: dict | None = None) -> list[str]:
     jurisdictions, activities = list_version(), sic.list_version()
     return _sanctions_limitations(screening) + [
         "Companies House does not verify all the data that companies file.",
+        "The disqualified directors check matches name and birth month/year only; "
+        "a match is possible, not certain.",
         "Changes to an existing owner's details are not counted as ownership changes.",
         "One person can have several officer records, so appointment counts can be too low.",
         "The same-group check is approximate: it uses the ownership tree, or the same first word "
@@ -206,6 +209,7 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
                         for f in tree.flags)
     checks = OfficerChecks(client, company, active_officers, company_numbers(tree.root), today,
                            foreign_owner=foreign_owner, pscs=active_pscs)
+    disqualified = DisqualificationChecks(client, active_officers, active_pscs, today)
 
     summary = build_company_summary(company, company_number, today)
     summary["dissolution"] = dissolution_details(client, {**company, "company_number": summary["company_number"]})
@@ -220,7 +224,7 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
         sanctions_subjects(company, summary, active_officers, active_pscs, tree.root),
         load_thresholds()["sanctions"], today)
     red_flags = (find_red_flags(company, today) + tree.flags + checks.flags
-                 + ([changes] if changes else []) + screening.pop("flags"))
+                 + ([changes] if changes else []) + screening.pop("flags") + disqualified.flags)
     officer_records = []
     for officer, appointments in zip(active_officers, checks.summaries):
         verification, due = idv_status(officer, today)
@@ -244,6 +248,7 @@ def build_report(company_number: str, client=None, today: date | None = None) ->
         "exemptions": exemptions,
         "timeline": timeline,
         "sanctions": screening,
+        "disqualifications": disqualified.summary,
         "ownership": tree.root,
         "ownership_summary": ownership_summary(tree.root),
         "red_flags": red_flags,

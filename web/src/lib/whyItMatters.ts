@@ -37,6 +37,8 @@ export const WHY_IT_MATTERS: Record<string, string> = {
   RAPID_CHANGES: "Many changes to directors, owners, address or name in a short time can be a sign of a takeover or of hiding something.",
   SANCTIONS_MATCH: "Dealing with someone on the UK Sanctions List can be against the law; a person must confirm whether the entry is really about them.",
   SANCTIONS_POSSIBLE_MATCH: "A similar name is on the UK Sanctions List; a person must check whether it is the same person or company.",
+  DIRECTOR_DISQUALIFIED: "A disqualified person must not act as a director or be involved in running a company; a person must check whether the register entry is really about them.",
+  DIRECTOR_PREVIOUSLY_DISQUALIFIED: "A past disqualification means a court or the Insolvency Service found serious problems in how they ran a company; a person must check whether it is the same person.",
 };
 
 

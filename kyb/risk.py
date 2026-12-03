@@ -225,6 +225,13 @@ CLAUSES = {
     "OWNER_LIVES_OVERSEAS": _registered_in,
     "IDV_INCOMPLETE": _idv,
     "DIRECTOR_LIVES_HIGH_RISK": _director_high_risk,
+    "DIRECTOR_DISQUALIFIED": lambda f: _owners(
+        f, "a director or owner is a possible match", "{} directors or owners are possible matches")
+        + " for a currently disqualified director (same name and birth month/year), "
+        "which a person must confirm",
+    "DIRECTOR_PREVIOUSLY_DISQUALIFIED": lambda f: _owners(
+        f, "a director or owner is a possible match", "{} directors or owners are possible matches")
+        + " for a director whose disqualification has ended (same name and birth month/year)",
 }
 
 

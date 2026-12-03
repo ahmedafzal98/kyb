@@ -203,6 +203,9 @@ def test_different_dates_or_kinds_are_not_merged():
 
 
 class FilingClient:
+    def search_disqualified_officers(self, name, limit=20): return []
+    def get_disqualified_officer(self, officer_id): return None
+
     def __init__(self, items):
         self.items = items
 

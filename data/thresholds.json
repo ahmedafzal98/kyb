@@ -41,6 +41,12 @@
     "dissolved_share_above": 0.5,
     "min_short_share": 0.25
   },
+  "disqualifications": {
+    "_comment": "Disqualified directors register: points for a current or ended disqualification of a possible match (same name and birth month/year).",
+    "current_points": 50,
+    "ended_points": 15,
+    "search_results": 20
+  },
   "min_current_companies": 20,
   "min_new_companies": 5,
   "new_appointment_months": 12,
