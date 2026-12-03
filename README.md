@@ -175,6 +175,8 @@ Never give these a `NEXT_PUBLIC_` prefix: that would send the key to every visit
 
 ### Run everything
 
+For development, one command starts both (API on 8000, website on 3000; Ctrl+C stops both): `scripts/dev.sh`. Or start them separately:
+
 In one terminal, the API (one worker):
 
 ```bash
