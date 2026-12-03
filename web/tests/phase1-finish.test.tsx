@@ -85,7 +85,8 @@ describe("print / save as PDF", () => {
 describe("top bar actions", () => {
   it("copy, save as PDF and refresh are always in the top bar", () => {
     render(<ReportView report={LOW} />);
-    const bar = screen.getByRole("navigation", { name: "Report sections" }).closest(".sticky") as HTMLElement;
+    // The header band at the top of the page (the compact bar that follows it is tested in round15)
+    const bar = screen.getByRole("navigation", { name: "Report sections" }).closest("[data-report-header]") as HTMLElement;
     expect(within(bar).getByRole("button", { name: "Copy summary" })).toBeInTheDocument();
     expect(within(bar).getByRole("button", { name: "Download PDF" })).toBeInTheDocument();
     expect(within(bar).getByRole("link", { name: "Refresh data from Companies House" })).toHaveAttribute("href", "/company/00445790?refresh=1");

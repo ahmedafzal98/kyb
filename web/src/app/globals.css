@@ -127,6 +127,10 @@
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;   /* room for the sticky header */
   }
+  /* On a report the compact bar (56px on phones, 64px from 768px) is fixed at the top, so anchors
+     such as "Go to section" land below it, with a little room. No section needs its own margin. */
+  html:has([data-report-header]) { scroll-padding-top: 4.5rem; }
+  @media (min-width: 768px) { html:has([data-report-header]) { scroll-padding-top: 5rem; } }
   /* A clear focus ring for keyboard users everywhere; a light one on Midnight */
   :focus-visible {
     outline: 3px solid var(--ring);

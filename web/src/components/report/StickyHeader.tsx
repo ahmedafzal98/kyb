@@ -2,9 +2,9 @@
 
 import { Eye } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { ReportActions, WATCH_LABEL } from "./ReportActions";
+import { CompactActions, ReportActions, WATCH_LABEL } from "./ReportActions";
 import { RiskBadge } from "./RiskBadge";
 import { StatusChip } from "@/components/StatusChip";
 import type { Level } from "@/lib/types";
@@ -50,25 +50,80 @@ function Count({ id, n }: { id: string; n: number }) {
   );
 }
 
-/** The company header band at the top of the report, in Midnight: name, chips, actions and
- * section tabs with counts. It stays at the top of the screen while the report scrolls.
- * Printed, it is plain black on white. */
+/** The section tabs. The full header's are 44px tall under its name; the compact bar's fill
+ * the bar, so the active underline sits on its bottom edge and the strip scrolls sideways. */
+function SectionTabs({ active, countFor, compact }: { active: string; countFor: Record<string, number | null>; compact: boolean }) {
+  const nav = useRef<HTMLElement>(null);
+  // Keep the active tab in view when the strip scrolls sideways (phones, tablets)
+  useEffect(() => {
+    const strip = nav.current;
+    const tab = strip?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!compact || !strip || !tab) return;
+    if (tab.offsetLeft < strip.scrollLeft) strip.scrollLeft = tab.offsetLeft - 8;
+    else if (tab.offsetLeft + tab.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+      strip.scrollLeft = tab.offsetLeft + tab.offsetWidth - strip.clientWidth + 8;
+    }
+  }, [active, compact]);
+  return (
+    <nav ref={nav} aria-label="Report sections" data-tabs={compact ? "compact" : "full"}
+      className={compact ? "relative min-w-0 flex-1 self-stretch overflow-x-auto"
+        : "-mx-4 mt-2 overflow-x-auto px-4 print:hidden sm:-mx-8 sm:px-8"}>
+      <ul className={cn("flex", compact ? "h-full gap-0.5" : "gap-1")}>
+        {SECTIONS.map(([id, label]) => (
+          <li key={id} className={cn("shrink-0", compact && "h-full")}>
+            <a
+              href={`#${id}`}
+              aria-current={active === id ? "true" : undefined}
+              className={cn("flex items-center gap-2 whitespace-nowrap border-b-[3px] px-3 text-sm font-semibold transition-colors",
+                compact ? "h-full" : "min-h-11",
+                active === id ? "border-signal text-on-dark" : "border-transparent text-on-dark-soft hover:text-on-dark")}
+            >
+              {label}
+              {countFor[id] != null && <Count id={id} n={countFor[id]!} />}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** The company header at the top of the report, in Midnight: breadcrumb, name, chips, actions
+ * and section tabs with counts. It scrolls away with the page. Once it has, a compact sticky bar
+ * (56px on phones, 64px from 768px) takes over: name, risk, tabs and icon actions in one row.
+ * Only one of the two is live at a time (the other is inert and hidden from screen readers).
+ * Printed, the full header is plain black on white and the bar is not printed. */
 export function StickyHeader({ name, number, status, type, level, counts, summary, refreshHref, ended, generatedAt }: {
   name: string; number: string; status: string; type: string; level: Level; counts: SectionCounts; ended?: string | null;
   summary: string; refreshHref: string; generatedAt?: string;
 }) {
   const [active, setActive] = useState<string>("verdict");
+  const [compact, setCompact] = useState(false);
+  const header = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
+    // Below the compact bar (64px) and a little more
     const observer = new IntersectionObserver((entries) => {
       const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
       if (visible[0]) setActive(visible[0].target.id);
-    }, { rootMargin: "-180px 0px -55% 0px" });
+    }, { rootMargin: "-96px 0px -55% 0px" });
     for (const [id] of SECTIONS) {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     }
+    return () => observer.disconnect();
+  }, []);
+
+  // The compact bar shows once the full header has scrolled off the top
+  useEffect(() => {
+    const el = header.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      const e = entries[entries.length - 1];
+      setCompact(!e.isIntersecting && e.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
@@ -77,60 +132,62 @@ export function StickyHeader({ name, number, status, type, level, counts, summar
   };
 
   return (
-    <div className="on-dark sticky top-0 z-30 overflow-hidden bg-midnight text-on-dark print:static print:overflow-visible print:bg-white print:text-black"
-      data-report-header>
-      <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 print:hidden" />
-      <div className="relative mx-auto max-w-[1240px] px-4 sm:px-8">
-        <div className="flex items-start gap-3 pt-3 md:pt-4">
-          <div className="min-w-0 flex-1">
-            <p className="hidden text-[13px] text-on-dark-muted md:block print:hidden">
-              <Link href="/" className="link">UK Company Check</Link> / Report
-            </p>
-            <h1 className="fade-up text-xl font-bold tracking-[-0.02em] text-on-dark sm:text-[28px] md:mt-1 print:text-black" title={name}>
-              <span className="sm:hidden print:hidden" aria-hidden="true">{middleTruncate(name, 26)}</span>
-              <span className="sr-only sm:not-sr-only print:not-sr-only">{name}</span>
-            </h1>
-            {/* Print and PDF only: what, which and when, at the top of page one */}
-            <p className="mt-1 hidden text-sm text-black print:block" data-print-heading>
-              Company number {number}{generatedAt && ` · Report made ${generatedAt}`}
-            </p>
-            <div className="mt-2 hidden flex-wrap items-center gap-2 text-sm md:flex print:hidden">
-              <span className="text-on-dark-soft">Company number {number}</span>
-              <StatusChip status={status} />
-              {ended && <span className="text-on-dark-soft">{ended}</span>}
-              <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-xs font-medium text-on-dark">{type}</span>
-              <RiskBadge level={level} size="sm" />
+    <>
+      <div ref={header} data-report-header
+        className="on-dark relative overflow-hidden bg-midnight text-on-dark print:overflow-visible print:bg-white print:text-black">
+        <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 print:hidden" />
+        <div className="relative mx-auto max-w-[1240px] px-4 sm:px-8">
+          <div className="flex items-start gap-3 pt-3 md:pt-4">
+            <div className="min-w-0 flex-1">
+              <p inert={compact} className="hidden text-[13px] text-on-dark-muted md:block print:hidden">
+                <Link href="/" className="link">UK Company Check</Link> / Report
+              </p>
+              <h1 className="fade-up text-xl font-bold tracking-[-0.02em] text-on-dark sm:text-[28px] md:mt-1 print:text-black" title={name}>
+                <span className="sm:hidden print:hidden" aria-hidden="true">{middleTruncate(name, 26)}</span>
+                <span className="sr-only sm:not-sr-only print:not-sr-only">{name}</span>
+              </h1>
+              {/* Print and PDF only: what, which and when, at the top of page one */}
+              <p className="mt-1 hidden text-sm text-black print:block" data-print-heading>
+                Company number {number}{generatedAt && ` · Report made ${generatedAt}`}
+              </p>
+              <div className="mt-2 hidden flex-wrap items-center gap-2 text-sm md:flex print:hidden">
+                <span className="text-on-dark-soft">Company number {number}</span>
+                <StatusChip status={status} />
+                {ended && <span className="text-on-dark-soft">{ended}</span>}
+                <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-xs font-medium text-on-dark">{type}</span>
+                <RiskBadge level={level} size="sm" />
+              </div>
+            </div>
+            <span className="pt-0.5 md:hidden print:hidden"><RiskBadge level={level} size="sm" short /></span>
+            <div inert={compact} className="flex items-start gap-2 print:hidden">
+              <ReportActions summary={summary} refreshHref={refreshHref} tone="dark" />
+              {/* From 768px; on phones it is in the "More actions" menu. Alerts are not live yet. */}
+              <a href="#watch" aria-label={WATCH_LABEL}
+                className="press hidden min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] bg-signal px-4 text-sm font-semibold text-white hover:bg-signal-hover md:inline-flex">
+                <Eye aria-hidden="true" className="size-4" />Watch this company
+                <span aria-hidden="true" className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-tint-text">Coming soon</span>
+              </a>
             </div>
           </div>
-          <span className="pt-0.5 md:hidden print:hidden"><RiskBadge level={level} size="sm" short /></span>
-          <div className="flex items-start gap-2 print:hidden">
-            <ReportActions summary={summary} refreshHref={refreshHref} tone="dark" />
-            {/* From 768px; on phones it is in the "More actions" menu. Alerts are not live yet. */}
-            <a href="#watch" aria-label={WATCH_LABEL}
-              className="press hidden min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] bg-signal px-4 text-sm font-semibold text-white hover:bg-signal-hover md:inline-flex">
-              <Eye aria-hidden="true" className="size-4" />Watch this company
-              <span aria-hidden="true" className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-tint-text">Coming soon</span>
-            </a>
-          </div>
+          <div inert={compact}><SectionTabs active={active} countFor={countFor} compact={false} /></div>
         </div>
-        <nav aria-label="Report sections" className="-mx-4 mt-2 overflow-x-auto px-4 print:hidden sm:-mx-8 sm:px-8">
-          <ul className="flex gap-1">
-            {SECTIONS.map(([id, label]) => (
-              <li key={id} className="shrink-0">
-                <a
-                  href={`#${id}`}
-                  aria-current={active === id ? "true" : undefined}
-                  className={cn("flex min-h-11 items-center gap-2 whitespace-nowrap border-b-[3px] px-3 text-sm font-semibold transition-colors",
-                    active === id ? "border-signal text-on-dark" : "border-transparent text-on-dark-soft hover:text-on-dark")}
-                >
-                  {label}
-                  {countFor[id] != null && <Count id={id} n={countFor[id]!} />}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </div>
-    </div>
+
+      {/* The compact bar: fixed, so showing it moves nothing on the page. The slide and fade last
+          0.2s, and not at all with "reduce motion". Hidden, it is inert and not read out. */}
+      <div data-compact-bar data-shown={compact}
+        inert={!compact} aria-hidden={!compact}
+        className={cn("on-dark fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-midnight text-on-dark shadow-[0_6px_16px_rgb(11_20_51/0.25)] print:hidden",
+          "transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none",
+          compact ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0")}>
+        <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-2 px-4 sm:gap-3 sm:px-8 md:h-16">
+          <span className="min-w-0 max-w-[6.5rem] shrink truncate font-heading text-sm font-bold sm:max-w-[11rem] md:max-w-[14rem] lg:max-w-[16rem]"
+            title={name} data-compact-name>{name}</span>
+          <span className="shrink-0"><RiskBadge level={level} size="sm" short /></span>
+          <SectionTabs active={active} countFor={countFor} compact />
+          <CompactActions summary={summary} refreshHref={refreshHref} />
+        </div>
+      </div>
+    </>
   );
 }

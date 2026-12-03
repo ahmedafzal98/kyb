@@ -146,7 +146,7 @@ export function PeopleCards({ report }: { report: Report }) {
           const roles = [...card.label.split(/, | and /), ...(owner ? [ownerRole(owner)] : [])];
           const due = card.officers.find((o) => o.identity_verification === "not_yet_due")?.identity_verification_due_on;
           return (
-            <li key={i} id={`person-${i}`} className="scroll-mt-40 rounded-[14px] border bg-card p-4 print:break-inside-avoid">
+            <li key={i} id={`person-${i}`} className="rounded-[14px] border bg-card p-4 print:break-inside-avoid">
               <div className="flex gap-3">
                 <Avatar name={card.name} company={company} />
                 <div className="min-w-0 flex-1">

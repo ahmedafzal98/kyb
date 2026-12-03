@@ -32,7 +32,7 @@ export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "", int
 
   if (state.kind === "done") {
     return (
-      <p role="status" id={id} className={cn("scroll-mt-40 rounded-[18px] border p-5 text-sm sm:p-6 print:hidden", tone === "tint" ? "border-tint-strong bg-tint text-tint-text" : "bg-card")}>
+      <p role="status" id={id} className={cn("rounded-[18px] border p-5 text-sm sm:p-6 print:hidden", tone === "tint" ? "border-tint-strong bg-tint text-tint-text" : "bg-card")}>
         Thank you: you are on the waitlist. We will only email you about the option you chose.
       </p>
     );
@@ -57,7 +57,7 @@ export function WaitlistForm({ title = WAITLIST_TITLE, initialInterest = "", int
 
   return (
     <section id={id} aria-labelledby="waitlist-title" data-waitlist
-      className={cn("min-w-0 scroll-mt-40 rounded-[18px] border p-5 text-sm [overflow-wrap:anywhere] sm:p-6 print:hidden",
+      className={cn("min-w-0 rounded-[18px] border p-5 text-sm [overflow-wrap:anywhere] sm:p-6 print:hidden",
         tone === "tint" ? "border-tint-strong bg-tint" : "bg-card")}>
       <h2 id="waitlist-title" className={cn("font-semibold", tone === "tint" ? "text-base text-[#1e1b4b]" : "font-sans text-foreground")}>{title}</h2>
       {intro && <p className="mt-1 text-sm text-tint-text">{intro}</p>}

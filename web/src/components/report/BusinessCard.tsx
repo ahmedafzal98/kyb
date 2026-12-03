@@ -8,7 +8,7 @@ import type { Business } from "@/lib/types";
 export function BusinessCard({ business }: { business: Business }) {
   return (
     <section id="business" aria-labelledby="business-title" data-business
-      className="fade-up scroll-mt-40 rounded-[18px] border bg-card p-5 sm:p-6 print:rounded-none print:border-0 print:p-0">
+      className="fade-up rounded-[18px] border bg-card p-5 sm:p-6 print:rounded-none print:border-0 print:p-0">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 id="business-title" className="text-xl font-semibold tracking-tight text-foreground">What this company does</h2>
         {business.sector && (

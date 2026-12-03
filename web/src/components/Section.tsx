@@ -10,7 +10,7 @@ export function Section({ id, title, aside, children, className, compact = false
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`}
-      className={cn("scroll-mt-40 rounded-[18px] border bg-card print:break-inside-auto print:rounded-none print:border-0 print:p-0",
+      className={cn("rounded-[18px] border bg-card print:break-inside-auto print:rounded-none print:border-0 print:p-0",
         compact ? "p-5" : "p-5 sm:p-6", className)}>
       <div className={cn("flex flex-wrap items-baseline justify-between gap-2", compact ? "mb-3" : "mb-4")}>
         <h2 id={`${id}-title`} className={cn("font-semibold tracking-tight text-foreground", compact ? "text-base" : "text-xl")}>{title}</h2>

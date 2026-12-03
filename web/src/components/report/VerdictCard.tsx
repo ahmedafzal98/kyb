@@ -27,7 +27,7 @@ export function VerdictCard({ report }: { report: Report }) {
   const mainStop = stops.find((f) => f.code === "SANCTIONS_MATCH") ?? stops[0];
   return (
     <section id="verdict" aria-label="Verdict" style={{ "--delay": "0.1s" } as CSSProperties}
-      className="fade-up scroll-mt-40 rounded-[18px] border bg-card p-5 sm:p-7 print:rounded-none print:border-0 print:p-0">
+      className="fade-up rounded-[18px] border bg-card p-5 sm:p-7 print:rounded-none print:border-0 print:p-0">
       <div className="flex flex-wrap gap-7">
         <div className="flex min-w-0 flex-[1_1_280px] flex-col items-start gap-3 sm:max-w-[300px]">
           <ScoreGauge score={report.risk.score} level={report.risk.level} hardStop={stops.length > 0} />
