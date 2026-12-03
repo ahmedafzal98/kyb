@@ -11,3 +11,6 @@ web/.next/
 
 # macOS Finder metadata
 .DS_Store
+
+# Design mockups, kept locally
+design/
