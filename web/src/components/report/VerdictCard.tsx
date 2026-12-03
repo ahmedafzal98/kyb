@@ -19,7 +19,7 @@ const TONE = {
   stop_sanctions: "border-high-border bg-high-soft text-high-text",
 } as const;
 
-/** The verdict: the score on the left; the next step, the explanation and every check on
+/** The verdict: the score and the five main questions on the left; the next step, the explanation and every check on
  * the right. The company's name is in the header band above. It fades in as the page opens. */
 export function VerdictCard({ report }: { report: Report }) {
   const c = report.company;
@@ -32,6 +32,8 @@ export function VerdictCard({ report }: { report: Report }) {
       <div className="flex flex-wrap gap-7">
         <div className="flex min-w-0 flex-[1_1_280px] flex-col items-start gap-3 sm:max-w-[300px]">
           <ScoreGauge score={report.risk.score} level={report.risk.level} hardStop={stops.length > 0} />
+          {/* Under the score, so the two columns end at similar heights; stacked on phones */}
+          <PriorityLines report={report} />
         </div>
         <div className="min-w-0 flex-[999_1_420px] space-y-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -53,7 +55,6 @@ export function VerdictCard({ report }: { report: Report }) {
             <p className="mt-2 text-xs opacity-90">A suggestion from public data, not legal or compliance advice. The decision is yours.</p>
           </div>
           <p className="text-base leading-relaxed text-foreground">{plainWording(report.risk.explanation)}</p>
-          <PriorityLines report={report} />
           <KeyFindings report={report} />
         </div>
       </div>

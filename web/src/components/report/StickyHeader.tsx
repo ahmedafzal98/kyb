@@ -17,10 +17,10 @@ export function middleTruncate(text: string, max: number): string {
   return `${text.slice(0, head).trimEnd()}…${text.slice(text.length - (max - 1 - head)).trimStart()}`;
 }
 
-/** In page order: the main column, then the side column (the company's facts). */
+/** In page order (Round 16): red flags, ownership, sanctions, people, changes, company facts. */
 export const SECTIONS = [
-  ["verdict", "Overview"], ["flags", "Red flags"], ["ownership", "Ownership"], ["people", "People"],
-  ["timeline", "Changes"], ["sanctions", "Sanctions"], ["summary", "Company"],
+  ["verdict", "Overview"], ["flags", "Red flags"], ["ownership", "Ownership"], ["sanctions", "Sanctions"],
+  ["people", "People"], ["timeline", "Changes"], ["summary", "Company"],
 ] as const;
 
 export interface SectionCounts {
@@ -66,7 +66,7 @@ function SectionTabs({ active, countFor, compact }: { active: string; countFor: 
   }, [active, compact]);
   return (
     <nav ref={nav} aria-label="Report sections" data-tabs={compact ? "compact" : "full"}
-      className={compact ? "relative min-w-0 flex-1 self-stretch overflow-x-auto"
+      className={compact ? "relative min-w-0 flex-1 self-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         : "-mx-4 mt-2 overflow-x-auto px-4 print:hidden sm:-mx-8 sm:px-8"}>
       <ul className={cn("flex", compact ? "h-full gap-0.5" : "gap-1")}>
         {SECTIONS.map(([id, label]) => (
@@ -74,8 +74,9 @@ function SectionTabs({ active, countFor, compact }: { active: string; countFor: 
             <a
               href={`#${id}`}
               aria-current={active === id ? "true" : undefined}
-              className={cn("flex items-center gap-2 whitespace-nowrap border-b-[3px] px-3 text-sm font-semibold transition-colors",
-                compact ? "h-full" : "min-h-11",
+              className={cn("flex items-center whitespace-nowrap border-b-[3px] text-sm font-semibold transition-colors",
+                // Compact: tighter from 1024px, so every tab fits beside the icon buttons at 1280px
+                compact ? "h-full gap-1.5 px-3 lg:px-2" : "min-h-11 gap-2 px-3",
                 active === id ? "border-signal text-on-dark" : "border-transparent text-on-dark-soft hover:text-on-dark")}
             >
               {label}
@@ -181,7 +182,7 @@ export function StickyHeader({ name, number, status, type, level, counts, summar
           "transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none",
           compact ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0")}>
         <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-2 px-4 sm:gap-3 sm:px-8 md:h-16">
-          <span className="min-w-0 max-w-[6.5rem] shrink truncate font-heading text-sm font-bold sm:max-w-[11rem] md:max-w-[14rem] lg:max-w-[16rem]"
+          <span className="min-w-0 max-w-[6.5rem] shrink truncate font-heading text-sm font-bold sm:max-w-[11rem] md:max-w-[14rem] lg:max-w-[12rem]"
             title={name} data-compact-name>{name}</span>
           <span className="shrink-0"><RiskBadge level={level} size="sm" short /></span>
           <SectionTabs active={active} countFor={countFor} compact />

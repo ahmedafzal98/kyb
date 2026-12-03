@@ -80,7 +80,7 @@ describe("compact sticky header", () => {
     expect(b.querySelector("#pdf-hint")).toBeNull();
     // The same seven tabs, with counts
     const tabs = within(b).getAllByRole("link", { hidden: true }).filter((a) => a.getAttribute("href")?.startsWith("#") && a.getAttribute("href") !== "#watch");
-    expect(tabs.map((a) => a.getAttribute("href"))).toEqual(["#verdict", "#flags", "#ownership", "#people", "#timeline", "#sanctions", "#summary"]);
+    expect(tabs.map((a) => a.getAttribute("href"))).toEqual(["#verdict", "#flags", "#ownership", "#sanctions", "#people", "#timeline", "#summary"]);
   });
 
   it("is 56px on phones and 64px from 768px, in one row", () => {

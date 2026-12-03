@@ -31,18 +31,25 @@ describe("priority lines", () => {
     expect(priorities(LOW).find((p) => p.id === "sanctions")!).toMatchObject({ status: "pass", detail: "No matches (14 names checked)" });
   });
 
-  it("sit in the risk card under the summary sentence and above the chips, always visible", () => {
+  it("sit in the risk card's left column under the score, always visible; the right column keeps the rest", () => {
     const { container } = render(<ReportView report={MEDIUM} />);
     const card = container.querySelector("#verdict") as HTMLElement;
     const lines = card.querySelector("[data-priorities]") as HTMLElement;
-    const explanation = within(card).getByText(MEDIUM.risk.explanation);
-    const chips = card.querySelector("[data-findings]")!;
-    expect(explanation.compareDocumentPosition(lines) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(lines.compareDocumentPosition(chips) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const gauge = within(card).getByRole("img", { name: /^Score/ });
+    const left = lines.parentElement!;
+    expect(left.contains(gauge)).toBe(true);
+    expect(gauge.compareDocumentPosition(lines) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Explanation, next step and chips are in the other column
+    for (const el of [within(card).getByText(MEDIUM.risk.explanation), within(card).getByText("Suggested next step"),
+      card.querySelector("[data-findings]")!]) expect(left.contains(el)).toBe(false);
     const items = [...lines.querySelectorAll("[data-priority]")] as HTMLElement[];
-    expect(items.map((li) => li.querySelector(".font-bold")!.textContent)).toEqual(LABELS.map((l) => `${l}:`));
+    expect(items.map((li) => li.querySelector(".font-semibold")!.textContent)).toEqual(LABELS);
     expect(within(items[1]).getByText("Fail:")).toHaveClass("sr-only");
-    expect(within(items[1]).getByRole("link", { name: "Go to section: Who owns it" })).toHaveAttribute("href", "#ownership");
+    // The whole line is the link, with no visible "Go to section" text
+    const link = within(items[1]).getByRole("link");
+    expect(link).toHaveAttribute("href", "#ownership");
+    expect(link).toHaveAccessibleName("Fail: Who owns it 1 company in British Virgin Islands (go to section)");
+    expect(lines).not.toHaveTextContent(/Go to section/);
     expect(lines.querySelector("[data-not-covered]")).toHaveTextContent(NOT_COVERED);
     expect(lines.closest("details, [hidden]")).toBeNull();
   });
@@ -67,5 +74,19 @@ describe("What this company does", () => {
     expect(card.className).not.toMatch(/\bp-5\b/);
     expect(card).toHaveTextContent("What this company does");
     expect(card).toHaveTextContent(business.sentence);
+  });
+});
+
+describe("compact header tabs", () => {
+  it("follow the page's section order, scroll sideways with no visible scrollbar, and are tighter from 1024px", () => {
+    const { container } = render(<ReportView report={MEDIUM} />);
+    const tabs = container.querySelector('[data-tabs="compact"]') as HTMLElement;
+    expect([...tabs.querySelectorAll("a")].map((a) => a.getAttribute("href")))
+      .toEqual(["#verdict", "#flags", "#ownership", "#sanctions", "#people", "#timeline", "#summary"]);
+    expect(tabs.className).toContain("overflow-x-auto");
+    expect(tabs.className).toContain("[scrollbar-width:none]");
+    expect(tabs.className).toContain("[&::-webkit-scrollbar]:hidden");
+    expect(tabs.querySelector("a")!.className).toMatch(/\blg:px-2\b/);
+    expect(container.querySelector("[data-compact-name]")!.className).toContain("lg:max-w-[12rem]");
   });
 });

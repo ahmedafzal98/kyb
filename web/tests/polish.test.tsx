@@ -268,7 +268,7 @@ describe("9 to 12. layout", () => {
     const nav = screen.getByRole("navigation", { name: "Report sections" });
     const links = within(nav).getAllByRole("link");
     // The label, without its count badge
-    expect(links.map((l) => l.childNodes[0].textContent)).toEqual(["Overview", "Red flags", "Ownership", "People", "Changes", "Sanctions", "Company"]);
+    expect(links.map((l) => l.childNodes[0].textContent)).toEqual(["Overview", "Red flags", "Ownership", "Sanctions", "People", "Changes", "Company"]);
     for (const link of links) expect(container.querySelector(link.getAttribute("href")!)).not.toBeNull();
   });
 
