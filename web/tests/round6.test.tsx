@@ -177,7 +177,7 @@ describe("waitlist form", () => {
     expect(form.closest("aside")).not.toBeNull();
     expect(form).toHaveAttribute("id", "watch");
     const all = container.textContent ?? "";
-    expect(all.indexOf("Join the waitlist")).toBeGreaterThan(all.indexOf("Company summary"));
+    expect(all.indexOf("Join the waitlist")).toBeGreaterThan(all.indexOf("Company facts"));
   });
 
   it("checks email addresses", () => {

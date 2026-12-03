@@ -46,11 +46,12 @@ describe.each(REPORTS)("the %s report", (_, report) => {
     expect(within(header as HTMLElement).getByRole("heading", { level: 1 })).toHaveTextContent(report.company.company_name);
     const ids = [...container.querySelectorAll("section[id]")].map((s) => s.id);
     // "What this company does" comes first, before the verdict (Round 14)
-    expect(ids).toEqual(["business", "verdict", "flags", "ownership", "people", "timeline", "sanctions", "summary", "watch"]);
+    // Red flags, Ownership, Sanctions, People, Changes, Company facts (Round 16)
+    expect(ids).toEqual(["business", "verdict", "flags", "ownership", "sanctions", "people", "timeline", "summary", "watch"]);
     // The main column, then the side column
     const aside = screen.getByRole("complementary", { name: "More about this company" });
-    for (const id of ["summary", "watch"]) expect(aside.querySelector(`#${id}`)).not.toBeNull();
-    for (const id of ["flags", "ownership", "people", "timeline", "sanctions"]) expect(aside.querySelector(`#${id}`)).toBeNull();
+    for (const id of ["watch"]) expect(aside.querySelector(`#${id}`)).not.toBeNull();
+    for (const id of ["flags", "ownership", "sanctions", "people", "timeline", "summary"]) expect(aside.querySelector(`#${id}`)).toBeNull();
     expect(within(aside).getByRole("heading", { name: "Keep digging" })).toBeInTheDocument();
     expect(within(aside).getByText("Was this report useful?")).toBeInTheDocument();
   });

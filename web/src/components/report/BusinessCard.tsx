@@ -8,7 +8,7 @@ import type { Business } from "@/lib/types";
 export function BusinessCard({ business }: { business: Business }) {
   return (
     <section id="business" aria-labelledby="business-title" data-business
-      className="fade-up rounded-[18px] border bg-card p-5 sm:p-6 print:rounded-none print:border-0 print:p-0">
+      className="fade-up rounded-[18px] border bg-card px-4 py-3.5 sm:px-5 sm:py-4 print:rounded-none print:border-0 print:p-0">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 id="business-title" className="text-xl font-semibold tracking-tight text-foreground">What this company does</h2>
         {business.sector && (
@@ -18,10 +18,10 @@ export function BusinessCard({ business }: { business: Business }) {
           </span>
         )}
       </div>
-      <p className="mt-3 max-w-[72ch] text-base leading-relaxed text-foreground" data-business-sentence>{business.sentence}</p>
-      <p className="mt-2 text-xs text-muted-foreground">{business.source_note}</p>
+      <p className="mt-2 max-w-[72ch] text-base leading-relaxed text-foreground" data-business-sentence>{business.sentence}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{business.source_note}</p>
       {business.sic.length > 0 && (
-        <Expander label="the business codes" className="mt-4" contentClassName="mt-3">
+        <Expander label="the business codes" className="mt-2.5" contentClassName="mt-3">
           <ul className="space-y-2" aria-label="Business (SIC) codes, the main one first">
             {business.sic.map((s, i) => (
               <li key={s.code} className="rounded-xl border bg-[#f8fafd] px-3.5 py-2.5 text-sm print:break-inside-avoid">

@@ -1,4 +1,5 @@
 import { keyFindings } from "./findings";
+import { NOT_COVERED, priorities } from "./priorities";
 import { formatDate, formatDateTime, formatTimeRange, hardStopText, plainWording } from "./format";
 import type { Report } from "./types";
 import { NEXT_STEP, hardStops, verdict } from "./verdict";
@@ -21,6 +22,11 @@ export function summaryText(report: Report): string {
     ...(stop ? [hardStopText(stop, c)] : []),
     `Suggested next step: ${NEXT_STEP[verdict(report)]}`,
     `Explanation: ${plainWording(report.risk.explanation)}`,
+    "",
+    // The same lines, in the same order, as in the risk score card
+    "Main questions:",
+    ...priorities(report).map((p) => `- ${STATUS_WORD[p.status]}: ${p.label}: ${p.detail}`),
+    NOT_COVERED,
     "",
     "Key findings:",
     ...keyFindings(report).map((f) => `- ${STATUS_WORD[f.status]}: ${f.label}: ${f.detail}`),

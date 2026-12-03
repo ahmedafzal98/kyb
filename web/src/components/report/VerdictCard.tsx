@@ -2,6 +2,7 @@ import { ArrowRight, OctagonX } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { KeyFindings } from "./KeyFindings";
+import { PriorityLines } from "./PriorityLines";
 import { RiskBadge } from "./RiskBadge";
 import { ScoreGauge } from "./ScoreGauge";
 import { Term } from "./Term";
@@ -52,6 +53,7 @@ export function VerdictCard({ report }: { report: Report }) {
             <p className="mt-2 text-xs opacity-90">A suggestion from public data, not legal or compliance advice. The decision is yours.</p>
           </div>
           <p className="text-base leading-relaxed text-foreground">{plainWording(report.risk.explanation)}</p>
+          <PriorityLines report={report} />
           <KeyFindings report={report} />
         </div>
       </div>

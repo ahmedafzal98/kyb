@@ -89,7 +89,8 @@ describe("key findings", () => {
     expect(by("status").status).toBe("pass");
     expect(by("overseas").detail).toBe("1 company in British Virgin Islands");
     render(<ReportView report={report} />);
-    expect(screen.getAllByText(/^(Pass|Warning|Fail):$/).length).toBe(findings.length);
+    const chips = document.querySelector("[data-findings]") as HTMLElement;
+    expect(within(chips).getAllByText(/^(Pass|Warning|Fail):$/).length).toBe(findings.length);
   });
 
   it("notes are not warnings, and an unchecked sanctions list is", () => {

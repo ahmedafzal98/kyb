@@ -49,7 +49,7 @@ function Summary({ report }: { report: Report }) {
     </>
   );
   return (
-    <Section id="summary" title="Company summary" compact className="@container">
+    <Section id="summary" title="Company facts" compact className="@container">
       <dl>
         <Fact label="Status">{c.company_status ? statusLabel(c.company_status) : "not available"}</Fact>
         <Fact label="Type">{companyTypeName(c.type)}</Fact>
@@ -189,14 +189,15 @@ export function ReportView({ report }: { report: Report }) {
         <VerdictCard report={report} />
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_21.5rem]">
           <div className="min-w-0 space-y-6">
+            {/* Also the order in print and in the copied summary */}
             <Reveal><Flags report={report} /></Reveal>
             <Reveal><Ownership report={report} /></Reveal>
+            <Reveal><Sanctions report={report} /></Reveal>
             <Reveal><People report={report} /></Reveal>
             <Reveal><Timeline report={report} /></Reveal>
-            <Reveal><Sanctions report={report} /></Reveal>
+            <Reveal><Summary report={report} /></Reveal>
           </div>
           <aside className="min-w-0 space-y-4" aria-label="More about this company">
-            <Reveal><Summary report={report} /></Reveal>
             <KeepDigging report={report} />
             {/* Alerts do not exist yet: this is a waitlist, and says so */}
             <WaitlistForm id="watch" tone="tint" initialInterest="monitoring" title={WATCH_TITLE} intro={WATCH_INTRO} />

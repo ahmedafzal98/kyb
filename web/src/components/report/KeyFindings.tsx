@@ -1,19 +1,12 @@
 "use client";
 
-import { CircleAlert, CircleCheck, CircleMinus, CircleX } from "lucide-react";
 import { useState } from "react";
 
+import { STATUS } from "./checkStatus";
 import { Term } from "./Term";
 import { type CheckStatus, type Finding, keyFindings } from "@/lib/findings";
 import type { Report } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const STATUS: Record<CheckStatus, { Icon: typeof CircleCheck; label: string; className: string }> = {
-  pass: { Icon: CircleCheck, label: "Pass", className: "text-low-text" },
-  warn: { Icon: CircleAlert, label: "Warning", className: "text-medium-text" },
-  fail: { Icon: CircleX, label: "Fail", className: "text-high-text" },
-  na: { Icon: CircleMinus, label: "Not applicable", className: "text-muted-foreground" },
-};
 
 /** The check to show first: the first failure, else the first warning, else the first check. */
 export function firstToShow(findings: Finding[]): number {
