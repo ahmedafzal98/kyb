@@ -67,11 +67,16 @@ def reason_text(item: dict) -> str:
     return text
 
 
+def _day(value) -> str | None:
+    """The register gives dates as timestamps ('1982-03-02T00:00:00'): keep the date part."""
+    return str(value)[:10] if value else None
+
+
 def _birth(value) -> tuple:
-    """(year, month) from a date string or a {year, month} section."""
+    """(year, month) from a date or timestamp string, or a {year, month} section."""
     if isinstance(value, dict):
         return (value.get("year"), value.get("month"))
-    born = parse_date(value) if value else None
+    born = parse_date(_day(value))
     return (born.year, born.month) if born else (None, None)
 
 
@@ -181,10 +186,10 @@ class DisqualificationChecks:
     def _flag(self, subject: dict, item: dict, record: dict, details: dict) -> None:
         periods = []
         for d in record.get("disqualifications") or []:
-            until = parse_date(d.get("disqualified_until"))
+            until = parse_date(_day(d.get("disqualified_until")))
             periods.append({
-                "from": d.get("disqualified_from"),
-                "until": d.get("disqualified_until"),
+                "from": _day(d.get("disqualified_from")),
+                "until": _day(d.get("disqualified_until")),
                 # No end date (such as a sanctions disqualification, s3A) counts as in force
                 "current": until is None or until >= self.today,
                 "reason": reason_text(d),

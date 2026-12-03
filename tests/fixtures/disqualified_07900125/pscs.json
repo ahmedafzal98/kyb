@@ -1,0 +1,42 @@
+{
+ "active_count": 1,
+ "ceased_count": 0,
+ "items": [
+  {
+   "ceased": false,
+   "country_of_residence": "England",
+   "date_of_birth": {
+    "month": 3,
+    "year": 1982
+   },
+   "etag": "6055c529c936675d3f11c2cf8aa79ecfff19f4a4",
+   "kind": "individual-person-with-significant-control",
+   "links": {
+    "persons_with_significant_control": {
+     "notifications": "/persons-with-significant-control/95CUmrXTxNRUpAg1O6ABf9p7FLw/notifications"
+    },
+    "self": "/company/07900125/persons-with-significant-control/individual/Ws5cWcjhw_IFpRUIFxfjbKyjthk"
+   },
+   "name": "Mr Andrew Stephen Smith",
+   "name_elements": {
+    "forename": "Andrew",
+    "middle_name": "Stephen",
+    "surname": "Smith",
+    "title": "Mr"
+   },
+   "nationality": "British",
+   "natures_of_control": [
+    "ownership-of-shares-75-to-100-percent",
+    "voting-rights-75-to-100-percent",
+    "right-to-appoint-and-remove-directors"
+   ],
+   "notified_on": "2016-04-06"
+  }
+ ],
+ "items_per_page": 50,
+ "links": {
+  "self": "/company/07900125/persons-with-significant-control"
+ },
+ "start_index": 0,
+ "total_results": 1
+}

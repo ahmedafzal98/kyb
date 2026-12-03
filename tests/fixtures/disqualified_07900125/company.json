@@ -1,0 +1,39 @@
+{
+ "accounts": {
+  "accounting_reference_date": {
+   "day": "31",
+   "month": "03"
+  },
+  "last_accounts": {
+   "made_up_to": "2019-03-31",
+   "period_end_on": "2019-03-31",
+   "type": "micro-entity"
+  }
+ },
+ "can_file": false,
+ "company_name": "ANDREWS ESTATES LIMITED",
+ "company_number": "07900125",
+ "company_status": "dissolved",
+ "date_of_cessation": "2023-06-27",
+ "date_of_creation": "2012-01-06",
+ "etag": "6fdbf17dfce9c86335872c58e21e48cd394e8aa1",
+ "has_been_liquidated": false,
+ "has_charges": true,
+ "has_insolvency_history": true,
+ "has_super_secure_pscs": false,
+ "jurisdiction": "england-wales",
+ "last_full_members_list_date": "2016-01-06",
+ "links": {
+  "charges": "/company/07900125/charges",
+  "filing_history": "/company/07900125/filing-history",
+  "insolvency": "/company/07900125/insolvency",
+  "officers": "/company/07900125/officers",
+  "persons_with_significant_control": "/company/07900125/persons-with-significant-control",
+  "self": "/company/07900125"
+ },
+ "registered_office_is_in_dispute": false,
+ "sic_codes": [
+  "82990"
+ ],
+ "type": "ltd"
+}

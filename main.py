@@ -184,6 +184,8 @@ def print_golden(rows: list[dict]) -> None:
               f"{r['actual'] or '-':<7} {score:>5} {calls:>5}  {'yes' if r['match'] else 'NO'}")
         if r["error"]:
             print(f"          error: {r['error']}")
+        if r.get("missing_flags"):
+            print(f"          missing flags: {', '.join(r['missing_flags'])}")
     print(f"\n{sum(r['match'] for r in rows)} of {len(rows)} match")
 
 

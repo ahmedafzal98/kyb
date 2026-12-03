@@ -1,8 +1,11 @@
 """Disqualified directors check, with fixtures shaped like the Companies House API."""
+import json
 from datetime import date
+from pathlib import Path
 
 from kyb.client import CompaniesHouseError
-from kyb.disqualifications import DisqualificationChecks, reason_text
+from kyb.disqualifications import DisqualificationChecks, _birth, reason_text
+from kyb.thresholds import load_thresholds
 from tests.test_service import ACTIVE_COMPANY, FakeClient
 from kyb.service import build_report
 
@@ -201,3 +204,54 @@ def test_corporate_director_that_is_also_an_owner_is_searched_once():
     checks = run(client, officers=[CORPORATE_DIRECTOR], pscs=[CORPORATE_OWNER])
     assert client.searches == ["ACME HOLDINGS LIMITED"]
     assert checks.summary["people_checked"] == 1
+
+
+# ---------- Regression: 07900125, saved real responses (addresses removed) ----------
+
+REAL = Path(__file__).resolve().parent / "fixtures" / "disqualified_07900125"
+
+
+def real(name):
+    return json.loads((REAL / f"{name}.json").read_text(encoding="utf-8"))
+
+
+class SavedRegisterClient(FakeClient):
+    """Companies House as it answered for ANDREWS ESTATES LIMITED (07900125)."""
+
+    def __init__(self):
+        super().__init__(real("company"), officers=real("officers")["items"], pscs=real("pscs")["items"])
+        self.limits = []
+
+    def search_disqualified_officers(self, name, limit=50):
+        self.limits.append(limit)
+        assert name == "Andrew Stephen SMITH"
+        return real("search")["items"][:limit]
+
+    def get_disqualified_officer(self, officer_id):
+        return real("officer") if officer_id == "WMueAItKVhAQjtcg6D8iIZkguPw" else None
+
+
+def test_register_timestamps_are_read_as_dates():
+    # The register gives birth dates as '1982-03-02T00:00:00', not '1982-03-02'
+    assert real("search")["items"][0]["date_of_birth"] == "1982-03-02T00:00:00"
+    assert _birth("1982-03-02T00:00:00") == (1982, 3)
+
+
+def test_07900125_director_on_the_register_is_flagged():
+    client = SavedRegisterClient()
+    report = build_report("07900125", client=client, today=TODAY)
+    [flag] = [f for f in report["red_flags"] if f["code"].startswith("DIRECTOR_")
+              and "DISQUALIFIED" in f["code"]]
+    assert (flag["code"], flag["points"]) == ("DIRECTOR_DISQUALIFIED", 50)
+    value = flag["evidence"][0]["value"]
+    assert value["officer_id"] == "WMueAItKVhAQjtcg6D8iIZkguPw"
+    assert value["role"] == "a director and an owner"  # searched once, for both records
+    [period] = value["disqualifications"]
+    assert (period["from"], period["until"], period["current"]) == ("2022-09-07", "2029-09-06", True)
+    assert "(CDDA 1986, s7), by undertaking" in period["reason"]
+    assert report["disqualifications"] == {"checked": True, "people_checked": 1, "notes": []}
+    assert client.limits == [50]
+
+
+def test_search_results_limit_is_50():
+    assert load_thresholds()["disqualifications"]["search_results"] == 50

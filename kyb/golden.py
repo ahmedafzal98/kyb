@@ -35,6 +35,9 @@ def run_golden(companies: list[dict], build=build_report) -> list[dict]:
                 row["error"] = "not found"
         except CompaniesHouseError as e:
             row["error"] = str(e)
-        row["match"] = row["actual"] == entry["expected_level"]
+        # Optional: flag codes the report must raise, as well as the level
+        codes = {code for code, _ in row["flags"]}
+        row["missing_flags"] = [c for c in entry.get("expected_flags", []) if c not in codes]
+        row["match"] = row["actual"] == entry["expected_level"] and not row["missing_flags"]
         rows.append(row)
     return rows

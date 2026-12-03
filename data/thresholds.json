@@ -45,7 +45,7 @@
     "_comment": "Disqualified directors register: points for a current or ended disqualification of a possible match (same name and birth month/year).",
     "current_points": 50,
     "ended_points": 15,
-    "search_results": 20
+    "search_results": 50
   },
   "min_current_companies": 20,
   "min_new_companies": 5,

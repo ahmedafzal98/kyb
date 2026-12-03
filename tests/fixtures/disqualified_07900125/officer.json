@@ -1,0 +1,32 @@
+{
+ "date_of_birth": "1982-03-02",
+ "disqualifications": [
+  {
+   "case_identifier": "INV6062479",
+   "company_names": [
+    "ANDREWS ESTATES LIMITED"
+   ],
+   "disqualification_type": "undertaking",
+   "disqualified_from": "2022-09-07",
+   "disqualified_until": "2029-09-06",
+   "reason": {
+    "act": "company-directors-disqualification-act-1986",
+    "description_identifier": "order-or-undertaking-and-reporting-provisions",
+    "section": "7"
+   },
+   "undertaken_on": "2022-08-17"
+  }
+ ],
+ "etag": "401982fab9e12732605baa20bd0e4427e89070d1",
+ "forename": "Andrew",
+ "kind": "natural-disqualification",
+ "links": {
+  "self": "/disqualified-officers/natural/WMueAItKVhAQjtcg6D8iIZkguPw"
+ },
+ "nationality": "British",
+ "other_forenames": "Stephen",
+ "permissions_to_act": [],
+ "person_number": "165692470002",
+ "surname": "SMITH",
+ "title": "Mr"
+}

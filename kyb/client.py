@@ -249,7 +249,7 @@ class CompaniesHouseClient:
         data = self._get("/alphabetical-search/companies", {"q": query, "items_per_page": limit})
         return data.get("items", []) if data else []
 
-    def search_disqualified_officers(self, name: str, limit: int = 20) -> list[dict]:
+    def search_disqualified_officers(self, name: str, limit: int = 50) -> list[dict]:
         """People and companies on the disqualified directors register with a similar name."""
         data = self._get("/search/disqualified-officers", {"q": name, "items_per_page": limit})
         return data.get("items", []) if data else []

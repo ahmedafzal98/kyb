@@ -3,10 +3,19 @@
     "Golden set for `python3 main.py golden`. Expected levels are a careful human reviewer's view, set before looking at the tool's score.",
     "Real companies change over time: review this file when results drift. Refer to people only as 'a director' or 'an owner'.",
     "Groups short of the planned 20: high-risk owner (1 of 2) and nominee pattern (1 of 2).",
-    "The 'sanctioned' group needs a local copy of the UK Sanctions List (python3 main.py sanctions update)."
+    "The 'sanctioned' group needs a local copy of the UK Sanctions List (python3 main.py sanctions update).",
+    "Optional 'expected_flags': flag codes the report must also raise for the company to match."
   ],
   "created": "2026-11-27",
   "companies": [
+    {
+      "company_number": "07900125",
+      "name": "ANDREWS ESTATES LIMITED",
+      "group": "disqualified director",
+      "expected_level": "High",
+      "expected_flags": ["DIRECTOR_DISQUALIFIED"],
+      "reason": "A director, who is also the owner, matches a current disqualification undertaking (2022 to 2029) by name and birth month/year"
+    },
     {
       "company_number": "00445790",
       "name": "TESCO PLC",

@@ -27,9 +27,19 @@ def test_run_golden_compares_and_survives_errors(capsys):
     assert capsys.readouterr().out.strip().endswith("1 of 4 match")
 
 
+def test_expected_flags_must_be_raised(capsys):
+    rows = run_golden([{**entry("1", "Low"), "expected_flags": ["A"]},
+                       {**entry("2", "Low"), "expected_flags": ["DIRECTOR_DISQUALIFIED"]}], fake_build)
+    assert [r["match"] for r in rows] == [True, False]
+    assert rows[1]["missing_flags"] == ["DIRECTOR_DISQUALIFIED"]
+    main.print_golden(rows)
+    assert "missing flags: DIRECTOR_DISQUALIFIED" in capsys.readouterr().out
+
+
 def test_golden_file():
     companies = load_golden()
-    assert len(companies) == len({c["company_number"] for c in companies}) == 29  # 20 planned (2 short) + 2 sanctioned
+    # 20 planned (2 short) + 2 sanctioned + 1 disqualified director
+    assert len(companies) == len({c["company_number"] for c in companies}) == 30
     for c in companies:
         assert c["expected_level"] in ("Low", "Medium", "High")
         assert c["name"] and c["group"] and c["reason"]

@@ -1,0 +1,56 @@
+{
+ "active_count": 0,
+ "etag": "6e3e379b82b4dc3de993c17cda634eb289921aa7",
+ "inactive_count": 1,
+ "items": [
+  {
+   "appointed_on": "2012-01-06",
+   "country_of_residence": "United Kingdom",
+   "date_of_birth": {
+    "month": 3,
+    "year": 1982
+   },
+   "etag": "6e3e379b82b4dc3de993c17cda634eb289921aa7",
+   "is_pre_1992_appointment": false,
+   "links": {
+    "officer": {
+     "appointments": "/officers/MHoCEhyEbsE-LdJHQp1S7JG6Vqs/appointments"
+    },
+    "self": "/company/07900125/appointments/v7K3dLm5_vYBcSVLiu-EV1jOGcI"
+   },
+   "name": "SMITH, Andrew Stephen",
+   "nationality": "British",
+   "officer_role": "director",
+   "person_number": "165692470002"
+  },
+  {
+   "appointed_on": "2014-04-01",
+   "country_of_residence": "England",
+   "date_of_birth": {
+    "month": 12,
+    "year": 1983
+   },
+   "etag": "479725f82470667cff00b66b67bbb1d2930f8673",
+   "is_pre_1992_appointment": false,
+   "links": {
+    "officer": {
+     "appointments": "/officers/G7WckNCscnWPUEOGNXxCKHVvZlo/appointments"
+    },
+    "self": "/company/07900125/appointments/fHqcUyXzGKZjOVxo13Zocb_0tY4"
+   },
+   "name": "SMITH, Victoria",
+   "nationality": "British",
+   "officer_role": "director",
+   "person_number": "185727320002",
+   "resigned_on": "2018-04-01"
+  }
+ ],
+ "items_per_page": 35,
+ "kind": "officer-list",
+ "links": {
+  "self": "/company/07900125/officers"
+ },
+ "resigned_count": 1,
+ "start_index": 0,
+ "total_results": 2
+}
