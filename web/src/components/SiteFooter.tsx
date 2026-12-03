@@ -14,7 +14,7 @@ export const FOOTER_COLUMNS = [
     { href: "/", text: "Check a company" },
     { href: "/#examples", text: "Examples" },
     { href: "/waitlist", text: "Join the waitlist" },
-    { href: "/waitlist?interest=api", text: "API access" },
+    { href: "/waitlist?interest=api", text: "API – join waitlist" },
   ] },
   { title: "Learn", links: [
     { href: "/#checks", text: "What we check" },

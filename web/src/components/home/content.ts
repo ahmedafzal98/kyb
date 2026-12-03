@@ -76,7 +76,7 @@ export const FAQS = [
   { q: "Companies House is free. Why use this?",
     a: "Companies House shows the records. We read them for you: we follow the ownership chain, count a "
       + "director’s closed companies, check the UK Sanctions List and explain what deserves a closer look, "
-      + "in about 10 seconds." },
+      + "in seconds." },
   { q: "Is a High result a reason to refuse a client?",
     a: "Not on its own. It means look more closely before you decide. Every flag shows the evidence behind "
       + "it, with links to the Companies House records where there are any." },

@@ -417,7 +417,7 @@ describe("waitlist", () => {
   });
 
   it("the footer's “API access” opens the waitlist with “API access” already chosen", async () => {
-    const api = FOOTER_COLUMNS.flatMap((c) => c.links).find((l) => l.text === "API access");
+    const api = FOOTER_COLUMNS.flatMap((c) => c.links).find((l) => l.text === "API – join waitlist");
     expect(api?.href).toBe("/waitlist?interest=api");
     render(await PresetWaitlistForm({ searchParams: Promise.resolve({ interest: "api" }) }));
     expect(screen.getByRole("radio", { name: "API access" })).toBeChecked();

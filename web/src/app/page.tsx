@@ -42,7 +42,7 @@ export default function Home() {
               Know who you are<br /> <span className="text-on-dark-accent">really</span> dealing with
             </h1>
             <p className="fade-up mt-[18px] max-w-[560px] text-lg text-on-dark-soft sm:text-[19px]" style={delay(0.16)}>
-              Who runs it, who owns it, what changed, and what deserves a closer look. In plain English, in about 10 seconds.
+              Who runs it, who owns it, what changed, and what deserves a closer look. In plain English, in seconds.
             </p>
             <div className="fade-up mt-[30px] max-w-[640px]" style={delay(0.24)}>
               <SearchBox size="hero" buttonLabel="Check company" tries={TRIES} />
