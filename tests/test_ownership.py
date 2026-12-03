@@ -16,6 +16,10 @@ UK = {"country_registered": "England", "place_registered": "Companies House",
 
 class FakeClient:
     """`owners` maps a company number to its PSC list; `companies` overrides profile fields."""
+    def search_disqualified_officers(self, name, limit=50): return []
+    def get_disqualified_officer(self, officer_id): return None
+    def get_disqualified_corporate_officer(self, officer_id): return None
+
     def get_filing_history_page(self, number, categories, start, per_page=100):
         return None
 
