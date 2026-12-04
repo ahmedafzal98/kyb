@@ -13,10 +13,11 @@
 
 # Container logs go to journald, so the 30-day retention in deploy/setup-server.sh applies
 # to them too. `docker compose logs api` still works.
+# Log driver for all services. Server default is journald. Local Mac: set
+# KYB_LOG_DRIVER=json-file in .env.web. No driver-specific options here, because
+# journald's "tag" option is rejected by json-file.
 x-logs: &logs
-  driver: journald
-  options:
-    tag: "kyb-{{.Name}}"
+  driver: ${KYB_LOG_DRIVER:-journald}
 
 x-hardening: &hardening
   security_opt:
