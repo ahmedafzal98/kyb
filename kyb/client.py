@@ -157,7 +157,10 @@ class CompaniesHouseClient:
             if not response.ok:  # 401 and other errors are not retried
                 raise CompaniesHouseError(
                     f"API error [{endpoint}]: {status} {response.text[:200]}")
-            return response.json()
+            try:
+                return response.json()
+            except ValueError as e:  # a 200 that is not JSON, such as an error page from a proxy
+                raise CompaniesHouseError(f"API error [{endpoint}]: the reply was not valid data") from e
 
     def data_source(self) -> dict:
         """Where this check's data came from, for the report."""

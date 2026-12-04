@@ -96,7 +96,7 @@ describe("compact sticky header", () => {
     const { container } = render(<ReportView report={LOW} />);
     const b = bar(container);
     const icons = (b.querySelector(".lg\\:flex") as HTMLElement);
-    for (const name of ["Copy summary", "Download PDF", "Refresh data from Companies House", "Watch this company (coming soon)"]) {
+    for (const name of ["Copy summary", "Print / Save as PDF", "Refresh data from Companies House", "Watch this company (coming soon)"]) {
       const control = within(icons).getByRole(name.startsWith("Refresh") || name.startsWith("Watch") ? "link" : "button", { name, hidden: true });
       expect(control.className, name).toMatch(/\bsize-11\b/);
       expect(control.textContent?.trim()).toBe("");                       // an icon only: the name is the aria-label

@@ -32,6 +32,25 @@ export function formatDateTime(value: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? value : DATE_TIME.format(date).replace("Sept", "Sep");
 }
 
+// UK clock time (GMT in winter, BST in summer), for the "Checked on" line
+const UK_DATE_TIME = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London", timeZoneName: "short",
+});
+
+export function formatUkDateTime(value: string | null | undefined): string {
+  if (!value) return "not available";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : UK_DATE_TIME.format(date).replace("Sept", "Sep");
+}
+
+/** "Checked on 27 Nov 2026, 10:00 GMT · Sanctions list dated 26 Nov 2026": when this report was
+ * made and how old the sanctions list it used is. Shown near the top and in print. */
+export function checkedLine(report: Report): string {
+  const s = report.sanctions;
+  const list = !s.checked || !s.list_published_on ? "Sanctions list not checked" : `Sanctions list dated ${formatDate(s.list_published_on)}`;
+  return `Checked on ${formatUkDateTime(report.generated_at)} · ${list}`;
+}
+
 export function formatAge(months: number | null): string {
   if (months === null) return "not available";
   const years = Math.floor(months / 12);

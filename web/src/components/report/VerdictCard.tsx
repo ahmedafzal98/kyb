@@ -6,7 +6,7 @@ import { PriorityLines } from "./PriorityLines";
 import { RiskBadge } from "./RiskBadge";
 import { ScoreGauge } from "./ScoreGauge";
 import { Term } from "./Term";
-import { formatDateTime, hardStopText, plainWording } from "@/lib/format";
+import { checkedLine, hardStopText, plainWording } from "@/lib/format";
 import type { Report } from "@/lib/types";
 import { NEXT_STEP, hardStops, verdict } from "@/lib/verdict";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,8 @@ export function VerdictCard({ report }: { report: Report }) {
         <div className="min-w-0 flex-[999_1_420px] space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <RiskBadge level={report.risk.level} size="sm" />
-            <span className="text-sm text-muted-foreground">Checked {formatDateTime(report.generated_at)}</span>
+            {/* Printed, the same line is in the page heading at the top of page one */}
+            <span className="text-sm text-muted-foreground print:hidden" data-checked-on>{checkedLine(report)}</span>
           </div>
           {mainStop && (
             <p className="flex items-start gap-2 text-lg font-semibold text-high-text">

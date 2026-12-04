@@ -94,9 +94,11 @@ function SectionTabs({ active, countFor, compact }: { active: string; countFor: 
  * (56px on phones, 64px from 768px) takes over: name, risk, tabs and icon actions in one row.
  * Only one of the two is live at a time (the other is inert and hidden from screen readers).
  * Printed, the full header is plain black on white and the bar is not printed. */
-export function StickyHeader({ name, number, status, type, level, counts, summary, refreshHref, ended, generatedAt }: {
+export function StickyHeader({ name, number, status, type, level, counts, summary, refreshHref, ended, checked }: {
   name: string; number: string; status: string; type: string; level: Level; counts: SectionCounts; ended?: string | null;
-  summary: string; refreshHref: string; generatedAt?: string;
+  summary: string; refreshHref: string;
+  /** "Checked on <UK time> · Sanctions list dated <date>": printed under the name */
+  checked?: string;
 }) {
   const [active, setActive] = useState<string>("verdict");
   const [compact, setCompact] = useState(false);
@@ -147,9 +149,10 @@ export function StickyHeader({ name, number, status, type, level, counts, summar
                 <span className="sm:hidden print:hidden" aria-hidden="true">{middleTruncate(name, 26)}</span>
                 <span className="sr-only sm:not-sr-only print:not-sr-only">{name}</span>
               </h1>
-              {/* Print and PDF only: what, which and when, at the top of page one */}
+              {/* Print and PDF only: which company, when it was checked and how old the sanctions list is,
+                  at the top of page one */}
               <p className="mt-1 hidden text-sm text-black print:block" data-print-heading>
-                Company number {number}{generatedAt && ` · Report made ${generatedAt}`}
+                Company number {number}{checked && ` · ${checked}`}
               </p>
               <div className="mt-2 hidden flex-wrap items-center gap-2 text-sm md:flex print:hidden">
                 <span className="text-on-dark-soft">Company number {number}</span>

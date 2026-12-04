@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download, Ellipsis, Eye, RefreshCw } from "lucide-react";
+import { Check, Copy, Ellipsis, Eye, Printer, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,7 @@ export function expandForPrint(): () => void {
 }
 
 /** Alerts are not live yet: every "watch" control says so. */
+export const PRINT_LABEL = "Print / Save as PDF";
 export const WATCH_LABEL = "Watch this company (coming soon)";
 
 export const PDF_HINT = "Opens your browser's print window: choose “Save as PDF”";
@@ -92,8 +93,8 @@ function MoreMenu({ onCopy, refreshHref, className }: { onCopy: () => void; refr
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={onCopy}><Copy aria-hidden="true" /> Copy summary</DropdownMenuItem>
         <DropdownMenuItem onSelect={printReport} className="items-start">
-          <Download aria-hidden="true" className="mt-0.5" />
-          <span>Download PDF<span className="block text-xs text-muted-foreground">{PDF_HINT_SHORT}</span></span>
+          <Printer aria-hidden="true" className="mt-0.5" />
+          <span>{PRINT_LABEL}<span className="block text-xs text-muted-foreground">{PDF_HINT_SHORT}</span></span>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href={refreshHref}><RefreshCw aria-hidden="true" /> Refresh data</a>
@@ -106,7 +107,7 @@ function MoreMenu({ onCopy, refreshHref, className }: { onCopy: () => void; refr
   );
 }
 
-/** Copy summary, Download PDF and Refresh: buttons on wider screens, a "More actions"
+/** Copy summary, Print / Save as PDF and Refresh: buttons on wider screens, a "More actions"
  * menu on phones. */
 export function ReportActions({ summary, refreshHref, tone = "light" }: { summary: string; refreshHref: string; tone?: "light" | "dark" }) {
   const outline = tone === "dark" ? ON_DARK : undefined;
@@ -121,10 +122,10 @@ export function ReportActions({ summary, refreshHref, tone = "light" }: { summar
             {copied === "done" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             <span className="hidden lg:inline">{copied === "done" ? "Copied" : "Copy summary"}</span>
           </Button>
-          <Button variant="outline" size="lg" className={cn("min-h-11", outline)} onClick={printReport} aria-label="Download PDF"
+          <Button variant="outline" size="lg" className={cn("min-h-11", outline)} onClick={printReport} aria-label={PRINT_LABEL}
             aria-describedby="pdf-hint" title={PDF_HINT}>
-            <Download aria-hidden="true" />
-            <span className="hidden lg:inline">Download PDF</span>
+            <Printer aria-hidden="true" />
+            <span className="hidden lg:inline">{PRINT_LABEL}</span>
           </Button>
           <Button variant={tone === "dark" ? "outline" : "default"} size="lg" className={cn("min-h-11", outline)} asChild>
             {/* A plain link, so the browser does not prefetch fresh data on its own */}
@@ -169,9 +170,9 @@ export function CompactActions({ summary, refreshHref }: { summary: string; refr
               {copied === "done" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             </Button>
           </Tip>
-          <Tip label={`Download PDF: ${PDF_HINT_SHORT.toLowerCase()} when the print window opens`}>
-            <Button variant="outline" size="icon-lg" className={icon} onClick={printReport} aria-label="Download PDF">
-              <Download aria-hidden="true" />
+          <Tip label={`${PRINT_LABEL}: ${PDF_HINT_SHORT.toLowerCase()} when the print window opens`}>
+            <Button variant="outline" size="icon-lg" className={icon} onClick={printReport} aria-label={PRINT_LABEL}>
+              <Printer aria-hidden="true" />
             </Button>
           </Tip>
           <Tip label="Refresh data from Companies House">

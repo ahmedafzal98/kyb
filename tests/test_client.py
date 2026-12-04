@@ -237,6 +237,39 @@ def test_errors_are_not_cached(tmp_path):
     assert retry.call_count == 1
 
 
+class BrokenJson(Response):
+    """A 200 whose body is not JSON (for example an error page from a proxy)."""
+
+    def json(self):
+        raise ValueError("Expecting value")
+
+
+@pytest.mark.parametrize("failing, error", [
+    (Response(429, headers={"Retry-After": "120"}), RateLimitError),   # rate limited, too long to wait
+    (Response(503), CompaniesHouseError),                              # still failing after the retries
+    (BrokenJson(), CompaniesHouseError),                               # not valid data
+    (requests.Timeout("slow"), CompaniesHouseError),                   # no answer at all
+])
+def test_failures_are_never_cached_so_the_next_try_asks_again(tmp_path, failing, error):
+    clock = Clock()
+    cache = make_cache(tmp_path, clock)
+    broken, _ = make_client(failing, clock=clock, cache=cache)
+    with pytest.raises(error):
+        broken._get("/a")
+    assert cache.get(json.dumps(["/a", []])) is None   # nothing was saved for this request
+    # A later check, with Companies House working again, makes a real request and gets real data
+    retry, _ = make_client(Response(body={"x": 1}), clock=clock, cache=cache)
+    assert retry._get("/a") == {"x": 1}
+    assert retry.call_count == 1 and retry.cache_hits == 0
+
+
+def test_the_failed_request_is_not_remembered_inside_one_client_either():
+    client, _ = make_client(Response(401), Response(body={"x": 1}))
+    with pytest.raises(CompaniesHouseError):
+        client._get("/a")
+    assert client._get("/a") == {"x": 1}
+
+
 def test_cache_file_holds_no_api_key(tmp_path):
     clock = Clock()
     make_client(Response(body={"x": 1}), clock=clock, cache=make_cache(tmp_path, clock))[0]._get("/a")

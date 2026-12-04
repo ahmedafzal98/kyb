@@ -10,7 +10,7 @@ export const SITE = {
   owner: "Ahmed Afzal",
   email: "ahmed.afzal2070@gmail.com",
   /** Shown as "Last updated" on /terms and /privacy. Change it whenever either page changes. */
-  legalUpdated: "2026-11-29",
+  legalUpdated: "2026-12-04",
   /** Where the servers and their data are. To be confirmed at deployment. */
   hosting: "the UK or the European Union (to be confirmed when the service goes live)",
   /** How long each kind of data is kept. From data/retention.json, which `main.py cleanup`

@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { Suspense } from "react";
 import Link from "next/link";
 
+import { BetaNotice } from "@/components/BetaNotice";
 import { Bento } from "@/components/home/Bento";
 import { TRIES } from "@/components/home/content";
 import { ExampleReports, Faq, WhatWeCheck } from "@/components/home/Expanders";
@@ -37,6 +38,7 @@ export default function Home() {
         </div>
         <div className="relative mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-4 pb-16 pt-28 sm:px-8 sm:pb-[72px] sm:pt-32">
           <div className="min-w-0 flex-[999_1_520px]">
+            <BetaNotice tone="dark" className="mb-4" />
             <Suspense fallback={null}><HeroPill /></Suspense>
             <h1 id="hero-title" className="fade-up mt-5 text-[40px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl" style={delay(0.08)}>
               Know who you are<br /> <span className="text-on-dark-accent">really</span> dealing with

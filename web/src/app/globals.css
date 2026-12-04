@@ -302,3 +302,10 @@
     content: ""; position: absolute; top: 0; left: calc(50% - 1px); height: 1.5rem; border-left: 2px solid var(--input);
   }
 }
+
+/* Printing and "Save as PDF": whatever the classes say, none of these is ever printed. The check
+ * line, the sanctions list date, the findings, the "Not covered" note and the disclaimer are
+ * normal page content and are printed. */
+@media print {
+  [data-compact-bar], [data-beta-notice], [data-feedback] { display: none !important; }
+}

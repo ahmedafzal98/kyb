@@ -140,11 +140,11 @@ describe("feedback on this website's server", () => {
 // ---------- 3. PDF ----------
 
 describe("download PDF and the print layout", () => {
-  it("the button says Download PDF and gives the Save as PDF hint", () => {
+  it("the button says Print / Save as PDF and gives the Save as PDF hint", () => {
     const print = vi.fn();
     vi.stubGlobal("print", print);
     render(<ReportView report={MEDIUM} />);
-    const button = screen.getByRole("button", { name: "Download PDF" });
+    const button = screen.getByRole("button", { name: "Print / Save as PDF" });
     expect(button).toHaveAccessibleDescription(/Choose “Save as PDF”/);
     expect(screen.getByText(/Choose “Save as PDF” when the print window opens/)).toBeInTheDocument();
     fireEvent.click(button);
@@ -156,7 +156,8 @@ describe("download PDF and the print layout", () => {
     const heading = container.querySelector("[data-print-heading]")!;
     expect(heading.className).toContain("print:block");
     expect(heading).toHaveTextContent(`Company number ${MEDIUM.company.company_number}`);
-    expect(heading).toHaveTextContent("Report made");
+    expect(heading).toHaveTextContent("Checked on 27 Nov 2026, 10:00 GMT");
+    expect(heading).toHaveTextContent("Sanctions list dated 26 Nov 2026");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(MEDIUM.company.company_name);
     const text = container.textContent ?? "";
     const disclaimer = container.querySelector("footer p")!;
@@ -165,7 +166,7 @@ describe("download PDF and the print layout", () => {
 
   it("no buttons or forms are printed: actions, feedback and the search bar are hidden", () => {
     const { container } = render(<ReportView report={MEDIUM} />);
-    expect(screen.getByRole("button", { name: "Download PDF" }).closest(".print\\:hidden")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Print / Save as PDF" }).closest(".print\\:hidden")).not.toBeNull();
     for (const el of container.querySelectorAll("form, textarea, input")) expect(el.closest(".print\\:hidden")).not.toBeNull();
     const bar = readFileSync("src/components/AppBar.tsx", "utf8");
     expect(bar).toMatch(/sm:max-w-xl print:hidden/);

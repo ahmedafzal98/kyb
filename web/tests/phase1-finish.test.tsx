@@ -45,7 +45,7 @@ describe("print / save as PDF", () => {
     const print = vi.fn();
     vi.stubGlobal("print", print);
     render(<ReportView report={MEDIUM} />);
-    fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
+    fireEvent.click(screen.getByRole("button", { name: "Print / Save as PDF" }));
     expect(print).toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
@@ -88,7 +88,7 @@ describe("top bar actions", () => {
     // The header band at the top of the page (the compact bar that follows it is tested in round15)
     const bar = screen.getByRole("navigation", { name: "Report sections" }).closest("[data-report-header]") as HTMLElement;
     expect(within(bar).getByRole("button", { name: "Copy summary" })).toBeInTheDocument();
-    expect(within(bar).getByRole("button", { name: "Download PDF" })).toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: "Print / Save as PDF" })).toBeInTheDocument();
     expect(within(bar).getByRole("link", { name: "Refresh data from Companies House" })).toHaveAttribute("href", "/company/00445790?refresh=1");
   });
 

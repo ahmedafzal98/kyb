@@ -73,7 +73,7 @@ describe.each(REPORTS)("the %s report", (_, report) => {
     const counted = report.red_flags.filter((f) => f.severity !== "info").length;
     expect(within(flags as HTMLElement).getByRole("heading", { level: 2 })).toHaveTextContent(`Red flags (${counted})`);
     expect(screen.getAllByText(/not legal or compliance advice/).length).toBeGreaterThan(0);
-    expect(container.querySelector("[data-disclaimer]")).toHaveTextContent(/not legal or compliance advice/);
+    expect(container.querySelector("[data-disclaimer]")).toHaveTextContent(/public-data screening, not legal advice or a full AML check/);
   });
 
   it("headings go in order: one h1, then h2s, with no level skipped", () => {
@@ -111,7 +111,7 @@ describe("the header band", () => {
     expect(within(nav).getByRole("link", { name: "Red flags 2 red flags" })).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: "Changes 3 changes" })).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: "Sanctions 0 possible matches" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Download PDF" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Print / Save as PDF" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "More actions" })).toBeInTheDocument();
   });
 });
@@ -289,7 +289,7 @@ describe("accessibility", () => {
       ...within(container.querySelector("#timeline") as HTMLElement).getAllByRole("button"),
       ...screen.getAllByRole("button", { name: /details and evidence/ }),
       ...[...container.querySelectorAll("summary")],
-      screen.getByRole("button", { name: "Download PDF" }), screen.getByRole("button", { name: "More actions" }),
+      screen.getByRole("button", { name: "Print / Save as PDF" }), screen.getByRole("button", { name: "More actions" }),
       screen.getByRole("button", { name: "Join the waitlist" }), screen.getByRole("button", { name: "Yes" }),
     ];
     for (const t of targets) expect(t.className, t.textContent ?? "").toMatch(/\b(min-h-11|h-11|size-11)\b/);

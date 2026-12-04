@@ -1,7 +1,7 @@
 // This is a draft and not legal advice. Have it reviewed before the service goes live.
 // What it says about logs, cookies and storage was checked against the code: kyb/api.py
 // (one JSON line per request, uvicorn access log off), src/lib/rateLimit.ts (IP in memory
-// only), src/lib/recent.ts (the browser's localStorage). Update it if any of those change.
+// only), src/lib/recent.ts and src/lib/beta.ts (the browser's localStorage). Update it if any of those change.
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -82,6 +82,10 @@ export default function PrivacyPage() {
           your own browser (its &quot;local storage&quot;) and are never sent to us. To remove them, click
           &quot;Clear&quot; next to Recent searches on the <Link href="/">home page</Link>, or clear this
           site&apos;s data in your browser settings.
+        </p>
+        <p>
+          If you close the &quot;Beta: test version&quot; notice, your browser also remembers that with a single
+          yes/no value in the same local storage, so the notice does not come back. It is never sent to us.
         </p>
       </LegalSection>
 

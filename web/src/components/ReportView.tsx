@@ -1,3 +1,4 @@
+import { BetaNotice } from "./BetaNotice";
 import { BusinessCard } from "./report/BusinessCard";
 import { FlagGroups } from "./report/FlagGroups";
 import { KeepDigging } from "./report/KeepDigging";
@@ -19,7 +20,7 @@ import { countryOf, endOf } from "@/lib/ownershipView";
 import { summaryText } from "@/lib/summary";
 import { Fact, Section } from "./Section";
 import {
-  ceasedLabel, checkedSummary, plainWording, companyUrl, formatAge, formatDate, formatDateTime,
+  ceasedLabel, checkedLine, checkedSummary, plainWording, companyUrl, formatAge, formatDate, formatDateTime,
   formatTimeRange, isLimitedPartnership, sortFlags, statusLabel,
 } from "@/lib/format";
 import { groupOfficers, nameMap } from "@/lib/people";
@@ -175,7 +176,7 @@ export function ReportView({ report }: { report: Report }) {
       <StickyHeader name={c.company_name} number={c.company_number} status={c.company_status} type={companyTypeName(c.type)}
         level={report.risk.level} counts={counts} summary={summaryText(report)}
         ended={c.date_of_cessation ? `${ceasedLabel(c.company_status)} ${formatDate(c.date_of_cessation)}` : null}
-        refreshHref={`/company/${c.company_number}?refresh=1`} generatedAt={formatDateTime(report.generated_at)} />
+        refreshHref={`/company/${c.company_number}?refresh=1`} checked={checkedLine(report)} />
       <div className="mx-auto max-w-[1240px] space-y-6 px-4 pb-16 pt-6 sm:px-8 sm:pt-7 print:px-0">
         {/* On phones the header band is short, so these chips show here */}
         <div className="flex flex-wrap items-center gap-2 text-sm md:hidden print:hidden">
@@ -184,6 +185,7 @@ export function ReportView({ report }: { report: Report }) {
           {c.date_of_cessation && <span className="text-muted-foreground">{ceasedLabel(c.company_status)} {formatDate(c.date_of_cessation)}</span>}
           <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">{companyTypeName(c.type)}</span>
         </div>
+        <BetaNotice />
         {/* What the company says it does: before the verdict, and never part of the score */}
         {report.business && <BusinessCard business={report.business} />}
         <VerdictCard report={report} />

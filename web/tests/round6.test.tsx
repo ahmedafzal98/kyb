@@ -33,7 +33,7 @@ describe("terms of use", () => {
   it("has the owner, contact, last updated date and every topic", () => {
     render(<TermsPage />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Terms of use");
-    expect(screen.getByText(/^Last updated/)).toHaveTextContent("Last updated 29 Nov 2026");
+    expect(screen.getByText(/^Last updated/)).toHaveTextContent("Last updated 4 Dec 2026");
     expect(text()).toContain("UK Company Check is run by Ahmed Afzal");
     expect(screen.getByRole("link", { name: SITE.email })).toHaveAttribute("href", `mailto:${SITE.email}`);
     for (const heading of ["Where the reports come from", "Not advice: the decision is yours", "Sanctions results",

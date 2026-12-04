@@ -284,6 +284,6 @@ describe("9 to 12. layout", () => {
     const about = screen.getByRole("button", { name: "Show about this report and its limits" }).closest("details")!;
     expect(about).not.toHaveAttribute("open");
     expect(within(about).getByText(LOW.limitations[0])).toBeInTheDocument();
-    expect(screen.getByText(/It is not legal or compliance advice\./).closest("details")).toBeNull();
+    expect(screen.getByText(/not legal advice or a full AML check/).closest("details")).toBeNull();
   });
 });

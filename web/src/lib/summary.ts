@@ -5,8 +5,9 @@ import type { Report } from "./types";
 import { NEXT_STEP, hardStops, verdict } from "./verdict";
 
 export const DISCLAIMER =
-  "This report is based on public data from Companies House, which does not verify what companies file, " +
-  "and on the UK Sanctions List. It is not legal or compliance advice.";
+  "This report is public-data screening, not legal advice or a full AML check. It is based on public data " +
+  "from Companies House, which does not verify what companies file, and on the UK Sanctions List. " +
+  "It does not replace your own due diligence.";
 
 const STATUS_WORD = { pass: "Pass", warn: "Warning", fail: "Fail", na: "Not applicable" } as const;
 
