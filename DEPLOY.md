@@ -35,8 +35,8 @@ the API container reads. The website container reads `.env.web`, which has no Co
 
 ## 2. Server setup (once)
 
-1. **DNS.** Create a free DuckDNS name (for example `yourname.duckdns.org`) that points at the
-   server's public IP. Open the EC2 security group for TCP 22, 80 and 443 only. Caddy needs
+1. **DNS.** Point `gelvo.co.uk` and `www.gelvo.co.uk` (A records, DNS only, no proxy) and the old
+   DuckDNS name at the server's public IP. Open the EC2 security group for TCP 22, 80 and 443 only. Caddy needs
    port 80 reachable to get the certificate.
 2. **Install.** On the server, as the normal Ubuntu user:
    ```bash
@@ -51,8 +51,11 @@ the API container reads. The website container reads `.env.web`, which has no Co
 3. **Settings.** Edit two files (both mode 600):
    - `.env.api`: `COMPANIES_HOUSE_API_KEY`, your Companies House key.
    - `.env.web`:
-     - `KYB_DOMAIN`: the DuckDNS name, without `https://`. Caddy reads it from here.
-     - `KYB_SITE_URL`: `https://` plus the same name. It is baked into the website at build time,
+     - `KYB_DOMAIN`: the main domain (`gelvo.co.uk`), without `https://`. Caddy reads it from
+       here. `www.` plus this name redirects to it, so give `www` its own DNS record too.
+     - `KYB_OLD_DOMAIN`: the previous address (the DuckDNS name). It only redirects (301) to
+       `KYB_DOMAIN`. Keep its DNS record pointing at the server.
+     - `KYB_SITE_URL`: `https://` plus `KYB_DOMAIN`. It is baked into the website at build time,
        so set it before the first build.
      - `KYB_API_KEY`: leave empty for now; it is filled in in step 5.
 
@@ -115,11 +118,11 @@ sudo ss -tlnp
 From your computer (replace the domain):
 
 ```bash
-curl -sI https://yourname.duckdns.org/            # HTTP/2 200 and a valid certificate
-curl -s  https://yourname.duckdns.org/health      # JSON with "status": "ok"
-curl -s -o /dev/null -w '%{http_code}\n' "https://yourname.duckdns.org/v1/search?q=test"   # 401: the key is required
+curl -sI https://gelvo.co.uk/            # HTTP/2 200 and a valid certificate
+curl -s  https://gelvo.co.uk/health      # JSON with "status": "ok"
+curl -s -o /dev/null -w '%{http_code}\n' "https://gelvo.co.uk/v1/search?q=test"   # 401: the key is required
 curl -m 5 http://YOUR.SERVER.IP:8000/health || echo "port 8000 is closed, as intended"
-curl -sI http://yourname.duckdns.org/            # redirects to https://
+curl -sI http://gelvo.co.uk/            # redirects to https://
 ```
 
 The access log is off: after a few requests, `docker compose --env-file .env.web logs --tail 20 caddy`

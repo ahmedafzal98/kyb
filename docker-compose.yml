@@ -74,9 +74,10 @@ services:
     <<: *hardening
     image: caddy:2-alpine
     restart: unless-stopped
-    # Caddy gets the domain and nothing else (no settings file, no keys)
+    # Caddy gets the domains and nothing else (no settings file, no keys)
     environment:
       KYB_DOMAIN: ${KYB_DOMAIN:?Set KYB_DOMAIN in .env.web}
+      KYB_OLD_DOMAIN: ${KYB_OLD_DOMAIN:?Set KYB_OLD_DOMAIN in .env.web}
     ports:
       - "80:80"
       - "443:443"

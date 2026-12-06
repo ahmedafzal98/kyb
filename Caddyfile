@@ -1,5 +1,14 @@
-# Caddy: automatic HTTPS for the domain in KYB_DOMAIN (set in .env.web, e.g. a DuckDNS name).
-# Caddy gets and renews the certificate itself; ports 80 and 443 must reach this server.
+# Caddy: automatic HTTPS (Let's Encrypt) for the domains in .env.web.
+#   KYB_DOMAIN      the main site, e.g. gelvo.co.uk (no https://)
+#   KYB_OLD_DOMAIN  the previous address; it only redirects (301) to the main site
+#   www.KYB_DOMAIN  also only redirects to the main site (needs its own DNS record)
+# Caddy gets and renews the certificates itself; ports 80 and 443 must reach this server.
+
+# Redirect every path and query string to the same place on the main site. Caddy also
+# redirects http:// to https:// for these names before this runs.
+www.{$KYB_DOMAIN}, {$KYB_OLD_DOMAIN} {
+	redir https://{$KYB_DOMAIN}{uri} permanent
+}
 
 {$KYB_DOMAIN} {
 	# Access log is OFF: there is no `log` directive, so Caddy writes no per-request line.
