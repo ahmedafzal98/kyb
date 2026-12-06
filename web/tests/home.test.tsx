@@ -44,8 +44,8 @@ describe("home page", () => {
   it("has the hero: live pill, heading, sub-line and the search", () => {
     renderHome();
     expect(screen.getByText("Live Companies House data · Sanctions list updated 26 Nov")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Know who you are really dealing with");
-    expect(screen.getByText(/Who runs it, who owns it, what changed, and what deserves a closer look/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Know who you’re onboarding, in a minute.");
+    expect(screen.getByText(/checks a UK company against public Companies House data and the UK sanctions list/)).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Company name or number" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check company" })).toHaveAttribute("type", "submit");
   });
@@ -160,7 +160,7 @@ describe("app bar on other pages", () => {
   it("the logo goes home, and its name is kept for screen readers on small screens", () => {
     pathname = "/company/00445790";
     render(<AppBar />);
-    expect(screen.getByRole("link", { name: "UK Company Check" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Gelvo" })).toHaveAttribute("href", "/");
   });
 });
 

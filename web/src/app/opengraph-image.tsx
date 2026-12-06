@@ -21,14 +21,14 @@ export default async function OpenGraphImage() {
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between",
         padding: "72px 80px", background: cssColour("midnight"), color: "#FFFFFF" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-          <img src={mark} width={112} height={112} alt="" style={{ borderRadius: 24, border: "2px solid rgba(255,255,255,0.18)" }} />
-          <div style={{ fontSize: 64, letterSpacing: -1.5 }}>{SITE.name}</div>
+          <img src={mark} width={112} height={112} alt="" style={{ borderRadius: 24 }} />
+          <div style={{ fontSize: 72, fontWeight: 700, letterSpacing: -2 }}>{SITE.name}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-          <div style={{ fontSize: 50, lineHeight: 1.2, maxWidth: 980, color: "#FFFFFF" }}>{TAGLINE}</div>
+          <div style={{ fontSize: 56, lineHeight: 1.2, maxWidth: 980, color: "#FFFFFF" }}>{TAGLINE}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28, color: cssColour("on-dark-soft") }}>
             <div style={{ width: 14, height: 14, borderRadius: 999, background: cssColour("signal") }} />
-            Companies House · UK Sanctions List · Free
+            Public Companies House data · UK sanctions list
           </div>
         </div>
       </div>

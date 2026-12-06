@@ -7,7 +7,7 @@ import { RecentSearches } from "@/components/RecentSearches";
 import { FOOTER_COLUMNS } from "@/components/SiteFooter";
 import { FAQS } from "@/components/home/content";
 import { RECENT_KEY, readRecent } from "@/lib/recent";
-import { HOME_DESCRIPTION, HOME_TITLE, TAGLINE } from "@/lib/seo";
+import { HOME_DESCRIPTION, TAGLINE } from "@/lib/seo";
 
 /** Every source file of the site, and the READMEs: hero, how it works, FAQ, meta, OG. */
 function files(dir: string): string[] {
@@ -32,9 +32,8 @@ describe("landing consistency", () => {
       if (path.endsWith("LoadingSteps.tsx")) continue; // "can take 5 to 10 seconds": an honest wait, not a claim
       expect(text, path).not.toMatch(/about (10|ten) seconds/i);
     }
-    expect(readFileSync("src/app/page.tsx", "utf8")).toContain("In plain English, in seconds.");
+    expect(readFileSync("src/app/page.tsx", "utf8")).toContain("in a minute");
     expect(FAQS[0].a).toMatch(/in seconds\.$/);
-    expect(HOME_TITLE).toContain("in seconds");
     for (const text of [HOME_DESCRIPTION, TAGLINE]) expect(text).not.toMatch(/\d+ seconds/);
   });
 

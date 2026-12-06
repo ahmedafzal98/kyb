@@ -1,4 +1,4 @@
-// The site's icons, from one description of the "ownership tree" mark. No dependencies:
+// The site's icons, from one description of the "G" mark. No dependencies:
 // shapes are drawn with 4x4 supersampling, PNGs are written with node:zlib, and the ICO holds
 // PNG images (supported by every current browser).
 //
@@ -22,26 +22,28 @@ function cssColour(name) {
   return match[1].toUpperCase();
 }
 
-/** The mark, on a 64-unit grid. */
+/** The mark, on a 64-unit grid: a Signal Blue rounded square with a white "G" (an open ring
+ * and a bar). src/components/Logo.tsx draws the same shapes inline. */
 export const MARK = {
   size: 64,
   radius: 14,
-  background: cssColour("midnight"),
-  line: { colour: cssColour("tint-strong"), width: 4, segments: [[32, 20, 32, 29], [32, 29, 18, 42], [32, 29, 46, 42]] },
-  circles: [
-    { cx: 32, cy: 17, r: 8, colour: "#FFFFFF" },
-    { cx: 17, cy: 45, r: 8, colour: cssColour("signal") },
-    { cx: 47, cy: 45, r: 8, colour: cssColour("signal") },
-  ],
+  background: cssColour("signal"),
+  ink: "#FFFFFF",
+  width: 6,
+  /** The ring: centre, radius, and the open gap in degrees (screen angles, 0 = right, up positive). */
+  ring: { cx: 32, cy: 32, r: 14, gapDegrees: 35 },
+  /** The bar of the G, from the end of the ring inwards. */
+  bar: [46, 32, 33, 32],
+  /** Where the ring starts: the round cap sits here and at the bar's ends. */
+  start: [43.5, 24],
 };
 
 export function markSvg() {
-  const { size, radius, background, line, circles } = MARK;
-  const lines = line.segments.map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`).join("");
-  const dots = circles.map((c) => `<circle cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="${c.colour}"/>`).join("");
+  const { size, radius, background, ink, width, ring, bar, start } = MARK;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">`
     + `<rect width="${size}" height="${size}" rx="${radius}" fill="${background}"/>`
-    + `<g stroke="${line.colour}" stroke-width="${line.width}" stroke-linecap="round">${lines}</g>${dots}</svg>\n`;
+    + `<path d="M${start[0]} ${start[1]}A${ring.r} ${ring.r} 0 1 0 ${bar[0]} ${bar[1]}H${bar[2]}" fill="none" stroke="${ink}" `
+    + `stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/></svg>\n`;
 }
 
 // ---------- Drawing ----------
@@ -63,18 +65,23 @@ function distanceToSegment(x, y, [x1, y1, x2, y2]) {
 /** The colour at a point of the 64 grid as [r, g, b], or null when transparent.
  * shape "rounded": the rounded square (transparent corners). "square": a full Midnight
  * square, with the tree scaled by `scale` around the centre (Apple and maskable icons). */
-const BACKGROUND = rgb(MARK.background), LINE = rgb(MARK.line.colour);
-const CIRCLES = MARK.circles.map((c) => ({ ...c, rgb: rgb(c.colour), r2: c.r * c.r }));
+const BACKGROUND = rgb(MARK.background), INK = rgb(MARK.ink);
+function onG(x, y) {
+  const { ring, width, bar, start } = MARK;
+  const half = width / 2;
+  const dx = x - ring.cx, dy = y - ring.cy;
+  const angle = ((Math.atan2(-dy, dx) * 180) / Math.PI + 360) % 360;
+  if (Math.abs(Math.hypot(dx, dy) - ring.r) <= half && angle >= ring.gapDegrees) return true;
+  if (distanceToSegment(x, y, bar) <= half) return true;
+  return Math.hypot(x - start[0], y - start[1]) <= half;   // the round cap at the ring's start
+}
 function colourAt(x, y, { shape, scale }) {
-  const { size, radius, line } = MARK;
+  const { size, radius } = MARK;
   const inside = shape === "rounded" ? insideRoundedRect(x, y, size, radius) : x >= 0 && y >= 0 && x <= size && y <= size;
   if (!inside) return null;
-  let colour = BACKGROUND;
-  // The tree, scaled around the centre of the grid
+  // The G, scaled around the centre of the grid
   const gx = (x - size / 2) / scale + size / 2, gy = (y - size / 2) / scale + size / 2;
-  for (const s of line.segments) if (distanceToSegment(gx, gy, s) <= line.width / 2) { colour = LINE; break; }
-  for (const c of CIRCLES) if ((gx - c.cx) ** 2 + (gy - c.cy) ** 2 <= c.r2) colour = c.rgb;
-  return colour;
+  return onG(gx, gy) ? INK : BACKGROUND;
 }
 
 /** RGBA pixels, anti-aliased with 4x4 samples per pixel. */
@@ -155,11 +162,11 @@ function enlarge(rgba, px, factor) {
 export const OUTPUTS = {
   "src/app/icon.svg": () => markSvg(),
   "src/app/favicon.ico": () => ico([16, 32, 48].map((size) => ({ size, data: png(render(size), size) }))),
-  // Apple fills the corners itself: a full square, the tree a little smaller (padding)
+  // Apple fills the corners itself: a full square, the G a little smaller (padding)
   "src/app/apple-icon.png": () => png(render(180, { shape: "square", scale: 0.86 }), 180),
   "public/icons/icon-192.png": () => png(render(192), 192),
   "public/icons/icon-512.png": () => png(render(512), 512),
-  // Maskable: launchers crop to any shape inside the centre circle (80%), so the tree sits well inside it
+  // Maskable: launchers crop to any shape inside the centre circle (80%), so the G sits well inside it
   "public/icons/maskable-512.png": () => png(render(512, { shape: "square", scale: 0.78 }), 512),
 };
 

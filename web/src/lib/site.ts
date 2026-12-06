@@ -6,7 +6,7 @@ const retention = JSON.parse(process.env.KYB_RETENTION_LIMITS ?? "{}") as Retent
 /** Who runs the site and how to reach them, in one place. The terms of use and the privacy
  * policy read everything from here, so change it here only. */
 export const SITE = {
-  name: "UK Company Check",
+  name: "Gelvo",
   owner: "Ahmed Afzal",
   email: "ahmed.afzal2070@gmail.com",
   /** Shown as "Last updated" on /terms and /privacy. Change it whenever either page changes. */

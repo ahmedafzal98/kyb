@@ -11,6 +11,8 @@ import { ScanCard } from "@/components/home/ScanCard";
 import { HeroPill } from "@/components/LiveStatus";
 import { RecentSearches } from "@/components/RecentSearches";
 import { SearchBox } from "@/components/SearchBox";
+import { Benefits, HowItWorks, TellUs } from "@/components/home/Sections";
+import { SITE } from "@/lib/site";
 import { siteUrl } from "@/lib/metadata";
 import { HOME_DESCRIPTION, HOME_TITLE, alternates, homeJsonLd, jsonLdText, openGraph } from "@/lib/seo";
 
@@ -41,14 +43,17 @@ export default function Home() {
             <BetaNotice tone="dark" className="mb-4" />
             <Suspense fallback={null}><HeroPill /></Suspense>
             <h1 id="hero-title" className="fade-up mt-5 text-[40px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl" style={delay(0.08)}>
-              Know who you are<br /> <span className="text-on-dark-accent">really</span> dealing with
+              Know who you’re onboarding, <span className="text-on-dark-accent">in a minute.</span>
             </h1>
             <p className="fade-up mt-[18px] max-w-[560px] text-lg text-on-dark-soft sm:text-[19px]" style={delay(0.16)}>
-              Who runs it, who owns it, what changed, and what deserves a closer look. In plain English, in seconds.
+              {SITE.name} checks a UK company against public Companies House data and the UK sanctions list, and gives you a clear risk summary.
             </p>
             <div className="fade-up mt-[30px] max-w-[640px]" style={delay(0.24)}>
               <SearchBox size="hero" buttonLabel="Check company" tries={TRIES} />
               <RecentSearches />
+              <Link href="/waitlist" className="arrow-link mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-on-dark-soft transition-colors hover:text-white">
+                Join the waitlist <span aria-hidden="true" className="arrow">→</span>
+              </Link>
             </div>
           </div>
           <div className="w-full min-w-0 max-w-[440px] flex-[1_1_360px]" data-hero-preview>
@@ -58,10 +63,14 @@ export default function Home() {
       </section>
 
       <div className="mx-auto flex max-w-[1200px] flex-col gap-[72px] px-4 pb-[72px] pt-16 sm:px-8">
+        <Benefits />
+        <HowItWorks />
         <Bento />
         <ExampleReports />
         <WhatWeCheck />
         <Faq />
+
+        <TellUs />
 
         <section aria-labelledby="cta-title" className="on-dark relative flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-3xl bg-midnight p-7 text-white sm:p-10" data-waitlist-band>
           <div aria-hidden="true" className="blue-glow absolute -bottom-[200px] -left-20 size-[420px]" />

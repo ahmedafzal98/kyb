@@ -39,7 +39,7 @@ describe("compact sticky header", () => {
     // The full header's breadcrumb, number, chips and PDF hint are all there
     expect(within(header(container)).getAllByText(/Company number 06898471/).length).toBeGreaterThan(0);
     expect(within(header(container)).getByText(/Choose “Save as PDF”/)).toBeInTheDocument();
-    expect(within(header(container)).getByRole("link", { name: "UK Company Check" })).toBeInTheDocument();
+    expect(within(header(container)).getByRole("link", { name: "Gelvo" })).toBeInTheDocument();
   });
 
   it("the full header scrolls away with the page: it is no longer sticky", () => {
@@ -76,7 +76,7 @@ describe("compact sticky header", () => {
     expect(within(b).getByText(/^High/)).toBeInTheDocument();           // the risk chip, with its icon and words
     expect(within(b).queryByRole("heading", { hidden: true })).toBeNull(); // the one h1 stays in the full header
     // No breadcrumb, number/status row or PDF hint in the compact bar
-    for (const text of [/UK Company Check/, /Company number/, /Choose “Save as PDF”/, /Active|Dissolved/]) expect(b).not.toHaveTextContent(text);
+    for (const text of [/Gelvo/, /Company number/, /Choose “Save as PDF”/, /Active|Dissolved/]) expect(b).not.toHaveTextContent(text);
     expect(b.querySelector("#pdf-hint")).toBeNull();
     // The same seven tabs, with counts
     const tabs = within(b).getAllByRole("link", { hidden: true }).filter((a) => a.getAttribute("href")?.startsWith("#") && a.getAttribute("href") !== "#watch");

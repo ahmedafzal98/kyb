@@ -83,7 +83,7 @@ describe("metadata", () => {
     expect(HOME_TITLE.length).toBeLessThanOrEqual(70);
     expect(HOME_DESCRIPTION.length).toBeGreaterThanOrEqual(130);
     expect(HOME_DESCRIPTION.length).toBeLessThanOrEqual(160);
-    for (const words of ["Companies House", "owners (PSC)", "directors", "UK Sanctions List", "Free"]) {
+    for (const words of ["Companies House", "UK company", "sanctions list", "risk summary"]) {
       expect(HOME_DESCRIPTION).toContain(words);
     }
     expect(homeMetadata.alternates).toEqual({ canonical: "/", languages: { "en-GB": "/" } });
@@ -177,14 +177,11 @@ describe("manifest and icons", () => {
     expect(pngSize("src/app/apple-icon.png")).toEqual([180, 180]);
   });
 
-  it("icon.svg is the ownership tree: Midnight square, white top, two Signal Blue below, no letters", () => {
+  it("icon.svg is the G: a Signal Blue square with a white G drawn as a path, no text", () => {
     const svg = readFileSync("src/app/icon.svg", "utf8");
-    expect(svg).toContain('<rect width="64" height="64" rx="14" fill="#0B1433"/>');
-    expect(svg).toContain('<circle cx="32" cy="17" r="8" fill="#FFFFFF"/>');
-    expect(svg).toContain('<circle cx="17" cy="45" r="8" fill="#2F5BFF"/>');
-    expect(svg).toContain('<circle cx="47" cy="45" r="8" fill="#2F5BFF"/>');
-    expect(svg).toContain('stroke="#CCD8FF" stroke-width="4" stroke-linecap="round"');
-    expect(MARK.line.segments).toEqual([[32, 20, 32, 29], [32, 29, 18, 42], [32, 29, 46, 42]]);
+    expect(svg).toContain('<rect width="64" height="64" rx="14" fill="#2F5BFF"/>');
+    expect(svg).toContain('stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"');
+    expect(MARK.bar).toEqual([46, 32, 33, 32]);
     expect(svg).not.toMatch(/<text/);
   });
 });

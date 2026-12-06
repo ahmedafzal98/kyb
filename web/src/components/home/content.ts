@@ -65,7 +65,7 @@ export const CHECKS = [
     example: "Lists “Banks” as its activity: check it holds the right licence.", tone: "medium" },
   { id: "changes", title: "Recent changes", text: "New directors, owners, addresses or names in the last 24 months.",
     example: "New owner, new director, new address and a new name, all within a few weeks.", tone: "medium" },
-  { id: "sanctions", title: "UK Sanctions List", text: "The company, its previous names, its officers and its owners, checked against the official list.",
+  { id: "sanctions", title: "UK Sanctions List", text: "The company, its previous names, its officers and its owners, checked against the UK sanctions list.",
     example: "A previous name of the company matches a list entry. A person must confirm.", tone: "high" },
 ] as const;
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { FooterStatus } from "./LiveStatus";
-import { LogoMark } from "./Logo";
+import { LogoMark, Wordmark } from "./Logo";
 import { GUIDES } from "../../content";
 import { published } from "@/lib/seo";
 import { FOOTER_DISCLAIMER, OGL, SITE } from "@/lib/site";
@@ -37,10 +37,10 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1200px] px-4 pb-7 pt-14 sm:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="min-w-0 sm:col-span-2">
-            <p className="flex items-center gap-2.5 font-heading text-lg font-bold text-white">
-              <LogoMark />{SITE.name}
+            <p className="flex items-center gap-2.5 text-xl text-white">
+              <LogoMark /><Wordmark />
             </p>
-            <p className="mt-3 max-w-[340px] text-sm">Plain-English checks on any UK company, built on official public data.</p>
+            <p className="mt-3 max-w-[340px] text-sm">UK company checks for accountants. Built on public Companies House data and the UK sanctions list.</p>
             <div className="print:hidden">
               <Suspense fallback={null}><FooterStatus /></Suspense>
             </div>

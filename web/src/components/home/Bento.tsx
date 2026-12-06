@@ -67,7 +67,7 @@ export function Bento() {
 
         <Tile title="UK Sanctions List" example={false} className="border-tint-strong bg-tint">
           <p className="text-sm text-tint-text">
-            The company, its previous names, its directors and its owners: every name checked against the official list.
+            The company, its previous names, its directors and its owners: every name checked against the UK sanctions list.
           </p>
           <Suspense fallback={null}><TileListDate /></Suspense>
         </Tile>

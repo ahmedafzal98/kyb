@@ -7,11 +7,11 @@ import { SITE } from "@/lib/site";
 
 /** The home page in search results. The brand is SITE.name everywhere else (link previews,
  * JSON-LD, the OG image), so renaming the site changes one line in site.ts. */
-export const HOME_TITLE = "Free UK company check: directors, owners and sanctions in seconds";
-export const HOME_DESCRIPTION = "Free check of any UK company from Companies House data: its directors, its owners (PSC) "
-  + "and the UK Sanctions List, explained in plain English.";
+export const HOME_TITLE = `${SITE.name}: UK company checks for accountants`;
+export const HOME_DESCRIPTION = `${SITE.name} checks a UK company against public Companies House data and the UK sanctions list, `
+  + "and gives you a clear risk summary in plain English. No sign-up needed.";
 /** The line under the brand on the default link-preview image. */
-export const TAGLINE = "Directors, owners and sanctions for any UK company, in plain English.";
+export const TAGLINE = "UK company checks for accountants";
 export const LOCALE = "en-GB";
 
 /** Link-preview defaults. A page that sets openGraph replaces the layout's, so it uses this. */

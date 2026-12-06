@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE } from "@/lib/site";
 import { Eye } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -143,7 +144,7 @@ export function StickyHeader({ name, number, status, type, level, counts, summar
           <div className="flex items-start gap-3 pt-3 md:pt-4">
             <div className="min-w-0 flex-1">
               <p inert={compact} className="hidden text-[13px] text-on-dark-muted md:block print:hidden">
-                <Link href="/" className="link">UK Company Check</Link> / Report
+                <Link href="/" className="link">{SITE.name}</Link> / Report
               </p>
               <h1 className="fade-up text-xl font-bold tracking-[-0.02em] text-on-dark sm:text-[28px] md:mt-1 print:text-black" title={name}>
                 <span className="sm:hidden print:hidden" aria-hidden="true">{middleTruncate(name, 26)}</span>
