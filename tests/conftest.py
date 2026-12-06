@@ -17,5 +17,7 @@ def no_real_api_keys(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def local_environment(monkeypatch):
     """Tests start in local mode, whatever the shell has set; production tests set it."""
-    for name in ("KYB_ENV", "KYB_CORS_ORIGINS", "KYB_API_HOST", "KYB_API_PORT"):
+    for name in ("KYB_ENV", "KYB_CORS_ORIGINS", "KYB_API_HOST", "KYB_API_PORT",
+                 "KYB_ALERT_SMTP_HOST", "KYB_ALERT_SMTP_PORT", "KYB_ALERT_SMTP_USER",
+                 "KYB_ALERT_SMTP_PASSWORD", "KYB_ALERT_TO", "KYB_ALERT_FROM"):
         monkeypatch.delenv(name, raising=False)

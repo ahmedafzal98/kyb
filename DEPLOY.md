@@ -49,7 +49,8 @@ the API container reads. The website container reads `.env.web`, which has no Co
    host folders with the owner the containers use (UID 10001). It is safe to run again.
    Log out and back in afterwards so the `docker` group applies.
 3. **Settings.** Edit two files (both mode 600):
-   - `.env.api`: `COMPANIES_HOUSE_API_KEY`, your Companies House key.
+   - `.env.api`: `COMPANIES_HOUSE_API_KEY`, your Companies House key. Optional: the
+     `KYB_ALERT_*` settings (see "Email alerts" below).
    - `.env.web`:
      - `KYB_DOMAIN`: the main domain (`gelvo.co.uk`), without `https://`. Caddy reads it from
        here. `www.` plus this name redirects to it, so give `www` its own DNS record too.
@@ -98,6 +99,24 @@ docker compose --env-file .env.web up -d web
 
 The key is shown only once; the server keeps only its hash. If it is lost, create a new key
 and delete the old one with `main.py apikey delete`.
+
+### Email alerts (optional)
+
+The API can send a short plain-text email to `hello@gelvo.co.uk` when someone joins the waitlist
+or answers the feedback question. It shows the time, the option chosen and, for the waitlist,
+the visitor's email address; for feedback, the comment. Set these in `.env.api` (all are in
+`.env.api.example` with comments):
+
+- `KYB_ALERT_SMTP_HOST`, `KYB_ALERT_SMTP_PORT` (587 uses STARTTLS, 465 uses SSL; default 587)
+- `KYB_ALERT_SMTP_USER`, `KYB_ALERT_SMTP_PASSWORD` (the password is a secret)
+- `KYB_ALERT_TO` (who receives it) and `KYB_ALERT_FROM` (the sender address)
+
+Alerts are sent only when the host, `KYB_ALERT_TO` and `KYB_ALERT_FROM` are all set; otherwise
+nothing happens. The email is sent after the visitor's response, so a mail problem never slows
+or breaks a sign-up. A failure appears in the API log as `alert failed: <ErrorName>`, with no
+password or address. After changing `.env.api`, restart: `docker compose --env-file .env.web up -d api`.
+Check it by joining the waitlist with your own address, then delete that entry with
+`main.py waitlist delete`.
 
 ## 6. Verify
 

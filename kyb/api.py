@@ -9,7 +9,7 @@ import math
 import re
 import time
 
-from fastapi import Depends, FastAPI, Query, Request, Security
+from fastapi import BackgroundTasks, Depends, FastAPI, Query, Request, Security
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -17,7 +17,7 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from kyb import sanctions
+from kyb import alerts, sanctions
 from kyb.apikeys import KeyStore
 from kyb.feedback import ANSWERS, MAX_COMMENT, FeedbackStore
 from kyb.waitlist import INTERESTS, MAX_EMAIL, WaitlistStore
@@ -223,21 +223,23 @@ def create_app(client_factory=create_client, key_store: KeyStore | None = None,
         return result
 
     @app.post("/v1/feedback", status_code=201, summary="Save one answer from the report page")
-    def save_feedback(body: Feedback, key: str = Depends(feedback_key)):
+    def save_feedback(body: Feedback, background: BackgroundTasks, key: str = Depends(feedback_key)):
         try:
             feedback.add(**body.model_dump())
         except ValueError as e:
             raise ApiError(422, "invalid_request", f"Invalid or missing: {e}")
+        background.add_task(alerts.feedback_alert, body.kind, body.answer, body.comment)
         return {"saved": True}
 
     @app.post("/v1/waitlist", status_code=201, summary="Join the waitlist (the email is never logged)")
-    def join_waitlist(body: WaitlistSignup, key: str = Depends(waitlist_key)):
+    def join_waitlist(body: WaitlistSignup, background: BackgroundTasks, key: str = Depends(waitlist_key)):
         if body.consent is not True:
             raise ApiError(422, "invalid_request", "Invalid or missing: consent")
         try:
             waitlist.add(body.email, body.interest)
         except ValueError as e:
             raise ApiError(422, "invalid_request", f"Invalid or missing: {e}")
+        background.add_task(alerts.waitlist_alert, body.email.strip(), body.interest)
         return {"saved": True}
 
     return app

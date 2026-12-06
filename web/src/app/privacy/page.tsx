@@ -48,6 +48,10 @@ export default function PrivacyPage() {
           save your name, your IP address or which company you looked at. Please do not put personal details in
           a comment. We keep answers for up to {r.feedbackMonths} months.
         </p>
+        <p>
+          We also email a copy of this to our own mailbox so we can reply. If you ask us to delete your data, we
+          delete that copy too.
+        </p>
       </LegalSection>
 
       <LegalSection id="waitlist" title="The waitlist">
@@ -57,6 +61,10 @@ export default function PrivacyPage() {
           feature you chose, and only because you agreed to it. You can ask us to remove it at any time, and
           we will delete it. Otherwise we keep it until that feature launches or we close the waitlist, and never
           for more than {r.waitlistMonths} months.
+        </p>
+        <p>
+          We also email a copy of this to our own mailbox so we can reply. If you ask us to delete your data, we
+          delete that copy too.
         </p>
       </LegalSection>
 
