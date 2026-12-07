@@ -159,6 +159,27 @@ for the API to report healthy. Data folders and certificates are not touched.
 Never run `docker compose down -v` on the server: it deletes the Caddy certificate volumes.
 Plain `down` and `up` are safe.
 
+### One-command deploy
+
+On your **Mac only**, after committing and pushing:
+
+```bash
+./deploy/deploy-remote.sh
+```
+
+It refuses to run unless you are on `main`, tracked files have no uncommitted changes and `main`
+matches `origin`. It then runs `./deploy/update.sh` on the server over SSH, checks that
+`https://gelvo.co.uk/` returns 200 and `/health` is ok, and prints `PASSED` or `FAILED` (with the
+command that shows the Caddy and API logs).
+
+Never run `update.sh` on the Mac itself: it is for the server.
+
+| Variable | Default |
+| --- | --- |
+| `KYB_SSH_KEY` | `~/.ssh/kyb-london.pem` |
+| `KYB_SSH_HOST` | `ubuntu@51.24.112.14` |
+| `KYB_REMOTE_DIR` | `~/KYB` (on the server; quote it if you set it) |
+
 ## 8. Routine jobs (cron)
 
 `deploy/crontab.example` lists the three jobs. Install them into root's crontab, with
