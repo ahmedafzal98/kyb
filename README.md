@@ -243,11 +243,12 @@ variable at a folder that does):
 | `.cache/` | Companies House responses (24 hours) | `KYB_CACHE_DIR` |
 | `data/sanctions/` | the local UK Sanctions List | `KYB_SANCTIONS_DIR` |
 
-**Two daily jobs** (cron or your host's scheduler), from the project folder:
+**Two scheduled jobs** (cron or your host's scheduler), from the project folder. The sanctions
+list is refreshed weekly (every Monday) and the cleanup runs daily, as in `deploy/crontab.example`:
 
 ```bash
-.venv/bin/python main.py sanctions update   # the latest UK Sanctions List
-.venv/bin/python main.py cleanup            # feedback and waitlist rows older than 24 months, expired cache entries
+.venv/bin/python main.py sanctions update   # weekly: the latest UK Sanctions List
+.venv/bin/python main.py cleanup            # daily: feedback and waitlist rows older than 24 months, expired cache entries
 ```
 
 How long each kind of data is kept is set in `data/retention.json`. The privacy policy

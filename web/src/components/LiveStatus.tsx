@@ -7,7 +7,7 @@ export function LiveDot({ className, still = false }: { className?: string; stil
     still ? "bg-on-dark-muted" : "pulse-dot bg-signal", className)} />;
 }
 
-/** The hero's pill: "Live Companies House data · Sanctions list updated 26 Nov". Hidden
+/** The hero's pill: "Companies House data · Sanctions list updated 26 Nov". Hidden
  * when the list's date is not known. */
 export async function HeroPill() {
   const date = await sanctionsListDate();
@@ -15,7 +15,7 @@ export async function HeroPill() {
   return (
     <p className="fade-up inline-flex items-center gap-2.5 rounded-full border border-white/16 bg-white/8 px-3.5 py-1.5 text-[13px] font-semibold text-[#dce4ff]" data-live-pill>
       <LiveDot />
-      Live Companies House data · Sanctions list updated {date}
+      Companies House data · Sanctions list updated {date}
     </p>
   );
 }

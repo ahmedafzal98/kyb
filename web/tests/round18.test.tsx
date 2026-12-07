@@ -27,13 +27,15 @@ describe("landing consistency", () => {
     expect(readFileSync("src/components/home/Expanders.tsx", "utf8")).toContain("12 checks, one report");
   });
 
-  it("does not promise a report in about 10 seconds: hero, FAQ and meta say 'in seconds'", () => {
+  it("uses one wording for speed: benefit card, FAQ and loading screen", () => {
+    const wording = "usually a few seconds; a first report can take up to 10 seconds";
     for (const [path, text] of SITE_TEXT) {
-      if (path.endsWith("LoadingSteps.tsx")) continue; // "can take 5 to 10 seconds": an honest wait, not a claim
-      expect(text, path).not.toMatch(/about (10|ten) seconds/i);
+      expect(text, path).not.toMatch(/about (10|ten) seconds|onboarding[^\n]{0,60}in a minute|about a minute|in seconds|5 to 10 seconds/i);
     }
-    expect(readFileSync("src/app/page.tsx", "utf8")).toContain("in a minute");
-    expect(FAQS[0].a).toMatch(/in seconds\.$/);
+    for (const path of ["src/components/home/Sections.tsx", "src/components/LoadingSteps.tsx"]) {
+      expect(readFileSync(path, "utf8")).toContain(wording);
+    }
+    expect(FAQS[0].a).toContain(wording);
     for (const text of [HOME_DESCRIPTION, TAGLINE]) expect(text).not.toMatch(/\d+ seconds/);
   });
 

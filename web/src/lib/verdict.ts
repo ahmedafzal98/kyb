@@ -4,7 +4,7 @@ export type Verdict = "low" | "medium" | "high" | "stop_inactive" | "stop_sancti
 
 /** Suggestions, not advice: worded for a person who makes the decision. */
 export const NEXT_STEP: Record<Verdict, string> = {
-  low: "Standard checks look sufficient.",
+  low: "Nothing stood out in the public data.",
   medium: "Review the points below before onboarding.",
   high: "Do not proceed without a senior review.",
   stop_inactive: "This company is not active and cannot be onboarded.",

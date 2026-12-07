@@ -22,7 +22,7 @@ const SANCTIONED: Report = { ...LOW, risk: { level: "High", score: 10, explanati
 
 describe("suggested next step", () => {
   it.each([
-    [LOW, "low", "Standard checks look sufficient."],
+    [LOW, "low", "Nothing stood out in the public data."],
     [MEDIUM, "medium", "Review the points below before onboarding."],
     [HIGH, "high", "Do not proceed without a senior review."],
     [HIGH_HARD_STOP, "stop_inactive", "This company is not active and cannot be onboarded."],

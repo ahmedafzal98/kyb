@@ -29,7 +29,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 // The live status parts are async server components, tested on their own in design1.test.tsx
 vi.mock("@/components/LiveStatus", () => ({
-  HeroPill: () => <p>Live Companies House data · Sanctions list updated 26 Nov</p>,
+  HeroPill: () => <p>Companies House data · Sanctions list updated 26 Nov</p>,
   TileListDate: () => null, FooterStatus: () => null, LiveDot: () => null,
 }));
 
@@ -43,8 +43,8 @@ function renderHome() {
 describe("home page", () => {
   it("has the hero: live pill, heading, sub-line and the search", () => {
     renderHome();
-    expect(screen.getByText("Live Companies House data · Sanctions list updated 26 Nov")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Know who you’re onboarding, in a minute.");
+    expect(screen.getByText("Companies House data · Sanctions list updated 26 Nov")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Know who you’re onboarding.");
     expect(screen.getByText(/checks a UK company against public Companies House data and the UK sanctions list/)).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Company name or number" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Check company" })).toHaveAttribute("type", "submit");

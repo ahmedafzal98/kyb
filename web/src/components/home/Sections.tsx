@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 /** Short, plain sentences. No claims about approval, regulation or security. */
 const BENEFITS = [
   { icon: Timer, title: "Faster onboarding checks",
-    text: "Search by name or company number and read the result in about a minute." },
+    text: "Search by name or company number. A report is usually a few seconds; a first report can take up to 10 seconds." },
   { icon: Flag, title: "Clear risk flags",
     text: "Every flag shows the evidence behind it, so you can decide for yourself." },
   { icon: Users, title: "Built for UK accountants and bookkeepers",

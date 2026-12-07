@@ -196,7 +196,7 @@ describe("sanctions list date", () => {
     const { HeroPill, TileListDate } = await live();
     health({ sanctions_list: { available: true, published_on: "2026-11-28" } });
     const { unmount } = render(<>{await HeroPill()}{await TileListDate()}</>);
-    expect(screen.getByText("Live Companies House data · Sanctions list updated 28 Nov")).toBeInTheDocument();
+    expect(screen.getByText("Companies House data · Sanctions list updated 28 Nov")).toBeInTheDocument();
     expect(screen.getByText("List dated 28 Nov")).toBeInTheDocument();
     unmount();
     health({ sanctions_list: { available: false } });

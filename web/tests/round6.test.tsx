@@ -72,7 +72,7 @@ describe("privacy policy", () => {
     expect(t).toContain("Clear");
     expect(t).toContain("We do not set cookies");
     // where, how long, rights, complaints
-    expect(t).toContain("to be confirmed when the service goes live");
+    expect(t).toContain("the UK (London)");
     expect(t).toMatch(/up to 24\s+months/);
     expect(t).toMatch(/up to\s+30 days/);
     for (const right of ["access", "correction", "deletion", "objection"]) {

@@ -43,7 +43,7 @@ export default function Home() {
             <BetaNotice tone="dark" className="mb-4" />
             <Suspense fallback={null}><HeroPill /></Suspense>
             <h1 id="hero-title" className="fade-up mt-5 text-[40px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl" style={delay(0.08)}>
-              Know who you’re onboarding, <span className="text-on-dark-accent">in a minute.</span>
+              Know who you’re <span className="text-on-dark-accent">onboarding.</span>
             </h1>
             <p className="fade-up mt-[18px] max-w-[560px] text-lg text-on-dark-soft sm:text-[19px]" style={delay(0.16)}>
               {SITE.name} checks a UK company against public Companies House data and the UK sanctions list, and gives you a clear risk summary.

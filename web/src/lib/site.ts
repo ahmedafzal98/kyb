@@ -11,8 +11,8 @@ export const SITE = {
   email: "hello@gelvo.co.uk",
   /** Shown as "Last updated" on /terms and /privacy. Change it whenever either page changes. */
   legalUpdated: "2026-12-04",
-  /** Where the servers and their data are. To be confirmed at deployment. */
-  hosting: "the UK or the European Union (to be confirmed when the service goes live)",
+  /** Where the servers and their data are. */
+  hosting: "the UK (London)",
   /** How long each kind of data is kept. From data/retention.json, which `main.py cleanup`
    * also reads, so the policy and the daily deletion job always agree. */
   retention: {

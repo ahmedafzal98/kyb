@@ -106,6 +106,10 @@ export default function PrivacyPage() {
 
       <LegalSection id="hosting" title="Where your data is kept">
         <p>Our servers and the data on them are in {SITE.hosting}.</p>
+        <p>
+          We keep daily backups for up to 14 days, so a deleted entry can remain in a backup for up to 14 days
+          before it is overwritten.
+        </p>
       </LegalSection>
 
       <LegalSection id="rights" title="Your rights">

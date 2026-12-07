@@ -26,7 +26,7 @@ export function LoadingSteps() {
     <div>
       <div role="status" aria-live="polite" className="rounded-2xl border bg-card p-6 shadow-sm">
         <p className="text-lg font-semibold text-foreground">Building the report…</p>
-        <p className="mt-1 text-muted-foreground">A first report can take 5 to 10 seconds. Reports seen in the last day are faster.</p>
+        <p className="mt-1 text-muted-foreground">A report is usually a few seconds; a first report can take up to 10 seconds. Reports seen in the last day are faster.</p>
         <ol className="mt-4 space-y-2">
           {STEPS.map((label, i) => (
             <li key={label} className={cn("flex items-center gap-2 transition-colors duration-300",
