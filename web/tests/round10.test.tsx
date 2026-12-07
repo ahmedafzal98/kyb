@@ -117,19 +117,19 @@ describe("security headers", () => {
     expect(directive(csp, "font-src")).toEqual(["'self'"]);
     expect(directive(csp, "frame-ancestors")).toEqual(["'none'"]);
     expect(directive(csp, "object-src")).toEqual(["'none'"]);
-    expect(directive(csp, "connect-src")).toEqual(["'self'"]);
+    expect(directive(csp, "connect-src")).toEqual(["'self'", "https://cloudflareinsights.com"]);
     expect(directive(csp, "form-action")).toEqual(["'self'"]);
     expect(directive(csp, "upgrade-insecure-requests")).toEqual([]);
     // style="..." attributes and the <style> Radix adds when a menu opens (they cannot run code)
     expect(directive(csp, "style-src")).toEqual(["'self'", "'unsafe-inline'"]);
-    // No other origin anywhere: the fonts are self-hosted, there are no third-party scripts
-    expect(csp).not.toMatch(/https?:|\*/);
+    // The only other origins are Cloudflare Web Analytics' two
+    expect(csp.match(/https?:[^ ;]*|\*/g)).toEqual(["https://static.cloudflareinsights.com", "https://cloudflareinsights.com"]);
   });
 
   it("allow eval and the reload WebSocket in development only", () => {
-    expect(directive(contentSecurityPolicy(false), "script-src")).toEqual(["'self'", "'unsafe-inline'"]);
+    expect(directive(contentSecurityPolicy(false), "script-src")).toEqual(["'self'", "'unsafe-inline'", "https://static.cloudflareinsights.com"]);
     expect(directive(contentSecurityPolicy(true), "script-src")).toContain("'unsafe-eval'");
-    expect(directive(contentSecurityPolicy(true), "connect-src")).toEqual(["'self'", "ws:", "wss:"]);
+    expect(directive(contentSecurityPolicy(true), "connect-src")).toEqual(["'self'", "https://cloudflareinsights.com", "ws:", "wss:"]);
     expect(directive(contentSecurityPolicy(true), "upgrade-insecure-requests")).toBeUndefined();
     expect(directive(contentSecurityPolicy(false, false), "upgrade-insecure-requests")).toBeUndefined();
   });

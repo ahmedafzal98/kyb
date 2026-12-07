@@ -4,7 +4,8 @@
  * page shells are built ahead of time, before any request exists. A nonce must be new for each
  * request, so Next.js cannot put one on the inline scripts it adds to a prebuilt shell (its
  * CSP guide says nonces are incompatible with PPR). Those inline scripts carry the page's data
- * for React; blocking them breaks every page. Everything else is limited to this website.
+ * for React; blocking them breaks every page. Everything else is limited to this website,
+ * except Cloudflare Web Analytics: its script, and the address that script reports to.
  *
  * Why 'unsafe-inline' for styles: React writes style="..." attributes (animation delays, the
  * ownership chart's colours, the people bar's widths), and the Radix menus and popovers add
@@ -14,13 +15,13 @@ export function contentSecurityPolicy(dev: boolean, production = !dev): string {
   const directives: [string, ...string[]][] = [
     ["default-src", "'self'"],
     // 'unsafe-eval' only in development: React uses eval there for readable error stacks
-    ["script-src", "'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])],
+    ["script-src", "'self'", "'unsafe-inline'", "https://static.cloudflareinsights.com", ...(dev ? ["'unsafe-eval'"] : [])],
     ["style-src", "'self'", "'unsafe-inline'"],
     // next/font serves the fonts from this website, so no other origin is needed
     ["font-src", "'self'"],
     ["img-src", "'self'", "data:", "blob:"],
     // Development reloads pages over a WebSocket
-    ["connect-src", "'self'", ...(dev ? ["ws:", "wss:"] : [])],
+    ["connect-src", "'self'", "https://cloudflareinsights.com", ...(dev ? ["ws:", "wss:"] : [])],
     ["object-src", "'none'"],
     ["base-uri", "'self'"],
     ["form-action", "'self'"],

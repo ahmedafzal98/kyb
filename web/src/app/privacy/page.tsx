@@ -97,10 +97,16 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection id="cookies" title="No cookies and no tracking">
+      <LegalSection id="cookies" title="No cookies, and how we count visits">
         <p>
-          We do not set cookies, and we do not use analytics, advertising or tracking tools. Our fonts are
-          served from our own server, so loading a page does not contact anyone else.
+          We do not set cookies, and we do not use advertising tools. We use Cloudflare Web Analytics, which does
+          not use cookies, to see how the website is used. It gives us page views, country, referrer (the site
+          you came from) and device type. A company report&apos;s page address includes the company number.
+        </p>
+        <p>
+          To do this, your browser loads a small script from Cloudflare and sends it information about the page
+          view, so Cloudflare receives your IP address as part of that connection. We do not store IP addresses
+          ourselves. Our fonts are served from our own server.
         </p>
       </LegalSection>
 

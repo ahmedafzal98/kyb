@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 // next/font downloads the fonts at build time and serves them from this website: the
 // browser never contacts Google (the privacy policy says so)
@@ -10,9 +11,10 @@ import { AppBar, AppBarShell } from "@/components/AppBar";
 import { MotionProvider } from "@/components/MotionProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { cssColour } from "@/lib/brandColours";
+import { isProduction } from "@/lib/config";
 import { siteUrl } from "@/lib/metadata";
 import { HOME_DESCRIPTION } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { CLOUDFLARE_BEACON_TOKEN, SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -45,6 +47,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <MotionProvider>{children}</MotionProvider>
         </main>
         <SiteFooter />
+        {/* Cloudflare's cookie-free page view counter, on the live site only (the privacy policy says so) */}
+        {isProduction() && (
+          <Script
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            strategy="afterInteractive"
+            defer
+            data-cf-beacon={JSON.stringify({ token: CLOUDFLARE_BEACON_TOKEN })}
+          />
+        )}
       </body>
     </html>
   );

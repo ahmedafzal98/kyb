@@ -23,6 +23,9 @@ export const SITE = {
   },
 } as const;
 
+/** Cloudflare Web Analytics (cookie-free). The token is public: every page sends it. */
+export const CLOUDFLARE_BEACON_TOKEN = "6b9012dd77a6453eb430f034d6df87e5";
+
 /** Covers Companies House data and the UK Sanctions List. */
 export const OGL = {
   before: "Contains public sector information licensed under the ",

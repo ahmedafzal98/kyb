@@ -84,7 +84,7 @@ describe("privacy policy", () => {
     expect(t).not.toMatch(/\b(street|road|postcode|[A-Z]{1,2}\d{1,2}\s?\d[A-Z]{2})\b/i);
   });
 
-  it("the claims match the code: no cookies, no tracking, IP not logged, access log off", () => {
+  it("the claims match the code: no cookies, IP not logged, access log off", () => {
     const files = ["src/lib/kyb.ts", "src/lib/rateLimit.ts", "src/app/layout.tsx", "src/app/api/feedback/route.ts",
       "src/app/api/waitlist/route.ts", "src/app/api/search/route.ts"];
     for (const file of files) expect(source(file)).not.toMatch(/cookies\(|document\.cookie|Set-Cookie|console\.|gtag|analytics/);
